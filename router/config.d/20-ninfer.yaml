@@ -16,6 +16,11 @@
 # (своего --spec здесь быть не должно). Явные флаги после профиля его
 # перекрывают; --host/--port/--model-id/--chat-template — наши.
 #
+# Шаблон — v22.5 из froggeric/Qwen-Fixed-Chat-Templates, зашит в образ
+# (router/ninfer/README.md, docs/research/0018): дефолт `medium` вместо
+# `xhigh` и правки empty-think/tool-history. Голый ID = thinking при medium
+# без отдельной системной инструкции; явные effort клиента не меняются.
+#
 # Sampling-пресет не трогаем: движок сам выбирает его по выведенному режиму
 # thinking (thinking 1.0/0.95/20/0/0, non-thinking 0.7/0.80/20/0/1.5).
 # См. router/config.yaml (on_startup-прелоад) и ADR-0006.
@@ -36,7 +41,7 @@ models:
       --host 127.0.0.1
       --port ${PORT}
       --model-id qwen3.8-27b
-      --chat-template /opt/ninfer/chat_templates/qwen3_8.jinja
+      --chat-template /opt/ninfer/chat_templates/qwen3_8_fixed_v22.5.jinja
       --default-max-tokens 16384
       --pending-timeout-ms 600000
     capabilities:

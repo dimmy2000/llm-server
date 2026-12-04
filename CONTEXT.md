@@ -54,9 +54,10 @@ Display-имя модели (поле `name` в конфиге llama-swap, ви�
 _Avoid_: имя модели, идентификатор модели, роль
 
 **Дефолт шаблона**:
-Поведение голого запроса (без reasoning-полей): chat template артефакта даёт
-thinking on + effort `xhigh` на NInfer (`qwen3.8-27b`). Серверного мнения о
-reasoning нет — режим задаёт клиент.
+Поведение голого запроса (без reasoning-полей): chat template v22.5 даёт
+thinking on + effort `medium` без системной инструкции на NInfer
+(`qwen3.8-27b`, `docs/research/0018`). Серверного мнения о reasoning нет —
+режим задаёт клиент.
 _Avoid_: instruct-режим, серверный режим
 
 **Reasoning-контракт**:

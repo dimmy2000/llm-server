@@ -158,6 +158,11 @@ RUN curl -fsSL -o /tmp/ninfer.tar.gz \
     && sha256sum -c SHA256SUMS \
     && rm -f /tmp/ninfer.tar.gz
 
+# Чат-шаблон Qwen 3.8 v22.5 вместо родного qwen3_8.jinja из тарбола:
+# дефолт medium вместо xhigh, починка empty-think и tool-истории. Источник,
+# хэш и мотивация — router/ninfer/README.md и docs/research/0018.
+COPY ninfer/qwen38-fixed-v22.5.jinja /opt/ninfer/chat_templates/qwen3_8_fixed_v22.5.jinja
+
 # Strata: движок из стадии strata-build + serve/ + venv. Рантайм-зависимости
 # engine — libcudart/libcublas.so.13 из /usr/local/cuda-13.3/lib64 (уже в
 # образе, см. комментарий стадии сборки) и libatomic1; strata-vision также

@@ -105,7 +105,8 @@ superseded, но первоисточник размеров и контракт
   молчит без in-stream индикатора — Strata 13–21 c, NInfer ~7.4 c; индикатор —
   только логи контейнера (`docs/runbook-strata.md`).
 - Reasoning задаёт клиент; сервер мнения не задаёт. Голый ID = дефолт chat
-  template (thinking + `xhigh`) у NInfer. Переносимый контракт: выключить
+  template v22.5 (thinking + `medium` без системной инструкции) у NInfer,
+  `docs/research/0018`. Переносимый контракт: выключить
   thinking — `chat_template_kwargs: {"enable_thinking": false}`; уровень —
   `reasoning_effort` из словаря `none|minimal|low|medium|high|xhigh|max|adaptive`
   (top-level или в kwargs), причём Qwen3.8 сводит `high`/`max`/`adaptive` к
@@ -227,9 +228,9 @@ git-истории AGENTS.md и ADR-0006.
   (`useModelName`) не нужно; пер-модельный `env` обязан ставить
   `/opt/ninfer/lib` первым в `LD_LIBRARY_PATH` (своего RPATH у бинарника нет,
   иначе подхватывает `libcudart.so.13` из CUDA 13.3). `--chat-template
-  /opt/ninfer/chat_templates/qwen3_8.jinja` из тарбола обязателен: шаблон один
-  и тот же, но именно он принимает роль `developer` и Responses `instructions`
-  (встроенный шаблон многих артефактов их отвергает).
+  /opt/ninfer/chat_templates/qwen3_8_fixed_v22.5.jinja` — зашитый в образ
+  шаблон v22.5 (`router/ninfer/`, `docs/research/0018`): принимает роль
+  `developer` и Responses `instructions`, дефолт `medium` вместо `xhigh`.
 - Модель хоста:
   `/opt/models/Qwen3.8-27B-QUASAR-QAT-nvfp4-NInfer/qwen3_8_27b_quasar_nvfp4_dflash2.ninfer`
   (артефакт `Feyd89/Qwen3.8-27B-QUASAR-QAT-nvfp4-NInfer`, 19.18 GB): QUASAR-QAT
@@ -256,7 +257,8 @@ git-истории AGENTS.md и ADR-0006.
   max|adaptive`; для Qwen3.8 `high`/`max`/`adaptive` сводятся к `xhigh`,
   `minimal` — к `low`. Числовой `reasoning_effort` теперь даёт
   `400 invalid_template_option` (раньше — молчаливый cap). Голый ID — дефолт
-  chat template (thinking + `xhigh`); выключить thinking —
+  chat template (thinking + `medium`, без инструкции в system); выключить
+  thinking —
   `chat_template_kwargs: {"enable_thinking": false}`.
 - `tool_choice` forced/named по-прежнему не исполняется: v0.16.11 отвечает
   `400` («requires that exact function to be called, which NInfer cannot

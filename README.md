@@ -222,7 +222,8 @@ tool calls.
 ### Reasoning
 
 Режим задаёт клиент, серверного мнения нет: голый ID отдаёт дефолт chat
-template (thinking + `xhigh` у NInfer).
+template v22.5 (thinking + `medium` без системной инструкции у NInfer,
+`docs/research/0018`).
 
 | Цель | Что слать клиент | `qwen3.8-27b` | `strata-iq3` / `strata-iq2` |
 | :--- | :--- | :--- | :--- |
@@ -305,8 +306,9 @@ reasoning effort. Артефакт — рекомендованный разра
 артефакта с компонентом `dflash2` и без явного `--spec` профиль сам подставляет
 `--spec dflash2 --draft-tokens 7 --lm-head-draft`. Наши явные флаги:
 `--host 127.0.0.1 --port ${PORT} --model-id qwen3.8-27b`,
-`--chat-template /opt/ninfer/chat_templates/qwen3_8.jinja` (принимает роль
-`developer` и Responses `instructions`), `--default-max-tokens 16384`,
+`--chat-template /opt/ninfer/chat_templates/qwen3_8_fixed_v22.5.jinja`
+(принимает роль `developer` и Responses `instructions`, дефолт `medium`),
+`--default-max-tokens 16384`,
 `--pending-timeout-ms 600000`. `ninfer-serve` отклоняет запрос, если
 `request.model` не равен `--model-id`; у записи имя совпадает с
 `--model-id qwen3.8-27b`, так что `useModelName` не нужен. Публичное
