@@ -25,7 +25,9 @@ services:
         CUDA_ARCHITECTURES: "120"
     container_name: llama-swap
     ports:
-      - "8080:8080"
+      # Публичный вход :8080 занимает model-hooks (ADR-0010); роутер остаётся
+      # доступен локально для отладки и UI llama-swap.
+      - "127.0.0.1:8081:8080"
     # Page-locked память движков (NInfer-веса, Strata-эксперты 47/36 ГиБ):
     # без ulimit memlock=-1 движок Strata падает на mlock (требование
     # upstream /opt/strata/Dockerfile).
@@ -56,4 +58,31 @@ services:
       - ./strata:/app/strata:ro
       - ./config.yaml:/app/config.yaml:ro
       - ./config.d:/app/config.d:ro
+    restart: unless-stopped
+
+  # model-hooks — трансформ-шов перед роутером (ADR-0010): tool_choice
+  # forced→auto и даунгрейд reasoning_effort под малый max-бюджет для
+  # qwen3.8-27b. Семантика, конфиг и проверка — model-hooks/README.md.
+  model-hooks:
+    image: llm-server/model-hooks:v1
+    build:
+      context: ./model-hooks
+      dockerfile: Dockerfile
+      args:
+        VERSION: v1
+    container_name: model-hooks
+    depends_on:
+      llama-swap:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    volumes:
+      # Конфиг с хоста: правка + `docker kill -s HUP model-hooks` без пересборки.
+      - ./model-hooks/hooks.json:/etc/modelhooks/config.json:ro
+    healthcheck:
+      test: ["CMD", "/modelhooks", "--healthcheck"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
     restart: unless-stopped

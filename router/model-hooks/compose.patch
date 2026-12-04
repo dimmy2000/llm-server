@@ -1,6 +1,8 @@
+diff --git a/router/docker-compose.yaml b/router/docker-compose.yaml
+index 003cd57..cfd50ad 100644
 --- a/router/docker-compose.yaml
 +++ b/router/docker-compose.yaml
-@@ -25,7 +25,9 @@
+@@ -25,7 +25,9 @@ services:
          CUDA_ARCHITECTURES: "120"
      container_name: llama-swap
      ports:
@@ -11,7 +13,7 @@
      # Page-locked память движков (NInfer-веса, Strata-эксперты 47/36 ГиБ):
      # без ulimit memlock=-1 движок Strata падает на mlock (требование
      # upstream /opt/strata/Dockerfile).
-@@ -57,3 +59,27 @@
+@@ -57,3 +59,30 @@ services:
        - ./config.yaml:/app/config.yaml:ro
        - ./config.d:/app/config.d:ro
      restart: unless-stopped
@@ -27,6 +29,9 @@
 +      args:
 +        VERSION: v1
 +    container_name: model-hooks
++    depends_on:
++      llama-swap:
++        condition: service_healthy
 +    ports:
 +      - "8080:8080"
 +    volumes:
