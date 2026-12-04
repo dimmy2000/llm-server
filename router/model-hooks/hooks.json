@@ -14,7 +14,7 @@
     "full_budget_min": 16384,
     "downgrade_from": ["max", "xhigh", "high"],
     "tiers": [
-      { "max_budget": 512, "effort": "none" },
+      { "max_budget": 1024, "effort": "none" },
       { "max_budget": 4096, "effort": "low" },
       { "max_budget": 16384, "effort": "medium" }
     ]

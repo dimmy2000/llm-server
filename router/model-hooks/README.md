@@ -26,23 +26,25 @@ Go-шов OpenAI-совместимого входа роутера: заним�
 Бюджет не задан или не число — effort не трогается (не гадаем). `adaptive`,
 `minimal`, `low`, `none`, `medium` не повышаются.
 
-### Лестница effort (калибровка на живом NInfer v0.4.6, 2026-12-04)
+### Лестница effort (калибровка на живом capy-flash v0.16.11, 2026-12-04)
 
 Запрос «Рассуждай максимально подробно о том, почему небо голубое…»,
 `max_completion_tokens` = бюджет; в ячейках `reasoning_tokens / длина content`:
 
-| бюджет | `xhigh` | `low` | `minimal` | `none` |
-|---|---|---|---|---|
-| 128 | 128 / 0 | 128 / 0 | 128 / 0 | 0 / 493 |
-| 256 | 256 / 0 | 256 / 0 | 209 / 162 | 0 / 878 |
-| 512 | 512 / 0 | 272 / 764 | 260 / 792 | 0 / 1887 |
-| 1024 | 1024 / 0 | 187 / 2471 | 472 / 1642 | 0 / 3738 |
-| 2048 | 2048 / 0 | 64 / 5161 | — | 0 / 4367 |
+| бюджет | `xhigh` | `low` | `none` |
+|---|---|---|---|
+| 128 | 128 / 0 | 128 / 0 | 0 / 520 |
+| 256 | 256 / 0 | 243 / 51 | 0 / 940 |
+| 512 | 512 / 0 | 512 / 0 | 0 / 1907 |
+| 1024 | 1024 / 0 | 262 / 2296 | 0 / 3330 |
+| 2048 | 2048 / 0 | 202 / 5503 | 0 / 6577 |
 
-Отсюда дефолтные тиры (`budget < MaxBudget → Effort`, `full_budget_min = 16384`
-— порог из плана): `<512 → none`, `<4096 → low`, `<16384 → medium`,
-`≥16384` без изменений. У самого низа thinking не понижается, а выключается:
-`low` оставляет непустой `content` только начиная с 512 токенов бюджета.
+На Qwen3.8 движок сводит `high`/`max`/`adaptive` к `xhigh`, а `minimal` — к
+`low`, поэтому отдельные строки для них не нужны. `xhigh`/`high` съедают весь
+бюджет до 2048; `low` на 512 ещё может оставить пустой `content`, с 1024 —
+работает; `none` даёт `content` при любом бюджете. Отсюда тиры
+(`budget < MaxBudget → Effort`, `full_budget_min = 16384`): `<1024 → none`,
+`<4096 → low`, `<16384 → medium`, `≥16384` без изменений.
 
 ## Что шов не трогает
 
@@ -76,7 +78,7 @@ model-hooks` — без пересборки и без рестарта конт
 | `effort.enabled` | `true` | выключить хук F4 |
 | `effort.full_budget_min` | `16384` | бюджет, ниже которого effort понижается |
 | `effort.downgrade_from` | `max, xhigh, high` | какие значения понижать |
-| `effort.tiers` | `512→none, 4096→low, 16384→medium` | лестница; последний тиры обязан равняться `full_budget_min` |
+| `effort.tiers` | `1024→none, 4096→low, 16384→medium` | лестница; последний тиры обязан равняться `full_budget_min` |
 
 Конфиг с неизвестным `effort`-значением (не из `none|minimal|low|medium|high|
 xhigh|max|adaptive`) или неубывающими тирами — ошибка запуска, а не 400 на
@@ -167,12 +169,12 @@ tool-calls) — в [ADR-0010](../../docs/adr/0010-model-hooks-shunt-before-llama
   день работы — по журналу видно, какие клиенты и с какими телами просят
   принуждение или `max` при малом бюджете; потом `dry_run: false`.
 - **Перемер калибровки** (обязателен при смене версии NInfer — правило AGENTS
-  про версии движков): сетка `128/256/512/1024 × xhigh/low/minimal/none` против
-  роутера, затем правка `effort.tiers` в `hooks.json` + `HUP`. Прогон той же
-  сетки, что в таблице выше:
+  про версии движков): сетка `128/256/512/1024/2048 × xhigh/high/low/minimal/none`
+  **напрямую в роутер** (`127.0.0.1:8081`, в обход шва: через `:8080` шов сам
+  понизит effort). Затем правка `effort.tiers` в `hooks.json` + `HUP`. Прогон:
   ```bash
-  for b in 128 256 512 1024; do for e in xhigh low minimal none; do
-    curl -sS -X POST http://127.0.0.1:8080/v1/chat/completions -H 'Content-Type: application/json' \
+  for b in 128 256 512 1024 2048; do for e in xhigh low minimal none; do
+    curl -sS -X POST http://127.0.0.1:8081/v1/chat/completions -H 'Content-Type: application/json' \
       -d "{\"model\":\"qwen3.8-27b\",\"messages\":[{\"role\":\"user\",\"content\":\"Рассуждай максимально подробно о том, почему небо голубое\"}],\"reasoning_effort\":\"$e\",\"max_completion_tokens\":$b}" \
       | jq -c '{b:'"$b"',"e":"'"$e"'",rt:.usage.completion_tokens_details.reasoning_tokens,content_len:((.choices[0].message.content//"")|length)}'
   done; done

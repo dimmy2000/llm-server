@@ -43,7 +43,7 @@ func TestDefaultsMatchPlan(t *testing.T) {
 	if cfg.Effort.FullBudgetMin != 16384 {
 		t.Errorf("full_budget_min = %d, ожидаем 16384 (порог из плана)", cfg.Effort.FullBudgetMin)
 	}
-	if len(cfg.Effort.Tiers) != 3 || cfg.Effort.Tiers[0].MaxBudget != 512 || cfg.Effort.Tiers[0].Effort != "none" ||
+	if len(cfg.Effort.Tiers) != 3 || cfg.Effort.Tiers[0].MaxBudget != 1024 || cfg.Effort.Tiers[0].Effort != "none" ||
 		cfg.Effort.Tiers[1].MaxBudget != 4096 || cfg.Effort.Tiers[1].Effort != "low" ||
 		cfg.Effort.Tiers[2].MaxBudget != 16384 || cfg.Effort.Tiers[2].Effort != "medium" {
 		t.Errorf("тира по умолчанию не соответствует плану: %+v", cfg.Effort.Tiers)
@@ -132,7 +132,8 @@ func TestEffortHookTiers(t *testing.T) {
 		{"xhigh при 2048 -> low", "xhigh", `2048`, "low"},
 		{"high при 2048 -> low", "high", `2048`, "low"},
 		{"max при 4096 -> medium", "max", `4096`, "medium"},
-		{"max при 512 -> low", "max", `512`, "low"},
+		{"max при 512 -> none", "max", `512`, "none"},
+		{"max при 1024 -> low", "max", `1024`, "low"},
 		{"max при 256 -> none", "max", `256`, "none"},
 		{"xhigh при 128 -> none", "xhigh", `128`, "none"},
 		{"max при 8192 -> medium", "max", `8192`, "medium"},

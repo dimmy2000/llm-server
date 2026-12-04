@@ -69,16 +69,17 @@ var knownEfforts = map[string]bool{
 	"high": true, "xhigh": true, "max": true, "adaptive": true,
 }
 
-// defaultDowngradeFrom и defaultTiers — померено на живом движке qwen3.8-27b
-// (llama-swap :8080, 2026-12-04, запрос «рассуждай максимально подробно…»):
-// max/xhigh/high при бюджете 128…2048 дают reasoning_tokens == бюджет,
-// finish_reason=length и пустой content; low даёт content начиная с 512,
-// minimal — с 256, none — при любом бюджете. Значит у самого низа лестницы
-// thinking выключается целиком, а не понижается.
+// defaultDowngradeFrom и defaultTiers — померено на живом движке capy-flash
+// v0.16.11 (llama-swap :8080, 2026-12-04, запрос «рассуждай максимально
+// подробно…»): max/xhigh/high при бюджете 128…2048 дают reasoning_tokens ==
+// бюджет, finish_reason=length и пустой content; low на 512 ещё может съесть
+// весь бюджет, но с 1024 даёт content; none даёт content при любом бюджете;
+// minimal на Qwen3.8 сводится к low движком, отдельным тиром не является.
+// Значит у самого низа лестницы thinking выключается целиком, а не понижается.
 var defaultDowngradeFrom = []string{"max", "xhigh", "high"}
 
 var defaultTiers = []tier{
-	{MaxBudget: 512, Effort: "none"},
+	{MaxBudget: 1024, Effort: "none"},
 	{MaxBudget: 4096, Effort: "low"},
 	{MaxBudget: 16384, Effort: "medium"},
 }
