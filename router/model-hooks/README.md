@@ -1,0 +1,186 @@
+# model-hooks — трансформ-шов перед llama-swap
+
+Go-шов OpenAI-совместимого входа роутера: занимает публичный `:8080`,
+перед `llama-swap` переписывает в запросном теле ровно два поля, всё остальное
+пересылает байт в байт. Основание и отвергнутые альтернативы —
+[ADR-0010](../../docs/adr/0010-model-hooks-shunt-before-llama-swap.md).
+
+Закрывает две причины сбоя tool-calls у `qwen3.8-27b` (исследование и живые
+записи: `../../../.scratch/qwen38-toolcalls/`):
+
+- **F3** — принуждение `tool_choice` (`required`, `any`, именованная функция)
+  NInfer не исполняет: `400`
+  «tool_choice for function 'bash' requires that exact function to be called,
+  which NInfer cannot guarantee», запрос до модели не доходит.
+- **F4** — `reasoning_effort` `max`/`xhigh`/`high` при малом completion-бюджете
+  съедает весь бюджет thinking: `finish_reason=length`,
+  `reasoning_tokens == бюджет`, пустой `content`, ни одного tool-call.
+
+## Хуки
+
+| Хук | Условие (всё сразу) | Действие |
+|---|---|---|
+| `tool_choice` | `model ∈ models` и `tool_choice` — принуждение: строка кроме `auto`/`none`; `{"type":"function", …}`; `{"type":"allowed_tools", "mode":"required"/"any"}` | значение заменяется на `tool_choice.forced_to` (по умолчанию `auto`) |
+| `effort` | `model ∈ models`, `reasoning_effort ∈ downgrade_from` и бюджет (`max_completion_tokens`, иначе legacy `max_tokens`) > 0 и `< full_budget_min` | `reasoning_effort` понижается по тирам |
+
+Бюджет не задан или не число — effort не трогается (не гадаем). `adaptive`,
+`minimal`, `low`, `none`, `medium` не повышаются.
+
+### Лестница effort (калибровка на живом NInfer v0.4.6, 2026-12-04)
+
+Запрос «Рассуждай максимально подробно о том, почему небо голубое…»,
+`max_completion_tokens` = бюджет; в ячейках `reasoning_tokens / длина content`:
+
+| бюджет | `xhigh` | `low` | `minimal` | `none` |
+|---|---|---|---|---|
+| 128 | 128 / 0 | 128 / 0 | 128 / 0 | 0 / 493 |
+| 256 | 256 / 0 | 256 / 0 | 209 / 162 | 0 / 878 |
+| 512 | 512 / 0 | 272 / 764 | 260 / 792 | 0 / 1887 |
+| 1024 | 1024 / 0 | 187 / 2471 | 472 / 1642 | 0 / 3738 |
+| 2048 | 2048 / 0 | 64 / 5161 | — | 0 / 4367 |
+
+Отсюда дефолтные тиры (`budget < MaxBudget → Effort`, `full_budget_min = 16384`
+— порог из плана): `<512 → none`, `<4096 → low`, `<16384 → medium`,
+`≥16384` без изменений. У самого низа thinking не понижается, а выключается:
+`low` оставляет непустой `content` только начиная с 512 токенов бюджета.
+
+## Что шов не трогает
+
+- GET-запросы и всё, что не `POST /v1/*` (`/v1/models`, `/api/*`, SSE
+  `/api/events`, health llama-swap) — прозрачная пересылка;
+- модели вне `models` (`strata-iq2`, `strata-iq3` и др.) — тело не разбирается
+  как предмет изменения;
+- тело с `Content-Encoding` (gzip и пр.) — пересылается как есть, случай
+  пишется в журнал (`passthrough`, `reason=content_encoding`);
+- неизвестные поля тела (`chat_template_kwargs`, `metadata`, …) и HTML в
+  контенте — сохраняются сырыми байтами, `SetEscapeHTML(false)`;
+- ответ движка: не меняется; статус `≥ 400` только логируется.
+
+## Конфиг
+
+`hooks.json` (маунтуется в контейнер на `/etc/modelhooks/config.json`; путь
+меняется флагом `-config` или `HOOKS_CONFIG`). Правка + `docker kill -s HUP
+model-hooks` — без пересборки и без рестарта контейнера; неудачная правка не
+роняет шов (новый конфиг не принят, старый работает, в журнале `reload_failed`).
+
+| Ключ | Дефолт | Смысл |
+|---|---|---|
+| `listen` | `:8080` | адрес шва |
+| `upstream` | обязателен | адрес роутера (`http://llama-swap:8080` в docker-сети) |
+| `models` | обязателен, непуст | защищаемые запрошенные ID; алиасы llama-swap перечисляются здесь явно |
+| `max_body_bytes` | `41943040` (40 MiB) | потолок тела, как `httpMaxBodySize` у llama-swap; выше — `413` |
+| `dry_run` | `false` | `true`: решения считаются и пишутся в журнал, тело не меняется (режим тени) |
+| `log_all` | `false` | `true`: писать и запросы без изменений (для разбора, кто именно просил принуждение) |
+| `tool_choice.enabled` | `true` | выключить хук F3 |
+| `tool_choice.forced_to` | `auto` | на что менять принуждение (`auto` или `none`) |
+| `effort.enabled` | `true` | выключить хук F4 |
+| `effort.full_budget_min` | `16384` | бюджет, ниже которого effort понижается |
+| `effort.downgrade_from` | `max, xhigh, high` | какие значения понижать |
+| `effort.tiers` | `512→none, 4096→low, 16384→medium` | лестница; последний тиры обязан равняться `full_budget_min` |
+
+Конфиг с неизвестным `effort`-значением (не из `none|minimal|low|medium|high|
+xhigh|max|adaptive`) или неубывающими тирами — ошибка запуска, а не 400 на
+запросах.
+
+## Журнал и статистика
+
+`stdout`, JSON-строки (одна на событие): `start`, `transform`, `passthrough`,
+`upstream_status` (ответ роутера `≥ 400`, c телом-сниппетом), `upstream_error`,
+`body_too_large`, `transform_error`, `reload`, `reload_failed`, `shutdown`.
+
+```
+{"budget":2048,"effort_from":"xhigh","effort_to":"low","event":"transform","model":"qwen3.8-27b","path":"/v1/chat/completions","ts":"2026-12-04T07:12:58.42Z"}
+{"budget":64,"event":"transform","model":"qwen3.8-27b","path":"/v1/chat/completions","tool_choice_from":"{\"type\":\"function\",\"function\":{\"name\":\"bash\"}}","tool_choice_to":"auto","ts":"2026-12-04T07:13:03.16Z"}
+```
+
+`GET /modelhooks/stats`: `requests`, `transforms`, `tool_choice_rewrites`,
+`effort_rewrites`, `transform_errors`, `upstream_errors`, `passthrough_encoded`,
+`body_too_large`. `GET /healthz`: версия, upstream, модели, `dry_run`, время
+пуска конфига.
+
+Регрессия ищется по журналу: `docker logs model-hooks | grep '"event":"transform"'`.
+
+## Установка
+
+```bash
+cd "llm-server/router/model-hooks"
+# 1. тесты и образ (go-модуль без внешних зависимостей; сеть не нужна)
+docker run --rm -v "$PWD":/src -w /src golang:1.25-alpine go test ./...
+docker build -t llm-server/model-hooks:v1 --build-arg VERSION=v1 .
+# 2. конфиг роутера: порт + новый сервис (патч проверен git apply --check)
+cd "llm-server" && git apply router/model-hooks/compose.patch
+# 3. поднимать
+cd router && docker compose up -d
+```
+
+Если `golang:1.25-alpine` не тянется с Docker Hub (CDN нестабилен):
+`docker pull mirror.gcr.io/library/golang:1.25-alpine && docker tag
+mirror.gcr.io/library/golang:1.25-alpine golang:1.25-alpine`
+(digest `sha256:1ae0735f00daffa3aaf1363a5184c0d2dc55c78e3db4ec70241cdac97bf84b59`).
+
+После подъёма: `curl -s localhost:8080/healthz` (шов), `curl -s
+localhost:8081/v1/models` (роутер напрямую), `docker ps` — `model-hooks` healthy.
+
+## Приёмка (проверено 2026-12-04, шов на `:18080` против живого роутера)
+
+Скрипт `accept.sh` (этот каталог) прогоняет все кейсы через указанный вход и
+печатает вердикт по каждому: выход `0` — принято, `1` — есть FAIL, `2` — на входе
+нет шва (значит применение ещё не сделано).
+
+```bash
+./accept.sh                            # после применения: вход шва :8080
+./accept.sh http://127.0.0.1:18080     # тень: шов на :18080 перед живым роутером
+# аргументы: [ENDPOINT] [DIR_REPRO] [CONTAINER]
+```
+
+Результат прогона 2026-12-04 (шов на `:18080`, живой `llama-swap` как upstream) —
+все кейсы PASS:
+
+| Кейс | Без шва (записано в `exec/05-live-repro`) | Через шов |
+|---|---|---|
+| `req_E4` — `tool_choice` именованная `bash` | `400` «…NInfer cannot guarantee» | `200`, finish=length |
+| `tool_choice="required"` + `calculator` | `400` «requires at least one tool call…» | `200`, finish=tool_calls, `calculator(a=2,b=2)` |
+| `req_E5` — `xhigh` @128 | reasoning 128/128, content пуст | `xhigh→none`: reasoning 0, content 538 |
+| `xhigh` @2048 (калибровочный промпт) | reasoning 2048, content пуст | `xhigh→low`: reasoning 347, content 5345 |
+| `stream: true` | — | `200`, 17 SSE-фреймов, без буферизации |
+| `GET /v1/models`, счётчики хуков | — | `200` (3 модели); tool_choice=2, effort=2 |
+
+Записи живых прогонов целиком (в том числе `req_E3_full` @2048 — реальный
+omp-промпт с 15 инструментами: reasoning 776→240, completion 877→305, те же
+tool-calls) — в [ADR-0010](../../docs/adr/0010-model-hooks-shunt-before-llama-swap.md).
+
+## Эксплуатация
+
+- **Тень перед включением**: `dry_run: true` + `log_all: true`, `kill -s HUP`,
+  день работы — по журналу видно, какие клиенты и с какими телами просят
+  принуждение или `max` при малом бюджете; потом `dry_run: false`.
+- **Перемер калибровки** (обязателен при смене версии NInfer — правило AGENTS
+  про версии движков): сетка `128/256/512/1024 × xhigh/low/minimal/none` против
+  роутера, затем правка `effort.tiers` в `hooks.json` + `HUP`. Прогон той же
+  сетки, что в таблице выше:
+  ```bash
+  for b in 128 256 512 1024; do for e in xhigh low minimal none; do
+    curl -sS -X POST http://127.0.0.1:8080/v1/chat/completions -H 'Content-Type: application/json' \
+      -d "{\"model\":\"qwen3.8-27b\",\"messages\":[{\"role\":\"user\",\"content\":\"Рассуждай максимально подробно о том, почему небо голубое\"}],\"reasoning_effort\":\"$e\",\"max_completion_tokens\":$b}" \
+      | jq -c '{b:'"$b"',"e":"'"$e"'",rt:.usage.completion_tokens_details.reasoning_tokens,content_len:((.choices[0].message.content//"")|length)}'
+  done; done
+  ```
+- **Откат**: реверс патча (`git apply -R router/model-hooks/compose.patch`) +
+  `docker compose up -d` — `llama-swap` возвращает `8080:8080`, шов выключен;
+  образ и каталог остаются.
+
+## Ограничения
+
+- Шов читает запросное тело целиком (40 MiB) и пишет `Content-Length` заново;
+  стрим **ответа** не буферизуется (`FlushInterval = -1`), но стрим **запроса**
+  не поддерживается.
+- `models` — точные ID, как их запрошил клиент. Для `qwen3.8-27b` алиасов нет:
+  в `config.d/` только `qwen3.8-27b`, `strata-iq3`, `strata-iq2`, и bifrost
+  пересылает имя без переписывания (`bifrost.logs` за 7 суток: 5 800 строк
+  `provider='llama', model='qwen3.8-27b'`, `served_model` пуст) — значит
+  `["qwen3.8-27b"]` покрывает оба пути к модели (bifrost и прямой llama.cpp).
+  Новый алиас роутера надо добавить в `models`, иначе шов его не защитит.
+- Ответ движка не меняется: если клиент просит принуждение и модель решила не
+  звать инструмент, это видно только в журнале `transform` + ответе модели.
+- Шов — единственная точка на входе: при его падении `:8080` недоступен
+  (healthcheck + `restart: unless-stopped`; откат — один реверс патча).

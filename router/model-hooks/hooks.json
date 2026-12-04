@@ -1,0 +1,22 @@
+{
+  "listen": ":8080",
+  "upstream": "http://llama-swap:8080",
+  "models": ["qwen3.8-27b"],
+  "dry_run": false,
+  "log_all": false,
+  "max_body_bytes": 41943040,
+  "tool_choice": {
+    "enabled": true,
+    "forced_to": "auto"
+  },
+  "effort": {
+    "enabled": true,
+    "full_budget_min": 16384,
+    "downgrade_from": ["max", "xhigh", "high"],
+    "tiers": [
+      { "max_budget": 512, "effort": "none" },
+      { "max_budget": 4096, "effort": "low" },
+      { "max_budget": 16384, "effort": "medium" }
+    ]
+  }
+}
