@@ -182,6 +182,57 @@ tool-calls) — в [ADR-0010](../../docs/adr/0010-model-hooks-shunt-before-llama
   `docker compose up -d` — `llama-swap` возвращает `8080:8080`, шов выключен;
   образ и каталог остаются.
 
+## Ежедневная проверка (systemd-таймер)
+
+`modelhooks-check.sh` + юниты `modelhooks-check.{service,timer}` рядом со
+скриптом: ежедневная проверка шва на живом прод-входе и на пути через bifrost.
+Установка (уже выполнена 12-04):
+
+```bash
+cd "llm-server/router/model-hooks"
+sudo cp modelhooks-check.service modelhooks-check.timer /etc/systemd/system/
+sudo systemctl daemon-reload && sudo systemctl enable --now modelhooks-check.timer
+```
+
+`User=dimmy` обязателен: проверка ходит по пользовательскому ssh-алиасу `nas` и
+в docker. Расписание — 09:30 Europe/Moscow, `Persistent=true` (догоняющий запуск
+после простоя), окно `CHECK_WINDOW_HOURS` = 24 ч, но начало окна никогда не
+раньше подъёма шва `APPLY_UTC = 2026-12-04 07:36:50`.
+
+Что проверяется за окно:
+
+- **шов живой**: `/healthz` → `status=ok` и `upstream` = роутер; дельты
+  lifetime-счётчиков `/modelhooks/stats` относительно прошлого прогона
+  (`modelhooks-check.state`): `transform_errors>0` → FAIL, lifetime
+  `requests=0` → FAIL, ноль запросов за окно → предупреждение (шов простаивал);
+- **журнал контейнера** за окно: число `transform`-решений (0 → предупреждение)
+  и `upstream_error` (предупреждение);
+- **путь через bifrost** (`ssh nas`, `docker exec clickhouse clickhouse-client`,
+  строки `bifrost.logs` с `provider='llama', model='qwen3.8-27b`):
+  `cannot guarantee` / `requires at least one tool call` — принуждающие `400`,
+  их не должно быть ни одной (**FAIL**); `<tool_call` или `<invoke name=` в
+  ответе — текстовая tool-call разметка, и `finish_reason":"length"` — обе
+  сравниваются с суточной базой «до шва» (порог — 2× базы, но не ниже 5 строк);
+  структурные `retain`-вызовы — предупреждение, если их ноль.
+
+Выход: `0` = PASS/WARN, `1` = FAIL или CHECK_ERROR (ssh, docker или CH
+недоступны — это не «проблема шва», и в журнале systemd она выглядит красной).
+
+Куда смотреть:
+
+| Файл | Смысл |
+|---|---|
+| `journalctl -u modelhooks-check.service` | последние строки прогона и вердикт |
+| `~/monitoring/modelhooks-check.tsv` | история: строка на прогон, `reason` — текст проблем |
+| `~/monitoring/modelhooks-check.base.tsv` | база «до шва», пишется один раз: 9 439 строк за 14 суток, 886 принуждающих `400` (63/сутки), 107 строк с текстовой разметкой (7.6/сутки), 39 `length` (2.8/сутки), 0 структурных `retain` |
+| `~/monitoring/modelhooks-check.state` | счётчики шва прошлого прогона (для дельт) |
+| `~/monitoring/modelhooks-check.marker` | есть только при FAIL/WARN; снимается при PASS, причина остаётся в TSV |
+
+Переопределения: `SHUNT_ENDPOINT`, `CHECK_WINDOW_HOURS`, `MODELSHOOKS_LOG_DIR`,
+`NAS_SSH`, `CH_CONTAINER`, `SHUNT_CONTAINER`. Пуш-канал для таких проверок в
+инфраструктуре не заведён. Первые сутки окно неполное (отсечка по `APPLY_UTC`),
+суточные пороги по-настоящему работают с 2026-12-05.
+
 ## Ограничения
 
 - Шов читает запросное тело целиком (40 MiB) и пишет `Content-Length` заново;

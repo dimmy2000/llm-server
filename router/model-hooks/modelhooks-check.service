@@ -1,0 +1,13 @@
+# Ежедневная проверка трансформ-шва model-hooks (ADR-0010): живой шов на :8080 +
+# окно «до/после» по bifrost.logs на nas. Скрипт — router/model-hooks/modelhooks-check.sh;
+# история — ~/monitoring/modelhooks-check.tsv, подробности — journalctl -u modelhooks-check.
+# User=dimmy обязателен: проверка ходит по ssh-алиасу `nas` (пользовательский
+# ~/.ssh/config) и в docker; под root она бы не прошла.
+[Unit]
+Description=model-hooks shunt daily check (ADR-0010)
+
+[Service]
+Type=oneshot
+User=dimmy
+TimeoutStartSec=6min
+ExecStart="/home/dimmy/projects/00 infra/llm-server/router/model-hooks/modelhooks-check.sh"
