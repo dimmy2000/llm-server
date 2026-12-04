@@ -58,6 +58,14 @@ const (
 	defaultMaxBodyBytes int64 = 40 << 20
 	// Ответ роутера на ошибке читается целиком, но не больше: snippet идёт в лог.
 	maxErrorSnippet int64 = 256 << 10
+	// loopbackAuthority — Host/Origin, которые шов выставляет запросу к роутеру.
+	// NInfer 0.16.11+ слушает 127.0.0.1 и по умолчанию отбивает 403 любой
+	// запрос с не-loopback Host или Origin (защита loopback-сервера от
+	// DNS rebinding и cross-origin браузера). Шов — единственный публичный
+	// вход (:8080), а движок доступен только из docker-сети через llama-swap,
+	// поэтому нормализация здесь возвращает штатную доступность и сохраняет
+	// защиту движка для всех остальных путей.
+	loopbackAuthority = "127.0.0.1"
 )
 
 // knownEfforts — множество reasoning_effort, которое принимает NInfer
@@ -508,6 +516,19 @@ func newProxy(cfg *config, s *shunt) (*httputil.ReverseProxy, error) {
 		return nil, err
 	}
 	p := httputil.NewSingleHostReverseProxy(target)
+	// NewSingleHostReverseProxy меняет URL, но сохраняет клиентский Host:
+	// до движка доезжает bifrost/LAN-адрес, и NInfer 0.16.11+ отвечает
+	// 403 (см. loopbackAuthority). Приводим Host и Origin к loopback —
+	// клиент видит обычный ответ, а защита движка остаётся включённой для
+	// прямых обращений. X-Forwarded-For ReverseProxy добавляет сам.
+	director := p.Director
+	p.Director = func(req *http.Request) {
+		director(req)
+		req.Host = loopbackAuthority
+		if req.Header.Get("Origin") != "" {
+			req.Header.Set("Origin", "http://"+loopbackAuthority)
+		}
+	}
 	// -1: сбрасывать каждый чанк сразу (SSE-стримы; else llama-swap держит
 	// ответ в буфере и клиент видит всплески вместо токенов).
 	p.FlushInterval = -1

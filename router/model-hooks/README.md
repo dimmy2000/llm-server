@@ -58,6 +58,18 @@ Go-шов OpenAI-совместимого входа роутера: заним�
   контенте — сохраняются сырыми байтами, `SetEscapeHTML(false)`;
 - ответ движка: не меняется; статус `≥ 400` только логируется.
 
+## Host/Origin к движку
+
+NInfer 0.16.11+ включает local-only guard: при `--host 127.0.0.1` (наш случай)
+любой запрос с не-loopback `Host` или `Origin` получает `403 forbidden`
+(«refused a cross-origin or non-local request; bind a non-loopback address or
+pass --cors to allow browser clients»). Публичный вход — шов на `0.0.0.0:8080`,
+поэтому клиенты приходят с LAN-адресом или именем bifrost-шлюза, а не с
+`127.0.0.1`. Шов нормализует `Host` и (если он присутствует) `Origin` до
+`127.0.0.1` / `http://127.0.0.1`; реальный адрес клиента остаётся в
+`X-Forwarded-For`. Защита движка при этом не отключается — `--cors` не нужен,
+прямые не-loopback запросы к NInfer по-прежнему получают `403`.
+
 ## Конфиг
 
 `hooks.json` (маунтуется в контейнер на `/etc/modelhooks/config.json`; путь

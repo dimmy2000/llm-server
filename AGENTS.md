@@ -27,8 +27,10 @@ Strata) — без профилей llama-swap (ADR-0009): три прямые `
 
 - Сервисы роутера `llama-swap` и `model-hooks` поднимаются всегда (сервисы без
   ключа `profiles:`). `model-hooks` — Go-шов перед роутером (ADR-0010): занимает
-  публичный `:8080` и правит тело запроса к `qwen3.8-27b` (`tool_choice`,
-  `reasoning_effort`), всё остальное пересылает без изменений; `llama-swap`
+  публичный `:8080`, правит тело запроса к `qwen3.8-27b` (`tool_choice`,
+  `reasoning_effort`) и нормализует транспортные `Host`/`Origin` к loopback
+  (иначе NInfer 0.16.11+ отвечает `403` на LAN/bifrost-адрес), всё остальное
+  пересылает без изменений; `llama-swap`
   опубликован только на петле хоста (`127.0.0.1:8081:8080`), контейнер —
   `llama-swap`, образ — `llm-server/router:v265-capy0.16.11-strata1` (собирается
   из `router/Dockerfile`).

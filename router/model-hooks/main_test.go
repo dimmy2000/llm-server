@@ -334,6 +334,8 @@ type capture struct {
 	method   string
 	body     []byte
 	transfer []string
+	host     string
+	origin   string
 }
 
 var captured map[string]*capture
@@ -343,7 +345,13 @@ func newShuntServer(t *testing.T, cfgBody string, sink io.Writer, handler http.H
 	captured = map[string]*capture{}
 	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		body, _ := io.ReadAll(r.Body)
-		captured[r.URL.Path] = &capture{method: r.Method, body: body, transfer: r.TransferEncoding}
+		captured[r.URL.Path] = &capture{
+			method:   r.Method,
+			body:     body,
+			transfer: r.TransferEncoding,
+			host:     r.Host,
+			origin:   r.Header.Get("Origin"),
+		}
 		handler(w, r)
 	}))
 	t.Cleanup(upstream.Close)
@@ -392,6 +400,47 @@ func TestShuntForwardsTransformedBody(t *testing.T) {
 	}
 	if st := s.stats.snapshot(); st["transforms"] != 1 || st["tool_choice_rewrites"] != 1 || st["effort_rewrites"] != 1 {
 		t.Errorf("счётчики: %v", st)
+	}
+}
+
+func TestShuntNormalizesHostAndOriginForLoopbackEngine(t *testing.T) {
+	s := newShuntServer(t, baseConfig, io.Discard, func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte(`{}`))
+	})
+
+	// Публичный вход принимает LAN/bifrost адрес; NInfer 0.16.11+ отбил бы
+	// такой Host/Origin 403, поэтому до роутера должны дойти loopback-значения.
+	req := httptest.NewRequest(http.MethodPost, "/v1/chat/completions",
+		strings.NewReader(`{"model":"qwen3.8-27b","messages":[]}`))
+	req.Host = "192.168.17.99:8080"
+	req.Header.Set("Origin", "https://llm.dimmy-services.ru")
+	s.ServeHTTP(httptest.NewRecorder(), req)
+
+	got := captured["/v1/chat/completions"]
+	if got == nil {
+		t.Fatal("upstream не получен")
+	}
+	if got.host != "127.0.0.1" {
+		t.Errorf("upstream Host = %q, ожидаем 127.0.0.1", got.host)
+	}
+	if got.origin != "http://127.0.0.1" {
+		t.Errorf("upstream Origin = %q, ожидаем http://127.0.0.1", got.origin)
+	}
+
+	// GET без Origin: заголовок не должен появиться из ниоткуда.
+	req = httptest.NewRequest(http.MethodGet, "/v1/models", nil)
+	req.Host = "llm.dimmy-services.ru"
+	s.ServeHTTP(httptest.NewRecorder(), req)
+	got = captured["/v1/models"]
+	if got == nil {
+		t.Fatal("GET /v1/models не дошёл до роутера")
+	}
+	if got.host != "127.0.0.1" {
+		t.Errorf("GET upstream Host = %q, ожидаем 127.0.0.1", got.host)
+	}
+	if got.origin != "" {
+		t.Errorf("GET upstream Origin = %q, ожидаем отсутствие", got.origin)
 	}
 }
 

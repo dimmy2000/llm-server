@@ -149,6 +149,21 @@ OK. Сборка образа: OK.
 - Клиенты (omp, opencode, туннель, bifrost-маршруты `ninfer-qwen3-8`) не
   меняются: контракт трёх ID ADR-0007/0009 и публичный порт сохранены.
 
+## Дополнение 2026-12-04: loopback-guard NInfer 0.16.11
+
+NInfer 0.16.11+ при `--host 127.0.0.1` включает local-only guard: запрос с
+не-loopback `Host` или `Origin` получает `403 forbidden` («refused a
+cross-origin or non-local request…»; `src/serve/http_server.cpp`, флаг
+`--cors` или не-loopback bind снимают защиту). Шов — публичный вход на
+`0.0.0.0:8080`, а bifrost ходит на `http://192.168.17.99:8080`; llama-swap и
+сам NInfer сохраняют клиентский `Host`, поэтому после апгрейда движка путь
+bifrost/LAN стал отдавать `403`. Шов теперь выставляет к роутеру
+`Host: 127.0.0.1` и, если `Origin` присутствует, `Origin:
+http://127.0.0.1`; реальный клиент остаётся в `X-Forwarded-For`. Защита
+движка не отключается (`--cors` не добавлен): прямой не-loopback запрос к
+`127.0.0.1:8081` по-прежнему получает `403`, а публичный вход снова доступен
+c LAN и из bifrost (проверено: `200` на оба пути).
+
 Опора: `../.scratch/qwen38-toolcalls/` (map.md, issues/06, research/04,
 exec/05-live-repro/ с `req_E1/E3_full/E4/E5.json` и `raw_E*.json`,
 scratch/probe_effort_2048.json, scratch/probe_effort_rambler_2048.json);
