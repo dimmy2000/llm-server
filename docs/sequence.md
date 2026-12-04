@@ -8,11 +8,14 @@
 sequenceDiagram
     autonumber
     participant C as Клиент
-    participant R as Роутер (llama-swap :8080)
+    participant H as Шов (model-hooks :8080)
+    participant R as Роутер (llama-swap :8081)
     participant N as NInfer (резидент)
     participant S as Strata (strata-iq3)
 
-    C->>R: POST /v1/chat/completions, model strata-iq3
+    C->>H: POST /v1/chat/completions, model strata-iq3
+    Note over H: strata-iq3 вне защищаемых models - тело не меняется
+    H->>R: запрос на 127.0.0.1:8081
     Note over R: Целевой движок не резидентен, работает exclusive-группа
     R->>N: SIGTERM, выгрузка резидентного бэкенда
     N-->>R: процесс вышел, page-locked RAM освобождена
@@ -23,7 +26,8 @@ sequenceDiagram
     Note over R,S: Тело запроса: стрипается repetition_penalty
     R->>S: запрос клиента
     S-->>R: поток ответа, поле model - native-ID движка
-    R-->>C: поток ответа
+    R-->>H: поток ответа
+    H-->>C: поток ответа
 ```
 
 Другие переходы (`iq3` на `iq2`, strata-ID на `qwen3.8-27b`) идут тем же

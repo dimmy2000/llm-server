@@ -2,10 +2,13 @@
 
 ## Описание
 
-Docker-стек локального инференса с единой точкой входа `http://localhost:8080`.
-Один контейнер `llama-swap` (образ `llm-server/router:v265-strata1-nollama` из
-`router/Dockerfile`: llama-swap **v265**, NInfer TP=2 **v0.4.6**, Strata
-**0.1.45**) публикует три OpenAI-совместимых model-ID — `qwen3.8-27b`
+Docker-стек локального инференса: точка входа `http://localhost:8080` —
+трансформ-шов `model-hooks` (ADR-0010), за ним маршрутизатор llama-swap на
+`127.0.0.1:8081`.
+Два контейнера: `model-hooks` (`router/model-hooks/`, Go-шов, ADR-0010) — он
+принимает публичный вход, и `llama-swap` (образ `llm-server/router:v265-strata1-nollama`
+из `router/Dockerfile`: llama-swap **v265**, NInfer TP=2 **v0.4.6**, Strata
+**0.1.45**) — маршрутизатор за швом; три OpenAI-совместимых model-ID — `qwen3.8-27b`
 (NInfer TP=2), `strata-iq3` и `strata-iq2` (Strata: Qwen3.8-Flash-Next в
 квантах IQ3_XXS и IQ2_XS). Два движка — дочерние процессы llama-swap,
 запускаемые через `cmd`;
@@ -19,7 +22,8 @@ unload → start даёт дефолтная exclusive-группа v265. **Пе
 ADR-0008 (контейнерная Strata и автоматический swap; supersede механику
 ADR-0007, который остаётся первоисточником размеров и контракта strata-ID)
 и ADR-0009 (безпрофильная топология: llama.cpp и vLLM вынесены из роутера,
-три прямые cmd-модели); проверка на живом железе — `docs/research/0014`,
+три прямые cmd-модели); публичный вход занимает шов `model-hooks` (ADR-0010,
+`router/model-hooks/`); проверка на живом железе — `docs/research/0014`,
 `0015`, `0016` и `.scratch/*/assets/`.
 
 ## Структура проекта
@@ -41,7 +45,12 @@ llm-server/
 │   │   ├── strata-launch.sh         # лаунчер движка: RAM-гейт по MemAvailable, exec server.py
 │   │   ├── strata-iq3_xxs.container.json
 │   │   ├── strata-iq2_xs.container.json   # копии нативных конфигов, готовка только host
-│   └── fetch-model.sh             # скачивание артефакта NInfer с проверкой SHA-256
+│   ├── fetch-model.sh             # скачивание артефакта NInfer с проверкой SHA-256
+│   ├── model-hooks/                       # трансформ-шов перед роутером (ADR-0010):
+│   │   ├── main.go, stats.go, hooks.json  #   tool_choice→auto, effort по бюджету, конфиг
+│   │   ├── accept.sh                      #   приёмка на живом входе
+│   │   ├── compose.patch                  #   патч роутер-композа: вход :8080 за швом
+│   │   └── modelhooks-check.{sh,service,timer}  # ежедневная проверка + systemd-таймер
 ├── .scratch/                        # локальный issue-трекер: карты усилий, тикеты, assets/ с доказательствами
 ├── docs/
 │   ├── adr/                         # ADR-0001…ADR-0009
@@ -80,7 +89,9 @@ Dockerfile, compose-файлы и конфигурации движков.
 - NVIDIA Container Toolkit (`nvidia-ctk`); две RTX 5070 Ti (sm_120), драйвер
   хоста — open-модули `615.71.09-p2p` форка `aikitoria/open-gpu-kernel-modules`
   (ADR-0005, `docs/NVIDIA_P2P.md`).
-- llama-swap v265 — маршрутизатор и менеджер жизненного цикла движков, UI на `:8080`.
+- llama-swap v265 — маршрутизатор и менеджер жизненного цикла движков; UI и API
+  доступны через шов на `:8080` (не-`POST /v1/*` шов пересылает как есть), сам
+  роутер опубликован на `127.0.0.1:8081`.
 - NInfer TP=2 v0.4.6 (форк `ValerioDolci/ninfer-tp2`, upstream `Neroued/ninfer`)
   — движок модели `qwen3.8-27b`.
 - Strata 0.1.45 (`Niko1221/Strata`) — движок MoE-модели Qwen3.8-Flash-Next,
@@ -144,11 +155,13 @@ Dockerfile, compose-файлы и конфигурации движков.
   `router/strata/` смонтированы директориями — там достаточно `restart`.
 - `ulimits.memlock: -1` в `router/docker-compose.yaml` обязателен: без него
   Strata падает на mlock экспертов.
-- Публикация порта: `"8080:8080"` публикует API на **всех** интерфейсах хоста,
-  аутентификации в llama-swap нет — доступ снаружи ограничивается сетью хоста
-  (LAN/файрвол). Это осознанное решение: три ID должны быть доступны по
-  локальной сети. Если нужен только сам хост — `"127.0.0.1:8080:8080"`;
-  если нужен один LAN-интерфейс — публикация на конкретном адресе
+- Публикация порта: `8080:8080` публикует шов `model-hooks` на **всех**
+  интерфейсах хоста, `llama-swap` опубликован только на петле хоста
+  (`127.0.0.1:8081:8080`) — снаружи виден один шов. Аутентификации нет ни там,
+  ни там — доступ снаружи ограничивается сетью хоста (LAN/файрвол). Это
+  осознанное решение: три ID должны быть доступны по локальной сети. Если нужен
+  только сам хост — `"127.0.0.1:8080:8080"` у сервиса `model-hooks`; если нужен
+  один LAN-интерфейс — публикация на конкретном адресе
   (`"192.168.17.69:8080:8080"`). API считается открытым для любой машины,
   которой разрешён доступ к порту: агентные клиенты получают право запускать
   инструменты на хосте.
@@ -160,7 +173,8 @@ docker compose up -d --wait --wait-timeout 1800
 docker compose logs -f llama-swap
 ```
 
-Сервис роутера поднимается всегда (compose-профилей у него нет). Старт:
+Сервисы `llama-swap` и `model-hooks` (шов, ADR-0010) поднимаются всегда:
+compose-профилей у них нет. Старт:
 `hooks.on_startup` прелоадит `qwen3.8-27b` (~6 c), публичные ID доступны
 сразу. Строки `[ERROR] failed to preload model qwen3.8-27b:
 status 404` в стартовом логе — косметика: у NInfer нет warmup-эндпоинта,
@@ -174,6 +188,14 @@ curl -s http://localhost:8080/v1/models | tr ',' '\n' | grep '"id"'   # три I
 
 Правдивое состояние бэкендов — SSE `/api/events` или `/health` upstream-порта;
 профилей больше нет, профильный эндпоинт пуст (ADR-0009).
+
+### Ежедневная проверка шва
+
+`modelhooks-check.timer` (юниты и скрипт — `router/model-hooks/`): ежедневно в
+09:30 MSK проверяет живой шов на `:8080`, дельты его счётчиков решений и окно
+«до/после» по `bifrost.logs` на nas — принуждающие `400`, текстовые tool-calls
+в ответах и `finish_reason: length`. История — `~/monitoring/modelhooks-check.tsv`,
+смысл проверок — `router/model-hooks/README.md`.
 
 ## Публичный контракт
 
