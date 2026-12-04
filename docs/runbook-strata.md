@@ -9,7 +9,7 @@ ADR-0009; llama.cpp выключен): llama-swap стартует и остан
 переключение.
 
 Константы: llama-swap `:8080` (контейнер `llama-swap`, образ
-`llm-server/router:v265-strata1-nollama`); RAM-гейты лаунчера 46 ГиБ (iq3) /
+`llm-server/router:v265-capy0.16.11-strata1`); RAM-гейты лаунчера 46 ГиБ (iq3) /
 36 ГиБ (iq2); красная линия VRAM — ≥ 512 MiB на дисплейной GPU1; метки
 конфигов Strata — `router/strata/*.container.json`, лаунчер —
 `router/strata/strata-launch.sh`.

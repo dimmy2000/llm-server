@@ -132,7 +132,7 @@ docker run --rm --gpus all ubuntu nvidia-smi
 ## Требования роутера
 
 Роутер (`router/`, NInfer TP=2 + Strata, образ
-`llm-server/router:v265-strata1-nollama`) рассчитан на NVIDIA GPU с
+`llm-server/router:v265-capy0.16.11-strata1`) рассчитан на NVIDIA GPU с
 16+ ГиБ VRAM и требует обе RTX 5070 Ti: NInfer идёт `--tp 2` (размер
 checkpoint больше памяти одной карты), Strata держит в RAM page-locked
 эксперты 47/36 ГиБ.

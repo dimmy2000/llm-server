@@ -1,11 +1,24 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mostlygeek/llama-swap/refs/heads/main/config-schema.json
 #
-# qwen3.8-27b — NInfer TP=2 v0.4.6 как дочерний процесс llama-swap
-# (единственный движок родителя; llama.cpp и профили убраны, ADR-0009).
-# Параметры движка задаются здесь и только здесь. Sampling-пресет не трогаем:
-# движок сам выбирает его по выведенному режиму thinking (thinking
-# 1.0/0.95/20/0/0, non-thinking 0.7/0.80/20/0/1.5). См. router/config.yaml
-# (on_startup-прелоад) и ADR-0006.
+# qwen3.8-27b — NInfer TP=2 v0.16.11 (capy-flash, бывший ninfer-tp2) как
+# дочерний процесс llama-swap (единственный движок родителя; llama.cpp и
+# профили убраны, ADR-0009). Параметры движка задаются здесь и только здесь.
+#
+# Артефакт — рекомендованный разработчиком capy-flash
+# Feyd89/Qwen3.8-27B-QUASAR-QAT-nvfp4-NInfer (файл с DFlash2-драфтером):
+# QUASAR-QAT NVFP4, 17.0 GiB весов вместо 20.9 у официального NVFP4, качество
+# в пределах шума. Скачивание — ./router/fetch-model.sh.
+#
+# Конфигурация — upstream-профиль `27b` (serve-tp2.sh), проверенный автором на
+# 2x RTX 5070 Ti 16 GB: int8 KV, 196608 токенов, Vision, 4 device-state слота,
+# 8 host-state слотов, 8 GiB host-KV, prefill-chunk 2048. Профиль сам
+# подставляет DFlash2 7 + --lm-head-draft для артефакта с dflash2-компонентом
+# (своего --spec здесь быть не должно). Явные флаги после профиля его
+# перекрывают; --host/--port/--model-id/--chat-template — наши.
+#
+# Sampling-пресет не трогаем: движок сам выбирает его по выведенному режиму
+# thinking (thinking 1.0/0.95/20/0/0, non-thinking 0.7/0.80/20/0/1.5).
+# См. router/config.yaml (on_startup-прелоад) и ADR-0006.
 
 models:
   qwen3.8-27b:
@@ -18,32 +31,19 @@ models:
       - LD_LIBRARY_PATH=/opt/ninfer/lib:/app:/usr/local/cuda-13.3/lib64
     cmd: |
       /opt/ninfer/bin/ninfer-serve
-      /models/Qwen3.8-27B-nvfp4-DFlash2NV-MTPNV-NInfer/qwen3_8_27b_nvfp4.ninfer
+      /models/Qwen3.8-27B-QUASAR-QAT-nvfp4-NInfer/qwen3_8_27b_quasar_nvfp4_dflash2.ninfer
+      --profile 27b
       --host 127.0.0.1
       --port ${PORT}
       --model-id qwen3.8-27b
-      --tp 2
-      --devices 0,1
-      --kv-dtype nvfp4
-      --max-context 262144
-      --kv-capacity auto
-      --vram-headroom-mib 640
-      --max-concurrency 2
-      --device-state-slots 4
-      --spec dflash2
-      --draft-tokens 7
-      --lm-head-draft
-      --vision
-      --vision-device 0
-      --max-vision-tokens 4096
-      --embedding-host
+      --chat-template /opt/ninfer/chat_templates/qwen3_8.jinja
       --default-max-tokens 16384
       --pending-timeout-ms 600000
     capabilities:
       in: [text, image]
       out: [text]
       tools: true
-      context: 262144
+      context: 196608
     filters:
       # Симметрично llama-профилю: NInfer отвечает 400 при repetition_penalty != 1.
       stripParams: "repetition_penalty"

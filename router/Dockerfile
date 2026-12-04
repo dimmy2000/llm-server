@@ -1,12 +1,13 @@
 # Единый образ-оркестратор: llama-swap v265 + движки-дети (NInfer TP=2
-# v0.4.6, Strata 0.1.45). Бинарник llama.cpp в образ больше не идёт (ADR-0009).
+# v0.16.11 из capy-flash, Strata 0.1.45). Бинарник llama.cpp в образ больше не
+# идёт (ADR-0009).
 #
-# База — ubuntu:26.04: готовые бинарники ninfer-tp2 собраны под glibc 2.42 /
-# FFmpeg 8 (libavcodec62). CUDA 13.3 runtime-библиотеки (libcudart/libcublas
-# .so.13, на которые линкуются NInfer и Strata) копируются из запиненного
-# образа ghcr.io/ggml-org/llama.cpp:server-cuda13-b10438 (Ubuntu 24.04 +
-# CUDA 13.3). llama-swap — запиненный
-# релиз v265; бинарник и тарбол NInfer проверяются по SHA-256 при сборке.
+# База — ubuntu:26.04: готовые бинарники capy-flash (бывший ninfer-tp2) собраны
+# под glibc 2.42 / FFmpeg 8 (libavcodec62). CUDA 13.3 runtime-библиотеки
+# (libcudart/libcublas .so.13, на которые линкуются NInfer и Strata) копируются
+# из запиненного образа ghcr.io/ggml-org/llama.cpp:server-cuda13-b10438
+# (Ubuntu 24.04 + CUDA 13.3). llama-swap — запиненный релиз v265; бинарник и
+# тарбол capy-flash проверяются по SHA-256 при сборке.
 #
 # Оба движка родителя и Strata запускаются llama-swap как дочерние процессы
 # через `cmd` в config.d/. docker.sock не используется. LD_LIBRARY_PATH
@@ -139,16 +140,17 @@ RUN curl -fsSL -o /tmp/llama-swap.tar.gz \
     && chmod +x /app/llama-swap \
     && rm -f /tmp/llama-swap.tar.gz
 
-# NInfer TP=2 v0.4.6 == v0.4.7 по C++-дереву (release notes v0.4.7: «the C++
-# tree is the same as v0.4.6, v0.4.6 tarball runs it»); у v0.4.7 нет
-# published-ассетов, поэтому ставится архив v0.4.6. v0.4.6 — минимум,
-# требуемый артефактом glfenix (см. fetch-model.sh).
-ARG NINFER_VERSION=v0.4.6
-ARG NINFER_ASSET=ninfer-tp2-v0.4.6-linux-x86_64-sm120a-ubuntu26.04.tar.gz
-ARG NINFER_SHA256=aadbaaf99e3204fd97a5afe130254a7dd06430f404f1951c5d3ab74f8588c614
+# NInfer TP=2 v0.16.11 — последний релиз capy-flash (бывший ninfer-tp2,
+# репозиторий ValerioDolci/capy-flash). Апгрейд с v0.4.6 по плану карты
+# qwen38-toolcalls: salvage-парсер tool-calls (классы F1/F2), фиксы context
+# cache Qwen3.8-27B (#137) и server-side reasoning effort (#136/#138).
+# Ассет — ubuntu26.04/sm120a, как и прежний; SHA-256 из .sha256 релиза.
+ARG NINFER_VERSION=v0.16.11
+ARG NINFER_ASSET=capy-flash-v0.16.11-linux-x86_64-sm120a-ubuntu26.04.tar.gz
+ARG NINFER_SHA256=966cadf0786cfee4e6c37b3cee0af1f10044804fe14309618e99743483ca6596
 
 RUN curl -fsSL -o /tmp/ninfer.tar.gz \
-        "https://github.com/ValerioDolci/ninfer-tp2/releases/download/${NINFER_VERSION}/${NINFER_ASSET}" \
+        "https://github.com/ValerioDolci/capy-flash/releases/download/${NINFER_VERSION}/${NINFER_ASSET}" \
     && echo "${NINFER_SHA256}  /tmp/ninfer.tar.gz" | sha256sum -c - \
     && mkdir -p /opt/ninfer \
     && tar -xzf /tmp/ninfer.tar.gz --strip-components=1 -C /opt/ninfer \

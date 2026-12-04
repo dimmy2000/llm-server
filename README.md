@@ -6,8 +6,9 @@ Docker-стек локального инференса: точка входа `
 трансформ-шов `model-hooks` (ADR-0010), за ним маршрутизатор llama-swap на
 `127.0.0.1:8081`.
 Два контейнера: `model-hooks` (`router/model-hooks/`, Go-шов, ADR-0010) — он
-принимает публичный вход, и `llama-swap` (образ `llm-server/router:v265-strata1-nollama`
-из `router/Dockerfile`: llama-swap **v265**, NInfer TP=2 **v0.4.6**, Strata
+принимает публичный вход, и `llama-swap` (образ `llm-server/router:v265-capy0.16.11-strata1`
+из `router/Dockerfile`: llama-swap **v265**, NInfer TP=2 **v0.16.11**
+(capy-flash), Strata
 **0.1.45**) — маршрутизатор за швом; три OpenAI-совместимых model-ID — `qwen3.8-27b`
 (NInfer TP=2), `strata-iq3` и `strata-iq2` (Strata: Qwen3.8-Flash-Next в
 квантах IQ3_XXS и IQ2_XS). Два движка — дочерние процессы llama-swap,
@@ -34,12 +35,12 @@ llm-server/
 ├── AGENTS.md                        # контракт работы агента: архитектура, лимиты, команды
 ├── CONTEXT.md                       # доменный словарь (маршрутизатор, движок, model-ID, RAM-гейт…)
 ├── router/
-│   ├── Dockerfile                   # образ llm-server/router:v265-strata1-nollama:
+│   ├── Dockerfile                   # образ llm-server/router:v265-capy0.16.11-strata1:
 │   │                                # llama-swap + NInfer + build-стадия Strata
 │   ├── docker-compose.yaml          # сервис llama-swap: порты, GPU, ulimits, RO-маунты
 │   ├── config.yaml                  # глобалы, hooks.on_startup-прелоад
 │   ├── config.d/
-│   │   ├── 20-ninfer.yaml           # models.qwen3.8-27b (NInfer TP=2 v0.4.6)
+│   │   ├── 20-ninfer.yaml           # models.qwen3.8-27b (NInfer TP=2 v0.16.11)
 │   │   └── 30-strata.yaml           # models.strata-iq3 / strata-iq2 (Strata 0.1.45)
 │   ├── strata/
 │   │   ├── strata-launch.sh         # лаунчер движка: RAM-гейт по MemAvailable, exec server.py
@@ -92,8 +93,8 @@ Dockerfile, compose-файлы и конфигурации движков.
 - llama-swap v265 — маршрутизатор и менеджер жизненного цикла движков; UI и API
   доступны через шов на `:8080` (не-`POST /v1/*` шов пересылает как есть), сам
   роутер опубликован на `127.0.0.1:8081`.
-- NInfer TP=2 v0.4.6 (форк `ValerioDolci/ninfer-tp2`, upstream `Neroued/ninfer`)
-  — движок модели `qwen3.8-27b`.
+- NInfer TP=2 v0.16.11 (форк `ValerioDolci/capy-flash`, бывший `ninfer-tp2`,
+  upstream `Neroued/ninfer`) — движок модели `qwen3.8-27b`.
 - Strata 0.1.45 (`Niko1221/Strata`) — движок MoE-модели Qwen3.8-Flash-Next,
   собирается в образ из checkout `/opt/strata`.
 - OpenCode v2 — основной потребитель API (`providers.llama-swap` и
@@ -108,7 +109,7 @@ Dockerfile, compose-файлы и конфигурации движков.
 
 | Источник | Описание | Путь на хосте (RO-маунт в контейнер) |
 | :--- | :--- | :--- |
-| Артефакт NInfer | `glfenix/Qwen3.8-27B-nvfp4-DFlash2NVFP4drafter-NInfer`, 21.54 GB, скачивается `./router/fetch-model.sh` с проверкой SHA-256 | `/opt/models/Qwen3.8-27B-nvfp4-DFlash2NV-MTPNV-NInfer/qwen3_8_27b_nvfp4.ninfer` → `/models/…` |
+| Артефакт NInfer | `Feyd89/Qwen3.8-27B-QUASAR-QAT-nvfp4-NInfer`, 19.18 GB, скачивается `./router/fetch-model.sh` с проверкой SHA-256 | `/opt/models/Qwen3.8-27B-QUASAR-QAT-nvfp4-NInfer/qwen3_8_27b_quasar_nvfp4_dflash2.ninfer` → `/models/…` |
 | Веса Strata | Qwen3.8-Flash-Next IQ3_XXS и IQ2_XS, по два shard'а (второй — PLE), mmproj Q8_0 | `/opt/strata/models/` → `/opt/strata/models/` |
 | Эксперт-паки Strata | pack'и `iq3_xxs` и `iq2_xs` (+ tokenizer) | `/opt/strata/packs/` → `/opt/strata/packs/` |
 | MTP-драфт Strata | драфт-слой `rt` для спекулятивного декодирования | `/opt/strata/mtp/` → `/opt/strata/mtp/` |
@@ -175,7 +176,7 @@ docker compose logs -f llama-swap
 
 Сервисы `llama-swap` и `model-hooks` (шов, ADR-0010) поднимаются всегда:
 compose-профилей у них нет. Старт:
-`hooks.on_startup` прелоадит `qwen3.8-27b` (~6 c), публичные ID доступны
+`hooks.on_startup` прелоадит `qwen3.8-27b` (~7.4 c), публичные ID доступны
 сразу. Строки `[ERROR] failed to preload model qwen3.8-27b:
 status 404` в стартовом логе — косметика: у NInfer нет warmup-эндпоинта,
 прелоад при этом запускает и прогревает движок (ADR-0006).
@@ -203,7 +204,7 @@ curl -s http://localhost:8080/v1/models | tr ',' '\n' | grep '"id"'   # три I
 
 | ID | Имя в UI | Движок | Артефакт | Контекст | Reasoning-словарь |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `qwen3.8-27b` | Qwen 3.8 27b NVFP4 | NInfer TP=2 v0.4.6 | `.ninfer` (NVFP4 + DFlash2-драфтер) | 262144 | `low\|medium\|xhigh`, top-level `none` выключает thinking |
+| `qwen3.8-27b` | Qwen 3.8 27b NVFP4 | NInfer TP=2 v0.16.11 | `.ninfer` (QUASAR-QAT NVFP4 + DFlash2-драфтер) | 196608 | `none\|minimal\|low\|medium\|high\|xhigh\|max\|adaptive` (`high`/`max`/`adaptive`→`xhigh`, `minimal`→`low`) |
 | `strata-iq3` | Strata IQ3_XXS | Strata 0.1.45 | IQ3_XXS | 131072 | `none\|low\|medium\|high` |
 | `strata-iq2` | Strata IQ2_XS | Strata 0.1.45 | IQ2_XS | 262144 | `none\|low\|medium\|high` |
 
@@ -288,30 +289,37 @@ llama.cpp (пин b10438) и vLLM выключены из роутера и из
 
 ## Движок NInfer TP=2
 
-Релиз `ninfer-tp2 v0.4.6` (по C++-дереву == v0.4.7; published-ассетов у v0.4.7
-нет), SHA-256 архива зафиксирован и проверяется на сборке. Артефакт —
-`glfenix/Qwen3.8-27B-nvfp4-DFlash2NVFP4drafter-NInfer` (21.54 GB): весовая
-часть побитово равна официальному `neroued/Qwen3.8-27B-nvfp4-NInfer`,
-отличается только блок DFlash2.
+Релиз `capy-flash v0.16.11` (бывший `ninfer-tp2`; upstream `Neroued/ninfer`),
+SHA-256 архива зафиксирован и проверяется на сборке. Апгрейд с v0.4.6 по плану
+карты `.scratch/qwen38-toolcalls` принёс salvage-парсер tool-calls (классы
+F1/F2 больше не отдают весь ответ текстом), фиксы context cache и серверный
+reasoning effort. Артефакт — рекомендованный разработчиком
+`Feyd89/Qwen3.8-27B-QUASAR-QAT-nvfp4-NInfer` (19.18 GB): QUASAR-QAT NVFP4,
+17.0 GiB весов, DFlash2-драфтер, Vision и MTP; прежний glfenix-артефакт
+остаётся на диске как точка отката.
 
-Базовый профиль: `--tp 2 --devices 0,1`, KV `nvfp4`, `--max-context 262144`,
-`--kv-capacity auto --vram-headroom-mib 640`, `--max-concurrency 2`,
-`--device-state-slots 4`, `--spec dflash2 --draft-tokens 7 --lm-head-draft`,
-`--vision --vision-device 0 --max-vision-tokens 4096`, `--embedding-host`,
-`--default-max-tokens 16384`, `--pending-timeout-ms 600000`.
-`ninfer-serve` отклоняет запрос, если `request.model` не равен `--model-id`;
-у записи имя совпадает с `--model-id qwen3.8-27b`, так что `useModelName`
-не нужен. Публичное display-имя модели (поле `name` в конфиге; видно в UI
-llama-swap и `/v1/models`) — `Qwen 3.8 27b NVFP4`. Пер-модельный `env`
-обязан ставить `/opt/ninfer/lib` первым в `LD_LIBRARY_PATH` (своего RPATH
-у бинарника нет, иначе подхватится `libcudart.so.13` из CUDA 13.3).
+Профиль движка — upstream `--profile 27b`: `--tp 2 --devices 0,1`, KV `int8`,
+`--max-context 196608`, `--device-state-slots 4`, `--max-concurrency 1`,
+`--vision --vision-device 0 --max-vision-tokens 4096`,
+`--host-state-slots 8 --host-kv-mib 8192`, `--prefill-chunk 2048`. Для
+артефакта с компонентом `dflash2` и без явного `--spec` профиль сам подставляет
+`--spec dflash2 --draft-tokens 7 --lm-head-draft`. Наши явные флаги:
+`--host 127.0.0.1 --port ${PORT} --model-id qwen3.8-27b`,
+`--chat-template /opt/ninfer/chat_templates/qwen3_8.jinja` (принимает роль
+`developer` и Responses `instructions`), `--default-max-tokens 16384`,
+`--pending-timeout-ms 600000`. `ninfer-serve` отклоняет запрос, если
+`request.model` не равен `--model-id`; у записи имя совпадает с
+`--model-id qwen3.8-27b`, так что `useModelName` не нужен. Публичное
+display-имя модели (поле `name` в конфиге; видно в UI llama-swap и
+`/v1/models`) — `Qwen 3.8 27b NVFP4`. Пер-модельный `env` обязан ставить
+`/opt/ninfer/lib` первым в `LD_LIBRARY_PATH` (своего RPATH у бинарника нет,
+иначе подхватится `libcudart.so.13` из CUDA 13.3).
 
-Одиночный запрос достигает модельных 262144 токенов, промпт сверх ёмкости
-отклоняется чистым `400 context_length_exceeded`. `--host-state-slots` и
-`--host-kv-mib` на `--tp 2` обязаны быть 0. Две полосы: decode двух диалогов
-идёт одновременно, префиллы сериализуются. Откат DFlash2 к MTP — правка `cmd`
-на `--spec mtp --draft-tokens 3` и `docker compose restart llama-swap`, без
-пересборки образа. Разбор — `docs/research/0009`, решения — ADR-0003.
+Одиночный запрос достигает 196608 токенов контекста; промпт сверх ёмкости
+отклоняется чистым `400 context_length_exceeded`. Откат DFlash2 к MTP — правка
+`cmd` на `--spec mtp --draft-tokens 3` и `docker compose restart llama-swap`,
+без пересборки образа. Разбор — `docs/research/0017`, решения — ADR-0011
+(и исторический ADR-0003).
 
 ## Движок Strata (`strata-iq3` / `strata-iq2`)
 
@@ -393,9 +401,9 @@ admission с нормами `docs/research/0016` и прогонять длин�
 - Качество ответов: систематического бенчмарка трёх ID на задачах
   программирования нет; пилот на рабочих задачах открыт
   (`.scratch/strata-integration/issues/13-pilot-automation.md`).
-- NInfer: качество при 4-битном (`nvfp4`) KV, приём DFlash2-драфта и decode на
-  glfenix-артефакте, минимум свободной VRAM на `auto`/640/H=4
-  (`.scratch/ninfer-tp2/`).
+- NInfer: приём DFlash2-драфта и decode на QUASAR-QAT-артефакте, минимум
+  свободной VRAM на профиле `27b`, качество QUASAR-QAT против прежнего
+  glfenix-артефакта (`docs/research/0017`).
 - Воспроизводимость сборки Strata: Dockerfile берёт исходники из checkout
   `/opt/strata` и не фиксирует Git-коммит; версия и хеш исходников
   (`"version": "0.1.45"`, `"src": "b95137167bd9b751"`) попадают только в

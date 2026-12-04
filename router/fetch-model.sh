@@ -1,26 +1,28 @@
 #!/usr/bin/env bash
-# Скачивает артефакт Qwen3.8-27B для backend'а NInfer и проверяет SHA-256.
+# Скачивает рекомендованный разработчиком capy-flash артефакт Qwen3.8-27B
+# (NVFP4 QUASAR-QAT + DFlash2-драфтер) и проверяет SHA-256.
 #
 #   ./router/fetch-model.sh [каталог-назначения]
 #
-# Каталог по умолчанию — /opt/models/Qwen3.8-27B-nvfp4-DFlash2NV-MTPNV-NInfer,
+# Каталог по умолчанию — /opt/models/Qwen3.8-27B-QUASAR-QAT-nvfp4-NInfer,
 # путь внутри контейнера —
-# /models/Qwen3.8-27B-nvfp4-DFlash2NV-MTPNV-NInfer/qwen3_8_27b_nvfp4.ninfer
-# (см. router/config.d/20-ninfer.yaml). Нужно ~22 ГиБ свободного места.
+# /models/Qwen3.8-27B-QUASAR-QAT-nvfp4-NInfer/qwen3_8_27b_quasar_nvfp4_dflash2.ninfer
+# (см. router/config.d/20-ninfer.yaml). Нужно ~20 ГиБ свободного места.
 #
-# Артефакт — glfenix/Qwen3.8-27B-nvfp4-DFlash2NVFP4drafter-NInfer: весовая часть
-# побитово совпадает с официальным neroued/Qwen3.8-27B-nvfp4-NInfer (greedy
-# выход равен), отличается только блок DFlash2 (NVFP4-драфтер и proposal-голова).
-# Требует движок v0.4.6+ (движок в router/Dockerfile — v0.4.6 == код v0.4.7).
+# Артефакт — Feyd89/Qwen3.8-27B-QUASAR-QAT-nvfp4-NInfer (model card в
+# upstream capy-flash, model-cards/Qwen3.8-27B-QUASAR-QAT-nvfp4-NInfer):
+# 17.0 GiB весов вместо 20.9 у официального NVFP4, качество в пределах шума;
+# файл с DFlash2-драфтером — тот, что скачивает `install.sh --model 27b`.
+# Требует capy-flash v0.16.x (движок в router/Dockerfile — v0.16.11).
 #
 # Контрольная сумма зафиксирована из SHA256SUMS в репозитории артефакта.
 
 set -euo pipefail
 
-REPO='glfenix/Qwen3.8-27B-nvfp4-DFlash2NVFP4drafter-NInfer'
-FILE='qwen3_8_27b_nvfp4.ninfer'
-SHA256='bfc05a7077926775fb872cf227e984cb5d27487ef9aa0a346cc3d6763f72330a'
-DEST="${1:-/opt/models/Qwen3.8-27B-nvfp4-DFlash2NV-MTPNV-NInfer}"
+REPO='Feyd89/Qwen3.8-27B-QUASAR-QAT-nvfp4-NInfer'
+FILE='qwen3_8_27b_quasar_nvfp4_dflash2.ninfer'
+SHA256='98dbe62871101073cd4163e8286710dd0819216d971fa60d7c32e05ca51d58bf'
+DEST="${1:-/opt/models/Qwen3.8-27B-QUASAR-QAT-nvfp4-NInfer}"
 
 mkdir -p "$DEST"
 target="$DEST/$FILE"

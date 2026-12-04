@@ -30,9 +30,10 @@ Strata) — без профилей llama-swap (ADR-0009): три прямые `
   публичный `:8080` и правит тело запроса к `qwen3.8-27b` (`tool_choice`,
   `reasoning_effort`), всё остальное пересылает без изменений; `llama-swap`
   опубликован только на петле хоста (`127.0.0.1:8081:8080`), контейнер —
-  `llama-swap`, образ — `llm-server/router:v265-strata1-nollama` (собирается из
-  `router/Dockerfile`).
-  В образе запинены llama-swap **v265**, NInfer **v0.4.6** и Strata **0.1.45**
+  `llama-swap`, образ — `llm-server/router:v265-capy0.16.11-strata1` (собирается
+  из `router/Dockerfile`).
+  В образе запинены llama-swap **v265**, NInfer **v0.16.11** (capy-flash) и
+  Strata **0.1.45**
   (build-стадия по upstream-пути `/opt/strata/Dockerfile`); оба движка
   запускаются llama-swap как дочерние процессы через `cmd`. Бинарник
   llama.cpp в образ больше не идёт (ADR-0009): из ggml-образа
@@ -53,12 +54,13 @@ Strata) — без профилей llama-swap (ADR-0009): три прямые `
   `cmd`-модель (`router/config.d/20-ninfer.yaml`) наравне со strata-ID
   (`router/config.d/30-strata.yaml`); все три модели в одной дефолтной
   exclusive-группе, 404-ловушек нет — `/v1/models` всегда показывает три
-  рабочих ID. `hooks.on_startup` пре-лоадит `qwen3.8-27b` (~6 c) — активного
+  рабочих ID. `hooks.on_startup` пре-лоадит `qwen3.8-27b` (~7.4 c) — активного
   профиля при старте нет.
 - Профиль vLLM удалён (ADR-0009): каталог `vllm/` и include в корневом compose
   снесены; модель хоста `/opt/models/Qwen3.8-27B-NVFP4/` сохранена.
 - Пины версий: llama-swap v265 (SHA-256 архива в build-args), NInfer
-  `ninfer-tp2 v0.4.6` (SHA-256 архива), Strata — исходники `/opt/strata`
+  `capy-flash v0.16.11` (бывший `ninfer-tp2`; SHA-256 архива), Strata —
+  исходники `/opt/strata`
   (additional context `strata-src`, `CUDA_ARCHITECTURES=120`). CUDA 13.3
   runtime-библиотеки — из ggml-образа
   `server-cuda13-b10438@sha256:bb81f3e4…6283` (последний опубликованный
@@ -73,9 +75,11 @@ Strata) — без профилей llama-swap (ADR-0009): три прямые `
 (`docs/adr/0008-strata-containerized-auto-swap.md` — контейнерная Strata,
 автоматический swap, демонтаж ручного пути; supersede механическую часть
 ADR-0007) и ADR-0007 (`docs/adr/0007-strata-llamaswap-sequential.md` —
-superseded, но первоисточник размеров и контракта strata-ID); проверка на
+superseded, но первоисточник размеров и контракта strata-ID); апгрейд NInfer и
+артефакта — ADR-0011 (`docs/adr/0011-capy-flash-quasar-qat.md`); проверка на
 живом железе — `docs/research/0014`, `0015` (роутер), `docs/research/0016`
-(Strata, размеры); доказательства — `.scratch/llama-swap-orchestrator/assets/`
+(Strata, размеры), `docs/research/0017` (NInfer v0.16.11 + QUASAR-QAT);
+доказательства — `.scratch/llama-swap-orchestrator/assets/`
 и `.scratch/strata-integration/assets/`.
 
 ## Единый контракт
@@ -91,20 +95,22 @@ superseded, но первоисточник размеров и контракт
   `status: unloaded` у записи — косметика llama-swap (hardcode v265 api.go);
   правдивое состояние — SSE `/api/events` или `/health` upstream-порта
   (issues/12, ADR-0006).
-- Старт: `hooks.on_startup` — прелоад `qwen3.8-27b` (~6 c), публичный ID есть
+- Старт: `hooks.on_startup` — прелоад `qwen3.8-27b` (~7.4 c), публичный ID есть
   сразу. Строки `[ERROR] failed to preload model qwen3.8-27b: status 404` в
   старте — косметика: у NInfer нет warmup-эндпоинта, прелоад при этом запускает
   и прогревает движок.
 - `sendLoadingState: false` (issues/13, ADR-0006): баннер загрузки llama-swap
   стримится только в `delta.reasoning_content` — канал зашит в код
   (`internal/router/loading.go`), потребителей нет. Плата: холодный запрос
-  молчит без in-stream индикатора — Strata 13–21 c, NInfer ~6 c; индикатор —
+  молчит без in-stream индикатора — Strata 13–21 c, NInfer ~7.4 c; индикатор —
   только логи контейнера (`docs/runbook-strata.md`).
 - Reasoning задаёт клиент; сервер мнения не задаёт. Голый ID = дефолт chat
   template (thinking + `xhigh`) у NInfer. Переносимый контракт: выключить
   thinking — `chat_template_kwargs: {"enable_thinking": false}`; уровень —
-  `reasoning_effort: low|medium|xhigh` (top-level или в kwargs); top-level
-  `none` выключает thinking. Невалидное значение → `400` (NInfer).
+  `reasoning_effort` из словаря `none|minimal|low|medium|high|xhigh|max|adaptive`
+  (top-level или в kwargs), причём Qwen3.8 сводит `high`/`max`/`adaptive` к
+  `xhigh`, а `minimal` — к `low`; top-level `none` выключает thinking.
+  Невалидное значение или **число** → `400` (`invalid_template_option`).
 - Контракт strata-ID (детали — «Движок Strata», ADR-0007/0008): словарь
   reasoning движка `none|low|medium|high` (top-level и `chat_template_kwargs`
   через `:8080` работают оба; `xhigh` принимается, но неотличим от `high` — не
@@ -145,7 +151,8 @@ superseded, но первоисточник размеров и контракт
   ADR-0006, сводка — `docs/research/0013`): `temperature` `[0,1]`, `top_p`
   `(0,1]`, `top_k` `1..20` (не 0 — на NInfer это cap top-20), `min_p` `[0,1]`,
   `presence_penalty`/`frequency_penalty` `[-2,2]`, `seed`, `max_tokens ≥ 1`,
-  `reasoning_effort` из `none|low|medium|xhigh`,
+  `reasoning_effort` из `none|minimal|low|medium|high|xhigh|max|adaptive`
+  (число — нет),
   `chat_template_kwargs.{enable_thinking, preserve_thinking}` (bool).
   Непереносимо: `repetition_penalty` (стрипается), `top_k: 0`,
   `reasoning_effort` вне словаря, NInfer-несовместимые фичи
@@ -163,7 +170,7 @@ superseded, но первоисточник размеров и контракт
 поднимает Strata, вытесняет её обратно на NInfer, переключает `iq3`↔`iq2`.
 Выбор ID в клиенте или UI llama-swap (`:8080`) и есть переключение; контракт
 клиентов не меняется. После холодного старта запрос платит загрузку весов:
-Strata 13–21 c, NInfer ~6 c; при `sendLoadingState: false` запрос молчит —
+Strata 13–21 c, NInfer ~7.4 c; при `sendLoadingState: false` запрос молчит —
 индикатор только в логах контейнера.
 
 Что остаётся ручным:
@@ -203,58 +210,61 @@ git-истории AGENTS.md и ADR-0006.
 
 ## Движок NInfer TP=2 (qwen3.8-27b)
 
-- Движок — релиз `ninfer-tp2 v0.4.6` из форка `ValerioDolci/ninfer-tp2`
-  (upstream `Neroued/ninfer` одноплатовый); по C++-дереву v0.4.6 == v0.4.7
-  (release notes v0.4.7: «the C++ tree is the same as v0.4.6, v0.4.6 tarball
-  runs it»), у v0.4.7 published-ассетов нет, поэтому ставим архив v0.4.6.
-  v0.4.6 — минимум, требуемый артефактом. SHA-256 архива зафиксирован в
-  build-args `router/docker-compose.yaml`/`router/Dockerfile` и проверяется на
-  сборке. Обновление движка = новый тег образа + новые `NINFER_*` build-args +
+- Движок — релиз `capy-flash v0.16.11` из форка `ValerioDolci/capy-flash`
+  (бывший `ninfer-tp2`; upstream `Neroued/ninfer` одноплатовый). Апгрейд с
+  v0.4.6 выполнен по плану карты `.scratch/qwen38-toolcalls` (тикет 06):
+  v0.16.11 — последний релиз, он несёт salvage-парсер Qwen-разметки (классы
+  F1/F2: undeclared-имя, незакрытые parameter, quoted-разметка больше не
+  отдают весь ответ текстом), фиксы context cache Qwen3.8-27B и серверный
+  reasoning effort. v0.4.6 был all-or-nothing и терял tool-call из-за первого
+  дефекта области вызовов. SHA-256 архива зафиксирован в build-args
+  `router/docker-compose.yaml`/`router/Dockerfile` и проверяется на сборке.
+  Обновление движка = новый тег образа + новые `NINFER_*` build-args +
   `docker compose build llama-swap`.
 - Аргументы `ninfer-serve` — только в `router/config.d/20-ninfer.yaml`
   (секция `cmd`); `ninfer-serve` отклоняет запрос, если `request.model` не
   равен `--model-id` — имя модели уже `qwen3.8-27b`, переписывание
   (`useModelName`) не нужно; пер-модельный `env` обязан ставить
   `/opt/ninfer/lib` первым в `LD_LIBRARY_PATH` (своего RPATH у бинарника нет,
-  иначе подхватывает `libcudart.so.13` из CUDA 13.3).
+  иначе подхватывает `libcudart.so.13` из CUDA 13.3). `--chat-template
+  /opt/ninfer/chat_templates/qwen3_8.jinja` из тарбола обязателен: шаблон один
+  и тот же, но именно он принимает роль `developer` и Responses `instructions`
+  (встроенный шаблон многих артефактов их отвергает).
 - Модель хоста:
-  `/opt/models/Qwen3.8-27B-nvfp4-DFlash2NV-MTPNV-NInfer/qwen3_8_27b_nvfp4.ninfer`
-  (артефакт `glfenix/Qwen3.8-27B-nvfp4-DFlash2NVFP4drafter-NInfer`, 21.54 GB;
-  весовая часть побитово равна официальному `neroued/Qwen3.8-27B-nvfp4-NInfer`
-  — greedy-выход совпадает, — отличается только блок DFlash2: NVFP4-драфтер и
-  proposal-голова), внутри контейнера тот же путь от `/models`. Скачивание с
+  `/opt/models/Qwen3.8-27B-QUASAR-QAT-nvfp4-NInfer/qwen3_8_27b_quasar_nvfp4_dflash2.ninfer`
+  (артефакт `Feyd89/Qwen3.8-27B-QUASAR-QAT-nvfp4-NInfer`, 19.18 GB): QUASAR-QAT
+  NVFP4, 17.0 GiB весов вместо 20.9 у официального NVFP4, качество в пределах
+  шума; блок DFlash2 (NVFP4-драфтер + proposal-голова), Vision и MTP. Это
+  рекомендованный разработчиком capy-flash артефакт для двух 16-GiB карт.
+  Прежний glfenix-артефакт
+  (`/opt/models/Qwen3.8-27B-nvfp4-DFlash2NV-MTPNV-NInfer/…`) остаётся на диске
+  как точка отката. Внутри контейнера тот же путь от `/models`; скачивание с
   проверкой SHA-256: `./router/fetch-model.sh`.
-- Базовый профиль (тикет 13, 2026-10-08): `--tp 2 --devices 0,1`,
-  `--kv-dtype nvfp4`, `--max-context 262144` (позиционный потолок артефакта),
-  `--kv-capacity auto --vram-headroom-mib 640`, `--max-concurrency 2`,
-  `--device-state-slots 4` (всего C+H=6), `--spec dflash2 --draft-tokens 7
-  --lm-head-draft`, `--vision --vision-device 0 --max-vision-tokens 4096`,
-  `--embedding-host`, `--default-max-tokens 16384`,
-  `--pending-timeout-ms 600000`. `auto` берёт пул из остатка VRAM с запасом
-  `--vram-headroom-mib` (640); фактическая свободная VRAM видна в стартовой
-  строке движка `capacity | KV … auto | … free … MiB`. Порог проекта —
-  ≥ 512 MiB на дисплейной GPU1. Одиночный запрос достигает модельных 262144;
-  промпт сверх ёмкости отклоняется чистым `400 context_length_exceeded`.
-  `--vision-device 0` — плата без дисплея: башня Vision и draft-стадии живут
-  на ней, дисплейная GPU1 должна сохранять ≥ 512 MiB.
-- `--host-state-slots` и `--host-kv-mib` на `--tp 2` обязаны быть 0: удерживаемые
-  диалоги живут только в device-state слотах, при вытеснении их следующий turn
-  префиллится заново. `device-state-slots 4` при `--max-concurrency 2` дают
-  стартовый лог `context cache | 2 active + 4 cached device states`;
-  удержанные сессии отвечают за ~0.15 с против ~2.4 с полного префилла.
-- DFlash2: на tp2 `--lm-head-draft` обязателен (без него движок падает на
-  старте), драфтер разделён между ранками. Бэкенд спекуляции выбирается только
-  на старте, поэтому откат к MTP — правка `cmd` на `--spec mtp --draft-tokens
-  3` в `20-ninfer.yaml` и `docker compose restart llama-swap`, без пересборки.
-  Разбор — раздел «DFlash2 на этой машине» в `docs/research/0009-…`.
-- `nvfp4` KV — пул в ~1.8× плотнее `int8`, префилл −1.3…−1.6 %, decode в
-  пределах разброса, приём MTP совпадает. Качество 4-битного KV локально не
-  проверено — главная открытая оговорка.
-- Две полосы: llama-swap пропускает до 10 параллельных запросов на модель
-  (дефолтный `concurrencyLimit`), движок держит 2 активных, decode двух
-  диалогов идёт одновременно. Префиллы при этом **сериализуются**: префилл
-  второго запроса ждёт префилл первого (150k×2 → `queue 55 с` у второго,
-  60k×2 → `queue 15 с`; это поведение движка, не пула).
+- Профиль движка — upstream `--profile 27b` (проверен автором на 2× RTX 5070 Ti
+  16 GB): `--tp 2 --devices 0,1 --kv-dtype int8 --max-context 196608
+  --device-state-slots 4 --max-concurrency 1 --vision --vision-device 0
+  --max-vision-tokens 4096 --host-state-slots 8 --host-kv-mib 8192
+  --prefill-chunk 2048`. Для артефакта с компонентом `dflash2` и без явного
+  `--spec` профиль сам подставляет `--spec dflash2 --draft-tokens 7
+  --lm-head-draft` (в `cmd` своего `--spec` быть не должно). Наши добавки:
+  `--host 127.0.0.1 --port ${PORT} --model-id qwen3.8-27b
+  --chat-template … --default-max-tokens 16384 --pending-timeout-ms 600000`.
+  Порог проекта — ≥ 512 MiB на дисплейной GPU1; `--vision-device 0` — плата без
+  дисплея. Контекст 196608 вместо прежних 262144 — плата за DFlash2 и Vision в
+  16 GiB; поднимается явным `--max-context` после замера VRAM.
+- Reasoning у NInfer: словарь запроса — `none|minimal|low|medium|high|xhigh|
+  max|adaptive`; для Qwen3.8 `high`/`max`/`adaptive` сводятся к `xhigh`,
+  `minimal` — к `low`. Числовой `reasoning_effort` теперь даёт
+  `400 invalid_template_option` (раньше — молчаливый cap). Голый ID — дефолт
+  chat template (thinking + `xhigh`); выключить thinking —
+  `chat_template_kwargs: {"enable_thinking": false}`.
+- `tool_choice` forced/named по-прежнему не исполняется: v0.16.11 отвечает
+  `400` («requires that exact function to be called, which NInfer cannot
+  guarantee»), `required` — тоже `400`. F3 остаётся клиентской и живёт в шве
+  `model-hooks` (ADR-0010).
+- Замеры ниже — прежний профиль (официальный артефакт, v0.4.x, MTP3,
+  2026-10-05), сохранены как база сравнения. Замеры v0.16.11 + QUASAR-QAT —
+  `docs/research/0017-capy-flash-quasar-qat.md`.
 - Железо и разбор tp2 (VRAM-бюджет, пределы по слотам и контексту, mailbox vs
   p2p, `--embedding-host`, сравнение артефактов, замеры против llama.cpp) —
   в `docs/research/0009-ninfer-tp2-two-5070ti.md`. Решения — ADR-0003. Прежний
@@ -279,9 +289,12 @@ git-истории AGENTS.md и ADR-0006.
   вырезает reasoning из промпта следующего turn (352 → 246 токенов).
 - Tool calls работают; Vision отвечает верно по картинке (99 prompt-токенов).
 
-Не проверено: качество при 4-битном KV, приём драфта и decode DFlash2 на
-glfenix-артефакте, минимум свободной VRAM на `auto`/640/H=4 — тикеты
-`.scratch/ninfer-tp2/`.
+Не проверено (текущий профиль, v0.16.11 + QUASAR-QAT): долгий soak под двумя
+диалогами, качество артефакта против glfenix, Vision запросом с картинкой;
+E3d-цитата разметки с declared-именами остаётся text-эмитом (upstream-
+неоднозначность) — детали и цифры в `docs/research/0017-capy-flash-quasar-qat.md`.
+Прежние оговорки (4-битный `nvfp4` KV, `auto`/640/H=4) сняты вместе со старым
+профилем.
 
 ## Движок Strata (контейнерный, strata-iq3 / strata-iq2)
 
