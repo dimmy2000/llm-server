@@ -1,6 +1,8 @@
 # ADR-0006: llama-swap как общий оркестратор — единый endpoint и клиентский контракт reasoning
 
-Status: accepted (2026-10-17).
+Status: accepted (2026-10-17); частично superseded — бэкенд llama.cpp,
+vLLM-профиль и профильная схема (§2–3) заменены ADR-0009; единый endpoint
+и клиентский контракт reasoning в силе.
 
 Обновление 2026-12-04: пины движков заменены — llama.cpp выключен ADR-0009,
 NInfer обновлён до capy-flash v0.16.11 (ADR-0011). Клиентский контракт

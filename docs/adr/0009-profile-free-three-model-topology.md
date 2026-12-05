@@ -5,7 +5,8 @@ Status: accepted (2026-11-17; верифицирован 2026-11-17 на жив�
 Обновление 2026-12-04: движок NInfer и артефакт `qwen3.8-27b` заменены
 ADR-0011 (capy-flash v0.16.11, QUASAR-QAT, образ
 `llm-server/router:v265-capy0.16.11-strata1`); безпрофильная топология,
-exclusive-группа и контракт трёх ID ниже не меняются.
+exclusive-группа и контракт трёх ID ниже не меняются; словарь effort
+NInfer обновлён ADR-0011 (см. «Последствия»).
 
 Supersedes ADR-0008 §2 в части отклонения полностью плоской схемы (без
 профилей) и ADR-0006 в части бэкенда llama.cpp и vLLM-профиля. Контейнерная
@@ -149,7 +150,9 @@ nullable-путём; модели без явного `routing:` перепис�
   preference родителя и backend-модели уходят в историю. Состояние системы —
   SSE `/api/events`, `GET /v1/models`, `/health` upstream-порта.
 - `qwen3.8-27b` — только NInfer; reasoning/sampling-контракт — ninfer'овский
-  (top-level `reasoning_effort` `none|low|medium|xhigh`,
+  (top-level `reasoning_effort` — словарь движка: v0.16.11 принимает
+  `none|minimal|low|medium|high|xhigh|max|adaptive` (ADR-0011; на v0.4.6 —
+  `none|low|medium|xhigh`),
   `chat_template_kwargs.{enable_thinking, preserve_thinking}`, невалидное →
   `400`); `stripParams: repetition_penalty` — у всех трёх моделей.
 - Публичный контракт трёх ID и конфиг opencode не меняются; клиенты не

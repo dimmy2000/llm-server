@@ -35,7 +35,11 @@ DFlash2-драфтер, Vision и MTP. Прежний артефакт glfenix (
    Бинарник по-прежнему `bin/ninfer-serve`; `/opt/ninfer/lib` остаётся
    первым в `LD_LIBRARY_PATH`. Добавлен
    `--chat-template /opt/ninfer/chat_templates/qwen3_8.jinja` из тарбола:
-   он принимает роль `developer` и Responses `instructions`.
+   он принимает роль `developer` и Responses `instructions`. Обновлено в
+   тот же день: шаблон заменён переписанным v22.5
+   (`qwen38-fixed-v22.5.jinja`, `router/ninfer/`, `docs/research/0018`) —
+   дефолт голого ID стал thinking + `medium`, а не `xhigh` шаблона из
+   тарбола.
 2. **Модель**: `qwen3_8_27b_quasar_nvfp4_dflash2.ninfer` (19 178 873 092
    байт, SHA-256
    `98dbe62871101073cd4163e8286710dd0819216d971fa60d7c32e05ca51d58bf`)

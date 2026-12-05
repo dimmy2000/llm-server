@@ -2,9 +2,13 @@
 
 Status: accepted.
 
-> Пины движков в §1 обновлены: llama.cpp выключен ADR-0009, NInfer заменён
-> capy-flash v0.16.11 ADR-0011. Клиентский контракт reasoning ниже остаётся
-> в силе, кроме словаря effort и числовых значений (см. ADR-0011).
+> Примечание 2026-12-05: ядро решения — алиасы режимов
+> `-chat-{low,medium,xhigh}`/`-agent-*` и серверный `setParamsByID` (§4–5) —
+> заменено ADR-0006 (клиентский контракт reasoning, алиасы удалены без
+> backcompat). Пины движков: llama.cpp выключен ADR-0009, NInfer —
+> capy-flash v0.16.11 (ADR-0011, словарь effort обновлён). `ninfer/`
+> (Dockerfile) и `llama/` — историчны: сборка — `router/Dockerfile`,
+> сервис — `llama-swap` в `router/docker-compose.yaml` (ADR-0006/0009).
 
 ## Контекст
 
