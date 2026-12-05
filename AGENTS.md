@@ -141,7 +141,9 @@ superseded, но первоисточник размеров и контракт
   `low|medium|high` (словарь движка; `xhigh` не даётся), у обеих
   `compatibility.reasoningField: "reasoning_content"`. Второй путь к
   родителю: `providers.self-hosted`
-  (bifrost-шлюз `http://192.168.17.69:9000/v1`, ID `llama/qwen3.8-27b`) —
+  (bifrost-шлюз, в конфиге baseURL `https://llm.dimmy-services.ru/v1` —
+  публичный туннель; напрямую `http://192.168.17.69:9000/v1`, ID
+  `llama/qwen3.8-27b`) —
   шлюз стрипует `chat_template_kwargs`/`options`, поэтому variants только
   `low|medium|xhigh` на top-level `reasoning_effort` (единственное, что шлюз
   досылает; instruct через шлюз недостижим). `self-hosted` в v2-форме
