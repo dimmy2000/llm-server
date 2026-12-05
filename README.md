@@ -42,27 +42,33 @@ llm-server/
 │   ├── config.d/
 │   │   ├── 20-ninfer.yaml           # models.qwen3.8-27b (NInfer TP=2 v0.16.11)
 │   │   └── 30-strata.yaml           # models.strata-iq3 / strata-iq2 (Strata 0.1.45)
+│   ├── ninfer/
+│   │   ├── qwen38-fixed-v22.5.jinja       # chat template v22.5, зашит в образ
+│   │   └── README.md                      # происхождение, SHA-256, почему не из тарбола
 │   ├── strata/
 │   │   ├── strata-launch.sh         # лаунчер движка: RAM-гейт по MemAvailable, exec server.py
 │   │   ├── strata-iq3_xxs.container.json
 │   │   ├── strata-iq2_xs.container.json   # копии нативных конфигов, готовка только host
 │   ├── fetch-model.sh             # скачивание артефакта NInfer с проверкой SHA-256
 │   ├── model-hooks/                       # трансформ-шов перед роутером (ADR-0010):
-│   │   ├── main.go, stats.go, hooks.json  #   tool_choice→auto, effort по бюджету, конфиг
+│   │   ├── main.go, stats.go, main_test.go,
+│   │   │   go.mod, Dockerfile, README.md  #   код, юнит-тесты, образ, доки шва
+│   │   ├── hooks.json                     #   конфиг: tool_choice→auto, effort по бюджету
 │   │   ├── accept.sh                      #   приёмка на живом входе
 │   │   ├── compose.patch                  #   патч роутер-композа: вход :8080 за швом
 │   │   └── modelhooks-check.{sh,service,timer}  # ежедневная проверка + systemd-таймер
 ├── .scratch/                        # локальный issue-трекер: карты усилий, тикеты, assets/ с доказательствами
 ├── docs/
-│   ├── adr/                         # ADR-0001…ADR-0009
-│   ├── research/                    # отчёты 0001…0016 с замерами на живом железе
+│   ├── adr/                         # ADR-0001…ADR-0011
+│   ├── research/                    # отчёты 0001…0019 с замерами на живом железе
+│   ├── benchmarks.md                # замеры движков через :8080 (llm-bench, P2P A/B)
 │   ├── runbook-strata.md            # диагностика отказов Strata, логи, красные линии
 │   ├── NVIDIA_SETUP.md, NVIDIA_P2P.md   # драйвер, P2P, откаты и soak
 │   ├── agents/                      # правила трекера issue, триаж-метки, доменные доки
 │   ├── flowchart.md, sequence.md, states.md   # схемы работы
 │   └── plans/                       # исторические планы прежних усилий
 └── scripts/
-    ├── nvidia-p2p/                  # rebuild-modules.sh, p2p-verify.sh, soak.sh, bench.py
+    ├── nvidia-p2p/                  # rebuild-modules.sh, vanilla-backup.sh, p2p-verify.sh, p2p-snapshot.sh, soak.sh, bench.py
     └── port-forwarding-rules.ps1    # устарел, не используется
 ```
 
@@ -428,6 +434,13 @@ docker compose restart llama-swap       # после правок router/config*
 docker compose up -d --force-recreate llama-swap   # после подмены router/config.yaml
 docker compose build llama-swap         # после смены пинов/исходников движков в router/Dockerfile
 docker compose down --remove-orphans
+
+# Шов model-hooks (ADR-0010)
+docker compose build model-hooks        # после смены кода шва
+docker compose restart model-hooks
+docker kill -s HUP model-hooks          # перечитывание hooks.json без пересборки
+./router/model-hooks/accept.sh          # приёмка на живом входе
+# ежедневная проверка — юниты modelhooks-check.{service,timer} (router/model-hooks/)
 
 # Скачивание артефакта NInfer с проверкой SHA-256
 ./router/fetch-model.sh

@@ -383,6 +383,13 @@ docker compose restart llama-swap     # после изменения router/con
 docker compose build llama-swap       # после смены пинов/сорсов движков в router/Dockerfile
 docker compose down --remove-orphans
 
+# Шов model-hooks (ADR-0010)
+docker compose build model-hooks        # после смены кода шва
+docker compose restart model-hooks
+docker kill -s HUP model-hooks          # перечитывание hooks.json без пересборки
+./router/model-hooks/accept.sh          # приёмка на живом входе
+# ежедневная проверка — юниты modelhooks-check.{service,timer} (router/model-hooks/)
+
 # Скачивание артефакта NInfer
 ./router/fetch-model.sh
 ```
