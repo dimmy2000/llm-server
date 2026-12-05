@@ -1,0 +1,22 @@
+backup: /opt/nvidia-615.71.09/module-backups/7.0.0-44-preinstall-20261205-035917
+created: 2026-12-05T00:59:17Z
+kernel: 7.0.0-44-generic
+modprobe --show-depends nvidia:
+insmod /lib/modules/7.0.0-44-generic/kernel/nvidia-615-open/nvidia.ko NVreg_PreserveVideoMemoryAllocations=1 NVreg_TemporaryFilePath=/var 
+loaded module file: /lib/modules/7.0.0-44-generic/kernel/nvidia-615-open/nvidia.ko
+cmdline: BOOT_IMAGE=/boot/vmlinuz-7.0.0-44-generic root=UUID=fc48e29e-2bff-4faa-8d4b-42d7db9e6f7d ro quiet splash amd_iommu=on iommu=pt crashkernel=2G-4G:320M,4G-32G:512M,32G-64G:1024M,64G-128G:2048M,128G-:4096M
+topo -p2p r/w:
+ 	[4mGPU0	GPU1	[0m
+ GPU0	X	GNS	
+ GPU1	GNS	X	
+
+Legend:
+
+  X    = Self
+  OK   = Status Ok
+  CNS  = Chipset not supported
+  GNS  = GPU not supported
+  TNS  = Topology not supported
+  NS   = Not supported
+  DR   = Disabled by regkey
+  U    = Unknown

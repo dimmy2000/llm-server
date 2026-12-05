@@ -1,0 +1,122 @@
+
+=== p2p-snapshot 2026-12-05T03:16:59+03:00 ===
+kernel:  7.0.0-44-generic
+cmdline: BOOT_IMAGE=/boot/vmlinuz-7.0.0-44-generic root=UUID=fc48e29e-2bff-4faa-8d4b-42d7db9e6f7d ro quiet splash amd_iommu=on iommu=pt crashkernel=2G-4G:320M,4G-32G:512M,32G-64G:1024M,64G-128G:2048M,128G-:4096M
+
+=== driver ===
+0, NVIDIA GeForce RTX 5070 Ti, 615.71.09, 13959 MiB, 16303 MiB, 1975 MiB
+1, NVIDIA GeForce RTX 5070 Ti, 615.71.09, 14738 MiB, 16303 MiB, 1193 MiB
+
+=== modinfo nvidia ===
+filename:       /lib/modules/7.0.0-44-generic/kernel/nvidia-615-open/nvidia.ko
+version:        615.71.09
+vermagic:       7.0.0-44-generic SMP preempt mod_unload modversions 
+
+=== installed modules (7.0.0-44-generic) ===
+ls: cannot access '/lib/modules/7.0.0-44-generic/kernel/drivers/video/nvidia*.ko': No such file or directory
+sha256sum: '/lib/modules/7.0.0-44-generic/kernel/drivers/video/nvidia*.ko': No such file or directory
+
+=== topo -p2p r ===
+ 	[4mGPU0	GPU1	[0m
+ GPU0	X	GNS	
+ GPU1	GNS	X	
+
+Legend:
+
+  X    = Self
+  OK   = Status Ok
+  CNS  = Chipset not supported
+  GNS  = GPU not supported
+  TNS  = Topology not supported
+  NS   = Not supported
+  DR   = Disabled by regkey
+  U    = Unknown
+
+=== topo -p2p w ===
+ 	[4mGPU0	GPU1	[0m
+ GPU0	X	GNS	
+ GPU1	GNS	X	
+
+Legend:
+
+  X    = Self
+  OK   = Status Ok
+  CNS  = Chipset not supported
+  GNS  = GPU not supported
+  TNS  = Topology not supported
+  NS   = Not supported
+  DR   = Disabled by regkey
+  U    = Unknown
+
+=== BAR1 ===
+    BAR1 Memory Usage
+        Total                                          : 16384 MiB
+        Used                                           : 4 MiB
+        Free                                           : 16380 MiB
+--
+    BAR1 Memory Usage
+        Total                                          : 16384 MiB
+        Used                                           : 37 MiB
+        Free                                           : 16347 MiB
+
+=== iommu groups ===
+groups: 38
+
+=== dmesg nvidia/iommu/xid (tail) ===
+[    5.629955] 0000000026d87020: ffffffffc262943b (nv_vasprintf+0x2b/0xd0 [nvidia_modeset])
+[    5.629972] 000000009e80fa16: ffffffffc25cdaf4 (CSWTCH.9+0x295/0x381 [nvidia_modeset])
+[    5.629990] 00000000c8816048: ffffffffc2629414 (nv_vasprintf+0x4/0xd0 [nvidia_modeset])
+[    5.630007] 00000000aa9ecdb5: ffffffffc2559a00 (__UNIQUE_ID_addressable_cleanup_module_389+0x40/0x40 [nvidia_modeset])
+[    5.630022] 0000000038c8d19b: ffffffffc0d51010 (__pfx_nvkms_init+0x10/0x10 [nvidia_modeset])
+[    5.630037] 00000000f805f36d: ffffffffc26900d3 (nvVEvoLog+0x33/0xa0 [nvidia_modeset])
+[    5.630069] 0000000001e888e2: ffffffffc269022a (nvEvoLog+0x4a/0x60 [nvidia_modeset])
+[    5.630093] 00000000f83c6035: ffffffffc2555460 (__key.1+0x18/0x18 [nvidia_modeset])
+[    5.630111] 0000000027680569: ffffffffc25df44b (NV_KMS_ID+0xb/0xc68 [nvidia_modeset])
+[    5.630130] 000000003ff2d53c: ffffffffc2698c84 (nvKmsModuleLoad+0x24/0x200 [nvidia_modeset])
+[    5.630150] 00000000d4a1992d: ffffffffc0d511c0 (nvkms_init+0x1b0/0xff0 [nvidia_modeset])
+[    5.630168] 00000000ce2df383: ffffffffc2559a00 (__UNIQUE_ID_addressable_cleanup_module_389+0x40/0x40 [nvidia_modeset])
+[    5.630192] 000000001cf52b59: ffffffffc2559a00 (__UNIQUE_ID_addressable_cleanup_module_389+0x40/0x40 [nvidia_modeset])
+[    5.630207] 0000000035931cc5: ffffffffc2559a00 (__UNIQUE_ID_addressable_cleanup_module_389+0x40/0x40 [nvidia_modeset])
+[    5.630232] 000000005e28cee7: ffffffffc2559a08 (__this_module+0x8/0x3f600 [nvidia_modeset])
+[    5.630247] 000000008520d8ca: ffffffffc2559a18 (__this_module+0x18/0x3f600 [nvidia_modeset])
+[    5.630261] 0000000034892971: ffffffffc2559b40 (__this_module+0x140/0x3f600 [nvidia_modeset])
+[    5.630412]  ? nv_vasprintf+0x4/0xd0 [nvidia_modeset]
+[    5.630428]  ? __pfx_nvkms_init+0x10/0x10 [nvidia_modeset]
+[    5.630438]  ? nvVEvoLog+0x33/0xa0 [nvidia_modeset]
+[    5.630449]  ? nvEvoLog+0x4a/0x60 [nvidia_modeset]
+[    5.630460]  ? nvKmsModuleLoad+0x24/0x200 [nvidia_modeset]
+[    5.630469]  ? nvkms_init+0x1b0/0xff0 [nvidia_modeset]
+[    5.630511] nvidia-modeset: Loading NVIDIA UNIX Open Kernel Mode Setting Driver for x86_64  615.71.09  Release Build  (dvs-builder@U22-I3-F05-2-4)  Fri Sep  4 22:15:27 UTC 2026
+[    5.633638] [drm] [nvidia-drm] [GPU ID 0x00000300] Loading driver
+[    5.658164] input: HDA NVidia HDMI/DP,pcm=3 as /devices/pci0000:00/0000:00:01.1/0000:01:00.1/sound/card0/input12
+[    5.658191] input: HDA NVidia HDMI/DP,pcm=7 as /devices/pci0000:00/0000:00:01.1/0000:01:00.1/sound/card0/input13
+[    5.658212] input: HDA NVidia HDMI/DP,pcm=8 as /devices/pci0000:00/0000:00:01.1/0000:01:00.1/sound/card0/input14
+[    5.658238] input: HDA NVidia HDMI/DP,pcm=9 as /devices/pci0000:00/0000:00:01.1/0000:01:00.1/sound/card0/input15
+[    5.658253] input: HDA NVidia HDMI/DP,pcm=3 as /devices/pci0000:00/0000:00:01.3/0000:03:00.1/sound/card1/input8
+[    5.658305] input: HDA NVidia HDMI/DP,pcm=7 as /devices/pci0000:00/0000:00:01.3/0000:03:00.1/sound/card1/input9
+[    5.658320] input: HDA NVidia HDMI/DP,pcm=8 as /devices/pci0000:00/0000:00:01.3/0000:03:00.1/sound/card1/input10
+[    5.658335] input: HDA NVidia HDMI/DP,pcm=9 as /devices/pci0000:00/0000:00:01.3/0000:03:00.1/sound/card1/input11
+[    5.722729] [drm] Initialized nvidia-drm 0.0.0 for 0000:03:00.0 on minor 1
+[    5.739640] nvidia 0000:03:00.0: vgaarb: deactivate vga console
+[    5.780665] fbcon: nvidia-drmdrmfb (fb0) is primary device
+[    5.780671] nvidia 0000:03:00.0: [drm] fb0: nvidia-drmdrmfb frame buffer device
+[    5.780685] [drm] [nvidia-drm] [GPU ID 0x00000100] Loading driver
+[    5.815914] [drm] Initialized nvidia-drm 0.0.0 for 0000:01:00.0 on minor 0
+[    5.816913] nvidia 0000:01:00.0: [drm] Cannot find any crtc or sizes
+
+=== containers ===
+model-hooks	llm-server/model-hooks:v1	Up 7 hours (healthy)
+llama-swap	llm-server/router:v265-capy0.16.11-strata1	Up 7 hours (healthy)
+
+=== simpleP2P ===
+[./simpleP2P] - Starting...
+Checking for multiple GPUs...
+CUDA-capable device count: 2
+
+Checking GPU(s) for support of peer to peer memory access...
+> Peer access from NVIDIA GeForce RTX 5070 Ti (GPU0) -> NVIDIA GeForce RTX 5070 Ti (GPU1) : No
+> Peer access from NVIDIA GeForce RTX 5070 Ti (GPU1) -> NVIDIA GeForce RTX 5070 Ti (GPU0) : No
+Two or more GPUs with Peer-to-Peer access capability are required for ./simpleP2P.
+Peer to Peer access is not available amongst GPUs in the system, waiving test.
+
+=== end ===

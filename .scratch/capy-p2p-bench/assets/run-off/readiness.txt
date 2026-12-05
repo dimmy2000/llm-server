@@ -1,0 +1,24 @@
+=== readiness 2026-12-05T00:17:00Z ===
+=== clone ===
+bde1a227d022f7a25ac6e673f567aee1c7220ea4
+=== modified ===
+ M bench-real-prefill-prepare.sh
+ M bench-real-prefill.sh
+ M make-chunks.py
+?? realdata/chunks-attempt1/
+?? realdata/src/an-american-tragedy.txt
+?? realdata/src/dombey-and-son.txt
+?? realdata/src/middlemarch.txt
+=== chunks ===
+36
+=== perplexity help ===
+usage: ninfer-perplexity <model.ninfer> (--corpus <manifest.json> [--quick] | --text <utf8-file>)
+       [--context N] [--stride N] [--prefill-chunk N] [--device N]
+       [--tp 1|2 --devices A,B]
+       [--kv-dtype bf16|int8|fp8|nvfp4|k8v4] [--embedding-host]
+       [--output <directory>]
+       [--log-level trace|debug|info|warning|error|critical|off]
+--tp 2 --devices A,B scores on two GPUs (rank 0 on A); it needs --kv-dtype bf16|int8|nvfp4.
+--embedding-host reads the token embedding table in place from pinned host memory.
+--prefill-chunk N tokens per prefill step (multiple of 128, default 1024); a wider
+chunk reads each offloaded expert once for more tokens.

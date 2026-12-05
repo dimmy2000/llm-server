@@ -1,0 +1,20 @@
+P2P verification (2026-12-05T03:16:59+03:00)
+  ok   driver 615.71.09
+  ok   both GPUs visible
+  FAIL topo -p2p r not OK (0 OK cells; see nvidia-smi topo -p2p r)
+  ok   BAR1 16384 MiB
+  FAIL simpleP2P failed; full output:
+       [./simpleP2P] - Starting...
+       Checking for multiple GPUs...
+       CUDA-capable device count: 2
+       
+       Checking GPU(s) for support of peer to peer memory access...
+       > Peer access from NVIDIA GeForce RTX 5070 Ti (GPU0) -> NVIDIA GeForce RTX 5070 Ti (GPU1) : No
+       > Peer access from NVIDIA GeForce RTX 5070 Ti (GPU1) -> NVIDIA GeForce RTX 5070 Ti (GPU0) : No
+       Two or more GPUs with Peer-to-Peer access capability are required for ./simpleP2P.
+       Peer to Peer access is not available amongst GPUs in the system, waiving test.
+  ok   dmesg: no Xid / CUDA / NVRM errors since boot
+  ok   GPU1 free 1195 MiB (idle, >= 512)
+
+FAIL
+exit=1

@@ -1,0 +1,86 @@
+=== pre-install 2026-12-05T04:09:17+03:00 ===
+ Container model-hooks Stopping 
+ Container model-hooks Stopped 
+ Container model-hooks Removing 
+ Container model-hooks Removed 
+ Container llama-swap Stopping 
+ Container llama-swap Stopped 
+ Container llama-swap Removing 
+ Container llama-swap Removed 
+ Network llm-server_default Removing 
+ Network llm-server_default Removed 
+MOVED_TO=/opt/nvidia-615.71.09/module-backups/7.0.0-44-apt-moved-20261205-040919
+total 27332
+-rw-r--r-- 1 root root   351590 Nov  6 04:29 nvidia-drm.ko
+-rw-r--r-- 1 root root  2210998 Nov  6 04:29 nvidia-modeset.ko
+-rw-r--r-- 1 root root     8742 Nov  6 04:29 nvidia-peermem.ko
+-rw-r--r-- 1 root root  3968446 Nov  6 04:29 nvidia-uvm.ko
+-rw-r--r-- 1 root root 21441910 Nov  6 04:29 nvidia.ko
+=== end 2026-12-05T04:09:19+03:00 ===
+source: /opt/nvidia-615.71.09/open-gpu-kernel-modules-615.71.09-p2p @ c8bff54 (615.71.09-p2p)
+target kernel: 7.0.0-44-generic
+jobs: 32
+== build ==
+make: Entering directory '/opt/nvidia-615.71.09/open-gpu-kernel-modules-615.71.09-p2p'
+make -C src/nvidia
+make -C src/nvidia-modeset
+make[1]: Entering directory '/opt/nvidia-615.71.09/open-gpu-kernel-modules-615.71.09-p2p/src/nvidia'
+make[1]: Entering directory '/opt/nvidia-615.71.09/open-gpu-kernel-modules-615.71.09-p2p/src/nvidia-modeset'
+make[1]: Nothing to be done for 'default'.
+make[1]: Leaving directory '/opt/nvidia-615.71.09/open-gpu-kernel-modules-615.71.09-p2p/src/nvidia-modeset'
+cd kernel-open/nvidia-modeset/ && ln -sf ../../src/nvidia-modeset/_out/Linux_x86_64/nv-modeset-kernel.o nv-modeset-kernel.o_binary
+make[1]: Nothing to be done for 'default'.
+make[1]: Leaving directory '/opt/nvidia-615.71.09/open-gpu-kernel-modules-615.71.09-p2p/src/nvidia'
+cd kernel-open/nvidia/ && ln -sf ../../src/nvidia/_out/Linux_x86_64/nv-kernel.o nv-kernel.o_binary
+make -C kernel-open modules
+make[1]: Entering directory '/opt/nvidia-615.71.09/open-gpu-kernel-modules-615.71.09-p2p/kernel-open'
+make[2]: Entering directory '/usr/src/linux-headers-7.0.0-44-generic'
+make[3]: Entering directory '/opt/nvidia-615.71.09/open-gpu-kernel-modules-615.71.09-p2p/kernel-open'
+make[3]: Leaving directory '/opt/nvidia-615.71.09/open-gpu-kernel-modules-615.71.09-p2p/kernel-open'
+make[2]: Leaving directory '/usr/src/linux-headers-7.0.0-44-generic'
+make[1]: Leaving directory '/opt/nvidia-615.71.09/open-gpu-kernel-modules-615.71.09-p2p/kernel-open'
+make: Leaving directory '/opt/nvidia-615.71.09/open-gpu-kernel-modules-615.71.09-p2p'
+== install ==
+make: Entering directory '/opt/nvidia-615.71.09/open-gpu-kernel-modules-615.71.09-p2p'
+make -C kernel-open modules_install
+make[1]: Entering directory '/opt/nvidia-615.71.09/open-gpu-kernel-modules-615.71.09-p2p/kernel-open'
+make[2]: Entering directory '/usr/src/linux-headers-7.0.0-44-generic'
+make[3]: Entering directory '/opt/nvidia-615.71.09/open-gpu-kernel-modules-615.71.09-p2p/kernel-open'
+  INSTALL /lib/modules/7.0.0-44-generic/kernel/drivers/video/nvidia.ko
+  SIGN    /lib/modules/7.0.0-44-generic/kernel/drivers/video/nvidia.ko
+  INSTALL /lib/modules/7.0.0-44-generic/kernel/drivers/video/nvidia-uvm.ko
+  SIGN    /lib/modules/7.0.0-44-generic/kernel/drivers/video/nvidia-uvm.ko
+  INSTALL /lib/modules/7.0.0-44-generic/kernel/drivers/video/nvidia-modeset.ko
+  SIGN    /lib/modules/7.0.0-44-generic/kernel/drivers/video/nvidia-modeset.ko
+  INSTALL /lib/modules/7.0.0-44-generic/kernel/drivers/video/nvidia-drm.ko
+  SIGN    /lib/modules/7.0.0-44-generic/kernel/drivers/video/nvidia-drm.ko
+  INSTALL /lib/modules/7.0.0-44-generic/kernel/drivers/video/nvidia-peermem.ko
+  SIGN    /lib/modules/7.0.0-44-generic/kernel/drivers/video/nvidia-peermem.ko
+  DEPMOD  /lib/modules/7.0.0-44-generic
+Warning: modules_install: missing 'System.map' file. Skipping depmod.
+make[3]: Leaving directory '/opt/nvidia-615.71.09/open-gpu-kernel-modules-615.71.09-p2p/kernel-open'
+make[2]: Leaving directory '/usr/src/linux-headers-7.0.0-44-generic'
+make[1]: Leaving directory '/opt/nvidia-615.71.09/open-gpu-kernel-modules-615.71.09-p2p/kernel-open'
+make: Leaving directory '/opt/nvidia-615.71.09/open-gpu-kernel-modules-615.71.09-p2p'
+== installed ==
+  7.0.0-44-generic SMP preempt mod_unload modversions   /lib/modules/7.0.0-44-generic/kernel/drivers/video/nvidia.ko
+  7.0.0-44-generic SMP preempt mod_unload modversions   /lib/modules/7.0.0-44-generic/kernel/drivers/video/nvidia-modeset.ko
+  7.0.0-44-generic SMP preempt mod_unload modversions   /lib/modules/7.0.0-44-generic/kernel/drivers/video/nvidia-drm.ko
+  7.0.0-44-generic SMP preempt mod_unload modversions   /lib/modules/7.0.0-44-generic/kernel/drivers/video/nvidia-uvm.ko
+  7.0.0-44-generic SMP preempt mod_unload modversions   /lib/modules/7.0.0-44-generic/kernel/drivers/video/nvidia-peermem.ko
+
+install ok. reboot into 7.0.0-44-generic, then run scripts/nvidia-p2p/p2p-verify.sh
+EXIT=0
+=== pre-reboot gates 2026-12-05T04:09:29+03:00 ===
+7.0.0-44-generic SMP preempt mod_unload modversions 
+7.0.0-44-generic SMP preempt mod_unload modversions 
+7.0.0-44-generic SMP preempt mod_unload modversions 
+7.0.0-44-generic SMP preempt mod_unload modversions 
+7.0.0-44-generic SMP preempt mod_unload modversions 
+insmod /lib/modules/7.0.0-44-generic/kernel/drivers/video/nvidia.ko NVreg_PreserveVideoMemoryAllocations=1 NVreg_TemporaryFilePath=/var 
+/lib/modules/7.0.0-44-generic/kernel/drivers/video/nvidia-drm.ko
+/lib/modules/7.0.0-44-generic/kernel/drivers/video/nvidia.ko
+/lib/modules/7.0.0-44-generic/kernel/drivers/video/nvidia-modeset.ko
+/lib/modules/7.0.0-44-generic/kernel/drivers/video/nvidia-peermem.ko
+/lib/modules/7.0.0-44-generic/kernel/drivers/video/nvidia-uvm.ko
+=== gates ok 2026-12-05T04:09:29+03:00 ===

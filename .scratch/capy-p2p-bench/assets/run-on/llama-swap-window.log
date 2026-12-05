@@ -1,0 +1,422 @@
+llama-swap  | 2026-12-05 01:16:54.937  INFO  req#1 started | openai-chat stream | 1 message | max output 4 | thinking off
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 8.3µs
+llama-swap  | 2026-12-05 01:16:58.848  INFO  throughput | 5.0s | prefill 6.55k tok/s (32,768 tok) | running 1 (prefill 1) | host 43.8% (2.2s)
+llama-swap  | 2026-12-05 01:16:59.958  INFO  req#1 done | openai-chat | stop token | prompt 40,041 | output 4 | cache 0 (0.0%) | TTFT 5.0s | total 5.0s | queue 28.3 ms | prefill 8.01k tok/s | decode 154.1 tok/s | dflash2 accepted 2/2 (100.0%)
+llama-swap  | [INFO] Request 172.19.0.1 "POST /v1/chat/completions HTTP/1.1" 200 1500 "" 5.065200662s
+llama-swap  | 2026-12-05 01:17:00.006  INFO  req#2 started | openai-chat stream | 1 message | max output 128 | thinking off
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 8.58µs
+llama-swap  | 2026-12-05 01:17:03.848  INFO  throughput | 5.0s | prefill 8.01k tok/s (40,041 tok) | decode 0.6 tok/s (3 tok) | running 1 (prefill 1) | batch 1.00 | host 56.3% (2.8s)
+llama-swap  | 2026-12-05 01:17:06.093  INFO  req#2 done | openai-chat | output limit | prompt 40,170 | output 128 | cache 0 (0.0%) | TTFT 5.0s | total 6.1s | prefill 8.07k tok/s | decode 114.8 tok/s | dflash2 accepted 71/372 (19.1%)
+llama-swap  | [INFO] Request 172.19.0.1 "POST /v1/chat/completions HTTP/1.1" 200 13903 "" 6.106086684s
+llama-swap  | 2026-12-05 01:17:06.113  INFO  req#3 started | openai-chat stream | 1 message | max output 128 | thinking off
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 6.58µs
+llama-swap  | 2026-12-05 01:17:08.848  INFO  throughput | 5.0s | prefill 6.40k tok/s (31,978 tok) | decode 25.4 tok/s (127 tok) | running 1 (prefill 1) | batch 1.00 | host 44.5% (2.2s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 6.77µs
+llama-swap  | 2026-12-05 01:17:12.004  INFO  req#3 done | openai-chat | output limit | prompt 39,990 | output 128 | cache 0 (0.0%) | TTFT 5.0s | total 5.9s | prefill 8.09k tok/s | decode 135.1 tok/s | dflash2 accepted 79/329 (24.0%)
+llama-swap  | [INFO] Request 172.19.0.1 "POST /v1/chat/completions HTTP/1.1" 200 12194 "" 5.911597975s
+llama-swap  | 2026-12-05 01:17:12.053  INFO  req#4 started | openai-chat stream | 1 message | max output 128 | thinking off
+llama-swap  | 2026-12-05 01:17:13.848  INFO  throughput | 5.0s | prefill 6.36k tok/s (31,798 tok) | decode 25.4 tok/s (127 tok) | running 1 (prefill 1) | batch 1.00 | host 46.1% (2.3s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 9.34µs
+llama-swap  | 2026-12-05 01:17:18.246  INFO  req#4 done | openai-chat | output limit | prompt 40,128 | output 128 | cache 0 (0.0%) | TTFT 5.0s | total 6.2s | queue 20.3 ms | prefill 8.09k tok/s | decode 104.7 tok/s | dflash2 accepted 65/417 (15.6%)
+llama-swap  | [INFO] Request 172.19.0.1 "POST /v1/chat/completions HTTP/1.1" 200 15160 "" 6.241748451s
+llama-swap  | 2026-12-05 01:17:18.293  INFO  req#5 started | openai-chat stream | 1 message | max output 16 | thinking off
+llama-swap  | 2026-12-05 01:17:18.848  INFO  throughput | 5.0s | prefill 5.98k tok/s (29,888 tok) | decode 25.4 tok/s (127 tok) | running 1 (prefill 1) | batch 1.00 | host 45.9% (2.3s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 6.74µs
+llama-swap  | 2026-12-05 01:17:23.273  INFO  req#5 done | openai-chat | stop token | prompt 40,012 | output 2 | cache 0 (0.0%) | TTFT 5.0s | total 5.0s | prefill 8.07k tok/s | decode 50.3 tok/s | dflash2 accepted 1/7 (14.3%)
+llama-swap  | [INFO] Request 172.19.0.1 "POST /v1/chat/completions HTTP/1.1" 200 1268 "" 4.998047991s
+llama-swap  | 2026-12-05 01:17:23.292  INFO  req#6 started | openai-chat stream | 1 message | max output 16 | thinking off
+llama-swap  | 2026-12-05 01:17:23.848  INFO  throughput | 5.0s | prefill 8.00k tok/s (40,012 tok) | decode 0.2 tok/s (1 tok) | running 1 (prefill 1) | batch 1.00 | host 56.5% (2.8s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 22.64µs
+llama-swap  | 2026-12-05 01:17:28.272  INFO  req#6 done | openai-chat | stop token | prompt 39,853 | output 2 | cache 0 (0.0%) | TTFT 5.0s | total 5.0s | prefill 8.05k tok/s | decode 50.6 tok/s | dflash2 accepted 1/7 (14.3%)
+llama-swap  | [INFO] Request 172.19.0.1 "POST /v1/chat/completions HTTP/1.1" 200 1287 "" 4.998418141s
+llama-swap  | 2026-12-05 01:17:28.293  INFO  req#7 started | openai-chat stream | 1 message | max output 16 | thinking off
+llama-swap  | 2026-12-05 01:17:28.848  INFO  throughput | 5.0s | prefill 7.97k tok/s (39,853 tok) | decode 0.2 tok/s (1 tok) | running 1 (prefill 1) | batch 1.00 | host 56.5% (2.8s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 6.58µs
+llama-swap  | 2026-12-05 01:17:33.290  INFO  req#7 done | openai-chat | stop token | prompt 39,999 | output 2 | cache 0 (0.0%) | TTFT 5.0s | total 5.0s | queue 12.9 ms | prefill 8.06k tok/s | decode 50.2 tok/s | dflash2 accepted 1/7 (14.3%)
+llama-swap  | [INFO] Request 172.19.0.1 "POST /v1/chat/completions HTTP/1.1" 200 1266 "" 5.01629285s
+llama-swap  | 2026-12-05 01:17:33.360  INFO  req#8 started | openai-chat stream | 1 message | max output 4 | thinking off
+llama-swap  | 2026-12-05 01:17:33.848  INFO  throughput | 5.0s | prefill 7.59k tok/s (37,951 tok) | decode 0.2 tok/s (1 tok) | running 1 (prefill 1) | batch 1.00 | host 54.8% (2.7s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 8.45µs
+llama-swap  | 2026-12-05 01:17:38.848  INFO  throughput | 5.0s | prefill 7.37k tok/s (36,864 tok) | running 1 (prefill 1) | host 54.0% (2.7s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 5.43µs
+llama-swap  | 2026-12-05 01:17:43.848  INFO  throughput | 5.0s | prefill 4.92k tok/s (24,576 tok) | running 1 (prefill 1) | host 56.4% (2.8s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 5.21µs
+llama-swap  | 2026-12-05 01:17:48.848  INFO  throughput | 5.0s | prefill 4.10k tok/s (20,480 tok) | running 1 (prefill 1) | host 59.3% (3.0s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 5.32µs
+llama-swap  | 2026-12-05 01:17:53.848  INFO  throughput | 5.0s | prefill 3.28k tok/s (16,384 tok) | running 1 (prefill 1) | host 55.7% (2.8s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 8.27µs
+llama-swap  | 2026-12-05 01:17:58.848  INFO  throughput | 5.0s | prefill 2.87k tok/s (14,336 tok) | running 1 (prefill 1) | host 54.7% (2.7s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 6.02µs
+llama-swap  | 2026-12-05 01:18:03.848  INFO  throughput | 5.0s | prefill 2.87k tok/s (14,336 tok) | running 1 (prefill 1) | host 60.3% (3.0s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 9.2µs
+llama-swap  | 2026-12-05 01:18:08.848  INFO  throughput | 5.0s | prefill 2.46k tok/s (12,288 tok) | running 1 (prefill 1) | host 56.1% (2.8s)
+llama-swap  | 2026-12-05 01:18:11.792  INFO  req#8 done | openai-chat | output limit | prompt 150,050 | output 4 | cache 0 (0.0%) | TTFT 38.4s | total 38.5s | queue 90.1 ms | prefill 3.92k tok/s | decode 67.8 tok/s | dflash2 accepted 1/3 (33.3%)
+llama-swap  | [INFO] Request 172.19.0.1 "POST /v1/chat/completions HTTP/1.1" 200 1827 "" 38.497544125s
+llama-swap  | 2026-12-05 01:18:11.905  INFO  req#9 started | openai-chat stream | 1 message | max output 128 | thinking off
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 8.89µs
+llama-swap  | 2026-12-05 01:18:13.848  INFO  throughput | 5.0s | prefill 5.02k tok/s (25,122 tok) | decode 0.6 tok/s (3 tok) | running 1 (prefill 1) | batch 1.00 | host 55.0% (2.8s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 7.63µs
+llama-swap  | 2026-12-05 01:18:18.848  INFO  throughput | 5.0s | prefill 6.14k tok/s (30,720 tok) | running 1 (prefill 1) | host 54.5% (2.7s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 9.04µs
+llama-swap  | 2026-12-05 01:18:23.848  INFO  throughput | 5.0s | prefill 4.51k tok/s (22,528 tok) | running 1 (prefill 1) | host 56.1% (2.8s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 7.78µs
+llama-swap  | 2026-12-05 01:18:28.848  INFO  throughput | 5.0s | prefill 3.69k tok/s (18,432 tok) | running 1 (prefill 1) | host 56.0% (2.8s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 6.65µs
+llama-swap  | 2026-12-05 01:18:33.848  INFO  throughput | 5.0s | prefill 3.28k tok/s (16,384 tok) | running 1 (prefill 1) | host 57.5% (2.9s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 7.85µs
+llama-swap  | 2026-12-05 01:18:38.848  INFO  throughput | 5.0s | prefill 2.87k tok/s (14,336 tok) | running 1 (prefill 1) | host 56.3% (2.8s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 6.66µs
+llama-swap  | 2026-12-05 01:18:43.848  INFO  throughput | 5.0s | prefill 2.46k tok/s (12,288 tok) | running 1 (prefill 1) | host 52.7% (2.6s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 8.4µs
+llama-swap  | 2026-12-05 01:18:48.848  INFO  throughput | 5.0s | prefill 2.46k tok/s (12,288 tok) | running 1 (prefill 1) | host 56.8% (2.8s)
+llama-swap  | 2026-12-05 01:18:51.901  INFO  req#9 done | openai-chat | output limit | prompt 150,462 | output 128 | cache 0 (0.0%) | TTFT 38.8s | total 40.1s | queue 85.7 ms | prefill 3.90k tok/s | decode 96.3 tok/s | dflash2 accepted 68/398 (17.1%)
+llama-swap  | [INFO] Request 172.19.0.1 "POST /v1/chat/completions HTTP/1.1" 200 14640 "" 40.080503433s
+llama-swap  | 2026-12-05 01:18:52.018  INFO  req#10 started | openai-chat stream | 1 message | max output 128 | thinking off
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 8.26µs
+llama-swap  | 2026-12-05 01:18:53.848  INFO  throughput | 5.0s | prefill 4.29k tok/s (21,438 tok) | decode 25.4 tok/s (127 tok) | running 1 (prefill 1) | batch 1.00 | host 45.8% (2.3s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 22.22µs
+llama-swap  | 2026-12-05 01:18:58.848  INFO  throughput | 5.0s | prefill 6.55k tok/s (32,768 tok) | running 1 (prefill 1) | host 57.0% (2.9s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 6.78µs
+llama-swap  | 2026-12-05 01:19:03.848  INFO  throughput | 5.0s | prefill 4.51k tok/s (22,528 tok) | running 1 (prefill 1) | host 56.1% (2.8s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 18.56µs
+llama-swap  | 2026-12-05 01:19:08.848  INFO  throughput | 5.0s | prefill 3.69k tok/s (18,432 tok) | running 1 (prefill 1) | host 56.0% (2.8s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 9.88µs
+llama-swap  | 2026-12-05 01:19:13.848  INFO  throughput | 5.0s | prefill 3.28k tok/s (16,384 tok) | running 1 (prefill 1) | host 57.5% (2.9s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 5.41µs
+llama-swap  | 2026-12-05 01:19:18.848  INFO  throughput | 5.0s | prefill 2.87k tok/s (14,336 tok) | running 1 (prefill 1) | host 56.3% (2.8s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 7.91µs
+llama-swap  | 2026-12-05 01:19:23.848  INFO  throughput | 5.0s | prefill 2.46k tok/s (12,288 tok) | running 1 (prefill 1) | host 52.8% (2.6s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 9.12µs
+llama-swap  | 2026-12-05 01:19:28.848  INFO  throughput | 5.0s | prefill 2.46k tok/s (12,288 tok) | running 1 (prefill 1) | host 56.8% (2.8s)
+llama-swap  | 2026-12-05 01:19:31.493  INFO  req#10 done | openai-chat | output limit | prompt 149,560 | output 128 | cache 0 (0.0%) | TTFT 38.2s | total 39.6s | queue 82.5 ms | prefill 3.93k tok/s | decode 95.0 tok/s | dflash2 accepted 67/410 (16.3%)
+llama-swap  | [INFO] Request 172.19.0.1 "POST /v1/chat/completions HTTP/1.1" 200 14899 "" 39.562747955s
+llama-swap  | 2026-12-05 01:19:31.580  INFO  req#11 started | openai-chat stream | 1 message | max output 128 | thinking off
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 6.57µs
+llama-swap  | 2026-12-05 01:19:33.848  INFO  throughput | 5.0s | prefill 4.93k tok/s (24,632 tok) | decode 25.4 tok/s (127 tok) | running 1 (prefill 1) | batch 1.00 | host 45.1% (2.3s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 5.65µs
+llama-swap  | 2026-12-05 01:19:38.848  INFO  throughput | 5.0s | prefill 6.14k tok/s (30,720 tok) | running 1 (prefill 1) | host 56.0% (2.8s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 7.96µs
+llama-swap  | 2026-12-05 01:19:43.848  INFO  throughput | 5.0s | prefill 4.51k tok/s (22,528 tok) | running 1 (prefill 1) | host 57.3% (2.9s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 6.11µs
+llama-swap  | 2026-12-05 01:19:48.848  INFO  throughput | 5.0s | prefill 3.69k tok/s (18,432 tok) | running 1 (prefill 1) | host 57.1% (2.9s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 5.71µs
+llama-swap  | 2026-12-05 01:19:53.848  INFO  throughput | 5.0s | prefill 2.87k tok/s (14,336 tok) | running 1 (prefill 1) | host 50.8% (2.5s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 7.64µs
+llama-swap  | 2026-12-05 01:19:58.848  INFO  throughput | 5.0s | prefill 2.87k tok/s (14,336 tok) | running 1 (prefill 1) | host 56.4% (2.8s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 23.31µs
+llama-swap  | 2026-12-05 01:20:03.848  INFO  throughput | 5.0s | prefill 2.87k tok/s (14,336 tok) | running 1 (prefill 1) | host 62.0% (3.1s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 6.76µs
+llama-swap  | 2026-12-05 01:20:08.848  INFO  throughput | 5.0s | prefill 2.46k tok/s (12,288 tok) | running 1 (prefill 1) | host 57.5% (2.9s)
+llama-swap  | 2026-12-05 01:20:11.237  INFO  req#11 done | openai-chat | output limit | prompt 150,009 | output 128 | cache 0 (0.0%) | TTFT 38.5s | total 39.7s | queue 108 ms | prefill 3.91k tok/s | decode 105.5 tok/s | dflash2 accepted 73/365 (20.0%)
+llama-swap  | [INFO] Request 172.19.0.1 "POST /v1/chat/completions HTTP/1.1" 200 13565 "" 39.743615974s
+llama-swap  | 2026-12-05 01:20:11.353  INFO  req#12 started | openai-chat stream | 1 message | max output 16 | thinking off
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 7.47µs
+llama-swap  | 2026-12-05 01:20:13.848  INFO  throughput | 5.0s | prefill 5.02k tok/s (25,081 tok) | decode 25.4 tok/s (127 tok) | running 1 (prefill 1) | batch 1.00 | host 42.2% (2.1s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 7.91µs
+llama-swap  | 2026-12-05 01:20:18.848  INFO  throughput | 5.0s | prefill 6.14k tok/s (30,720 tok) | running 1 (prefill 1) | host 57.7% (2.9s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 8.19µs
+llama-swap  | 2026-12-05 01:20:23.848  INFO  throughput | 5.0s | prefill 4.10k tok/s (20,480 tok) | running 1 (prefill 1) | host 52.7% (2.6s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 7.01µs
+llama-swap  | 2026-12-05 01:20:28.848  INFO  throughput | 5.0s | prefill 3.69k tok/s (18,432 tok) | running 1 (prefill 1) | host 57.0% (2.9s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 8.82µs
+llama-swap  | 2026-12-05 01:20:33.848  INFO  throughput | 5.0s | prefill 3.28k tok/s (16,384 tok) | running 1 (prefill 1) | host 58.4% (2.9s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 8.54µs
+llama-swap  | 2026-12-05 01:20:38.848  INFO  throughput | 5.0s | prefill 2.87k tok/s (14,336 tok) | running 1 (prefill 1) | host 57.1% (2.9s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 8.19µs
+llama-swap  | 2026-12-05 01:20:43.848  INFO  throughput | 5.0s | prefill 2.46k tok/s (12,288 tok) | running 1 (prefill 1) | host 53.4% (2.7s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 7.8µs
+llama-swap  | 2026-12-05 01:20:48.848  INFO  throughput | 5.0s | prefill 2.46k tok/s (12,288 tok) | running 1 (prefill 1) | host 57.5% (2.9s)
+llama-swap  | 2026-12-05 01:20:50.055  INFO  req#12 done | openai-chat | stop token | prompt 150,617 | output 2 | cache 0 (0.0%) | TTFT 38.8s | total 38.8s | queue 87.5 ms | prefill 3.90k tok/s | decode 44.2 tok/s | dflash2 accepted 1/7 (14.3%)
+llama-swap  | [INFO] Request 172.19.0.1 "POST /v1/chat/completions HTTP/1.1" 200 1370 "" 38.789689839s
+llama-swap  | 2026-12-05 01:20:50.142  INFO  req#13 started | openai-chat stream | 1 message | max output 16 | thinking off
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 5.81µs
+llama-swap  | 2026-12-05 01:20:53.848  INFO  throughput | 5.0s | prefill 6.78k tok/s (33,881 tok) | decode 0.2 tok/s (1 tok) | running 1 (prefill 1) | batch 1.00 | host 56.4% (2.8s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 5.62µs
+llama-swap  | 2026-12-05 01:20:58.848  INFO  throughput | 5.0s | prefill 5.32k tok/s (26,624 tok) | running 1 (prefill 1) | host 54.5% (2.7s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 17.65µs
+llama-swap  | 2026-12-05 01:21:03.848  INFO  throughput | 5.0s | prefill 4.10k tok/s (20,480 tok) | running 1 (prefill 1) | host 54.9% (2.7s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 5.94µs
+llama-swap  | 2026-12-05 01:21:08.848  INFO  throughput | 5.0s | prefill 3.69k tok/s (18,432 tok) | running 1 (prefill 1) | host 59.1% (3.0s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 8.65µs
+llama-swap  | 2026-12-05 01:21:13.848  INFO  throughput | 5.0s | prefill 2.87k tok/s (14,336 tok) | running 1 (prefill 1) | host 52.3% (2.6s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 6.57µs
+llama-swap  | 2026-12-05 01:21:18.848  INFO  throughput | 5.0s | prefill 2.87k tok/s (14,336 tok) | running 1 (prefill 1) | host 57.9% (2.9s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 6.09µs
+llama-swap  | 2026-12-05 01:21:23.848  INFO  throughput | 5.0s | prefill 2.46k tok/s (12,288 tok) | running 1 (prefill 1) | host 54.1% (2.7s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 5.56µs
+llama-swap  | 2026-12-05 01:21:28.600  INFO  req#13 done | openai-chat | stop token | prompt 149,873 | output 2 | cache 0 (0.0%) | TTFT 38.5s | total 38.5s | queue 108 ms | prefill 3.91k tok/s | decode 44.4 tok/s | dflash2 accepted 1/7 (14.3%)
+llama-swap  | [INFO] Request 172.19.0.1 "POST /v1/chat/completions HTTP/1.1" 200 1374 "" 38.544200231s
+llama-swap  | 2026-12-05 01:21:28.685  INFO  req#14 started | openai-chat stream | 1 message | max output 16 | thinking off
+llama-swap  | 2026-12-05 01:21:28.848  INFO  throughput | 5.0s | prefill 2.53k tok/s (12,657 tok) | decode 0.2 tok/s (1 tok) | running 1 (prefill 1) | batch 1.00 | host 62.5% (3.1s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 5.57µs
+llama-swap  | 2026-12-05 01:21:33.848  INFO  throughput | 5.0s | prefill 7.78k tok/s (38,912 tok) | running 1 (prefill 1) | host 54.0% (2.7s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 9.9µs
+llama-swap  | 2026-12-05 01:21:38.848  INFO  throughput | 5.0s | prefill 4.92k tok/s (24,576 tok) | running 1 (prefill 1) | host 55.2% (2.8s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 6.68µs
+llama-swap  | 2026-12-05 01:21:43.848  INFO  throughput | 5.0s | prefill 4.10k tok/s (20,480 tok) | running 1 (prefill 1) | host 58.4% (2.9s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 5.97µs
+llama-swap  | 2026-12-05 01:21:48.848  INFO  throughput | 5.0s | prefill 3.28k tok/s (16,384 tok) | running 1 (prefill 1) | host 54.8% (2.7s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 8.19µs
+llama-swap  | 2026-12-05 01:21:53.848  INFO  throughput | 5.0s | prefill 2.87k tok/s (14,336 tok) | running 1 (prefill 1) | host 53.9% (2.7s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 7.27µs
+llama-swap  | 2026-12-05 01:21:58.848  INFO  throughput | 5.0s | prefill 2.87k tok/s (14,336 tok) | running 1 (prefill 1) | host 59.6% (3.0s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 7.59µs
+llama-swap  | 2026-12-05 01:22:03.848  INFO  throughput | 5.0s | prefill 2.46k tok/s (12,288 tok) | running 1 (prefill 1) | host 55.5% (2.8s)
+llama-swap  | 2026-12-05 01:22:06.997  INFO  req#14 done | openai-chat | stop token | prompt 149,506 | output 2 | cache 0 (0.0%) | TTFT 38.4s | total 38.4s | queue 109 ms | prefill 3.92k tok/s | decode 44.3 tok/s | dflash2 accepted 1/7 (14.3%)
+llama-swap  | [INFO] Request 172.19.0.1 "POST /v1/chat/completions HTTP/1.1" 200 1370 "" 38.395621776s
+llama-swap  | 2026-12-05 01:22:07.115  INFO  req#15 started | openai-chat stream | 1 message | max output 4 | thinking off
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 8.73µs
+llama-swap  | 2026-12-05 01:22:08.848  INFO  throughput | 5.0s | prefill 4.92k tok/s (24,578 tok) | decode 0.2 tok/s (1 tok) | running 1 (prefill 1) | batch 1.00 | host 58.9% (2.9s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 9.63µs
+llama-swap  | 2026-12-05 01:22:13.848  INFO  throughput | 5.0s | prefill 6.55k tok/s (32,768 tok) | running 1 (prefill 1) | host 57.3% (2.9s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 8.88µs
+llama-swap  | 2026-12-05 01:22:18.848  INFO  throughput | 5.0s | prefill 4.51k tok/s (22,528 tok) | running 1 (prefill 1) | host 56.1% (2.8s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 7.97µs
+llama-swap  | 2026-12-05 01:22:23.848  INFO  throughput | 5.0s | prefill 3.69k tok/s (18,432 tok) | running 1 (prefill 1) | host 56.1% (2.8s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 6.91µs
+llama-swap  | 2026-12-05 01:22:28.848  INFO  throughput | 5.0s | prefill 3.28k tok/s (16,384 tok) | running 1 (prefill 1) | host 57.6% (2.9s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 8.95µs
+llama-swap  | 2026-12-05 01:22:33.848  INFO  throughput | 5.0s | prefill 2.87k tok/s (14,336 tok) | running 1 (prefill 1) | host 56.4% (2.8s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 8.66µs
+llama-swap  | 2026-12-05 01:22:38.848  INFO  throughput | 5.0s | prefill 2.46k tok/s (12,288 tok) | running 1 (prefill 1) | host 52.7% (2.6s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 10.52µs
+llama-swap  | 2026-12-05 01:22:43.848  INFO  throughput | 5.0s | prefill 2.46k tok/s (12,288 tok) | running 1 (prefill 1) | host 56.8% (2.8s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 6.71µs
+llama-swap  | 2026-12-05 01:22:48.848  INFO  throughput | 5.0s | prefill 2.46k tok/s (12,288 tok) | running 1 (prefill 1) | host 60.9% (3.0s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 5.98µs
+llama-swap  | 2026-12-05 01:22:53.848  INFO  throughput | 5.0s | prefill 2.05k tok/s (10,240 tok) | running 1 (prefill 1) | host 53.9% (2.7s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 4.96µs
+llama-swap  | 2026-12-05 01:22:58.848  INFO  throughput | 5.0s | prefill 2.05k tok/s (10,240 tok) | running 1 (prefill 1) | host 56.8% (2.8s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 5.35µs
+llama-swap  | 2026-12-05 01:23:03.848  INFO  throughput | 5.0s | prefill 1.64k tok/s (8,192 tok) | running 1 (prefill 1) | host 47.5% (2.4s)
+llama-swap  | 2026-12-05 01:23:05.010  INFO  req#15 done | openai-chat | output limit | prompt 190,040 | output 4 | cache 0 (0.0%) | TTFT 57.9s | total 58.0s | queue 22.3 ms | prefill 3.29k tok/s | decode 65.1 tok/s | dflash2 accepted 1/3 (33.3%)
+llama-swap  | [INFO] Request 172.19.0.1 "POST /v1/chat/completions HTTP/1.1" 200 1895 "" 57.979162865s
+llama-swap  | 2026-12-05 01:23:05.118  INFO  req#16 started | openai-chat stream | 1 message | max output 128 | thinking off
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 4.46µs
+llama-swap  | 2026-12-05 01:23:08.848  INFO  throughput | 5.0s | prefill 6.88k tok/s (34,392 tok) | decode 0.6 tok/s (3 tok) | running 1 (prefill 1) | batch 1.00 | host 63.9% (3.2s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 4.77µs
+llama-swap  | 2026-12-05 01:23:13.848  INFO  throughput | 5.0s | prefill 5.32k tok/s (26,624 tok) | running 1 (prefill 1) | host 54.4% (2.7s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 4.33µs
+llama-swap  | 2026-12-05 01:23:18.848  INFO  throughput | 5.0s | prefill 4.10k tok/s (20,480 tok) | running 1 (prefill 1) | host 54.9% (2.7s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 5.29µs
+llama-swap  | 2026-12-05 01:23:23.848  INFO  throughput | 5.0s | prefill 3.69k tok/s (18,432 tok) | running 1 (prefill 1) | host 59.1% (3.0s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 5.14µs
+llama-swap  | 2026-12-05 01:23:28.848  INFO  throughput | 5.0s | prefill 2.87k tok/s (14,336 tok) | running 1 (prefill 1) | host 52.3% (2.6s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 14.34µs
+llama-swap  | 2026-12-05 01:23:33.848  INFO  throughput | 5.0s | prefill 2.87k tok/s (14,336 tok) | running 1 (prefill 1) | host 57.9% (2.9s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 4.12µs
+llama-swap  | 2026-12-05 01:23:38.848  INFO  throughput | 5.0s | prefill 2.46k tok/s (12,288 tok) | running 1 (prefill 1) | host 54.1% (2.7s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 6.39µs
+llama-swap  | 2026-12-05 01:23:43.848  INFO  throughput | 5.0s | prefill 2.46k tok/s (12,288 tok) | running 1 (prefill 1) | host 58.1% (2.9s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 4.56µs
+llama-swap  | 2026-12-05 01:23:48.848  INFO  throughput | 5.0s | prefill 2.46k tok/s (12,288 tok) | running 1 (prefill 1) | host 62.3% (3.1s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 4.18µs
+llama-swap  | 2026-12-05 01:23:53.848  INFO  throughput | 5.0s | prefill 2.05k tok/s (10,240 tok) | running 1 (prefill 1) | host 55.0% (2.8s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 5.17µs
+llama-swap  | 2026-12-05 01:23:58.848  INFO  throughput | 5.0s | prefill 2.05k tok/s (10,240 tok) | running 1 (prefill 1) | host 57.9% (2.9s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 5.021µs
+llama-swap  | 2026-12-05 01:24:03.848  INFO  throughput | 5.0s | prefill 1.45k tok/s (7,231 tok) | decode 24.6 tok/s (123 tok) | running 1 (decode-ready 1) | batch 1.00 | host 45.3% (2.3s)
+llama-swap  | 2026-12-05 01:24:03.898  INFO  req#16 done | openai-chat | output limit | prompt 189,503 | output 128 | cache 0 (0.0%) | TTFT 57.7s | total 58.9s | queue 132 ms | prefill 3.30k tok/s | decode 105.0 tok/s | dflash2 accepted 75/346 (21.7%)
+llama-swap  | [INFO] Request 172.19.0.1 "POST /v1/chat/completions HTTP/1.1" 200 13180 "" 58.885498462s
+llama-swap  | 2026-12-05 01:24:04.008  INFO  req#17 started | openai-chat stream | 1 message | max output 128 | thinking off
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 3.68µs
+llama-swap  | 2026-12-05 01:24:08.848  INFO  throughput | 5.0s | prefill 7.78k tok/s (38,912 tok) | decode 0.8 tok/s (4 tok) | running 1 (prefill 1) | batch 1.00 | host 54.4% (2.7s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 4.13µs
+llama-swap  | 2026-12-05 01:24:13.848  INFO  throughput | 5.0s | prefill 4.92k tok/s (24,576 tok) | running 1 (prefill 1) | host 55.1% (2.8s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 8.27µs
+llama-swap  | 2026-12-05 01:24:18.848  INFO  throughput | 5.0s | prefill 4.10k tok/s (20,480 tok) | running 1 (prefill 1) | host 58.3% (2.9s)
+llama-swap  | 2026-12-05 01:24:23.848  INFO  throughput | 5.0s | prefill 3.28k tok/s (16,384 tok) | running 1 (prefill 1) | host 54.8% (2.7s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 6.32µs
+llama-swap  | 2026-12-05 01:24:28.848  INFO  throughput | 5.0s | prefill 2.87k tok/s (14,336 tok) | running 1 (prefill 1) | host 53.9% (2.7s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 8.18µs
+llama-swap  | 2026-12-05 01:24:33.848  INFO  throughput | 5.0s | prefill 2.87k tok/s (14,336 tok) | running 1 (prefill 1) | host 59.5% (3.0s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 8.1µs
+llama-swap  | 2026-12-05 01:24:38.848  INFO  throughput | 5.0s | prefill 2.46k tok/s (12,288 tok) | running 1 (prefill 1) | host 55.5% (2.8s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 6.61µs
+llama-swap  | 2026-12-05 01:24:43.848  INFO  throughput | 5.0s | prefill 2.46k tok/s (12,288 tok) | running 1 (prefill 1) | host 59.6% (3.0s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 5.77µs
+llama-swap  | 2026-12-05 01:24:48.848  INFO  throughput | 5.0s | prefill 2.05k tok/s (10,240 tok) | running 1 (prefill 1) | host 52.8% (2.6s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 6.38µs
+llama-swap  | 2026-12-05 01:24:53.848  INFO  throughput | 5.0s | prefill 2.05k tok/s (10,240 tok) | running 1 (prefill 1) | host 55.6% (2.8s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 15.33µs
+llama-swap  | 2026-12-05 01:24:58.848  INFO  throughput | 5.0s | prefill 2.05k tok/s (10,240 tok) | running 1 (prefill 1) | host 58.5% (2.9s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 5.48µs
+llama-swap  | 2026-12-05 01:25:03.120  INFO  req#17 done | openai-chat | output limit | prompt 189,689 | output 128 | cache 0 (0.0%) | TTFT 57.7s | total 59.2s | queue 24.1 ms | prefill 3.29k tok/s | decode 86.6 tok/s | dflash2 accepted 64/429 (14.9%)
+llama-swap  | [INFO] Request 172.19.0.1 "POST /v1/chat/completions HTTP/1.1" 200 15603 "" 59.218628333s
+llama-swap  | 2026-12-05 01:25:03.261  INFO  req#18 started | openai-chat stream | 1 message | max output 128 | thinking off
+llama-swap  | 2026-12-05 01:25:03.848  INFO  throughput | 5.0s | prefill 1.89k tok/s (9,465 tok) | decode 25.4 tok/s (127 tok) | running 1 (prefill 1) | batch 1.00 | host 39.6% (2.0s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 8.25µs
+llama-swap  | 2026-12-05 01:25:08.848  INFO  throughput | 5.0s | prefill 7.78k tok/s (38,912 tok) | running 1 (prefill 1) | host 58.3% (2.9s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 6.78µs
+llama-swap  | 2026-12-05 01:25:13.848  INFO  throughput | 5.0s | prefill 4.51k tok/s (22,528 tok) | running 1 (prefill 1) | host 52.4% (2.6s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 6.801µs
+llama-swap  | 2026-12-05 01:25:18.848  INFO  throughput | 5.0s | prefill 4.10k tok/s (20,480 tok) | running 1 (prefill 1) | host 59.4% (3.0s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 8.65µs
+llama-swap  | 2026-12-05 01:25:23.848  INFO  throughput | 5.0s | prefill 3.28k tok/s (16,384 tok) | running 1 (prefill 1) | host 55.7% (2.8s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 7.77µs
+llama-swap  | 2026-12-05 01:25:28.848  INFO  throughput | 5.0s | prefill 2.87k tok/s (14,336 tok) | running 1 (prefill 1) | host 54.7% (2.7s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 8.441µs
+llama-swap  | 2026-12-05 01:25:33.848  INFO  throughput | 5.0s | prefill 2.87k tok/s (14,336 tok) | running 1 (prefill 1) | host 60.3% (3.0s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 7.98µs
+llama-swap  | 2026-12-05 01:25:38.848  INFO  throughput | 5.0s | prefill 2.46k tok/s (12,288 tok) | running 1 (prefill 1) | host 56.1% (2.8s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 8.12µs
+llama-swap  | 2026-12-05 01:25:43.848  INFO  throughput | 5.0s | prefill 2.05k tok/s (10,240 tok) | running 1 (prefill 1) | host 49.9% (2.5s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 6.86µs
+llama-swap  | 2026-12-05 01:25:48.848  INFO  throughput | 5.0s | prefill 2.46k tok/s (12,288 tok) | running 1 (prefill 1) | host 63.6% (3.2s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 7.32µs
+llama-swap  | 2026-12-05 01:25:53.848  INFO  throughput | 5.0s | prefill 2.05k tok/s (10,240 tok) | running 1 (prefill 1) | host 56.2% (2.8s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 7.91µs
+llama-swap  | 2026-12-05 01:25:58.848  INFO  throughput | 5.0s | prefill 1.64k tok/s (8,192 tok) | running 1 (prefill 1) | host 47.0% (2.4s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 6.99µs
+llama-swap  | 2026-12-05 01:26:02.282  INFO  req#18 done | openai-chat | output limit | prompt 189,800 | output 128 | cache 0 (0.0%) | TTFT 57.9s | total 59.1s | queue 132 ms | prefill 3.29k tok/s | decode 101.1 tok/s | dflash2 accepted 73/367 (19.9%)
+llama-swap  | [INFO] Request 172.19.0.1 "POST /v1/chat/completions HTTP/1.1" 200 13647 "" 59.132639205s
+llama-swap  | 2026-12-05 01:26:02.391  INFO  req#19 started | openai-chat stream | 1 message | max output 16 | thinking off
+llama-swap  | 2026-12-05 01:26:03.848  INFO  throughput | 5.0s | prefill 3.96k tok/s (19,816 tok) | decode 25.4 tok/s (127 tok) | running 1 (prefill 1) | batch 1.00 | host 51.0% (2.5s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 5.23µs
+llama-swap  | 2026-12-05 01:26:08.848  INFO  throughput | 5.0s | prefill 6.55k tok/s (32,768 tok) | running 1 (prefill 1) | host 55.3% (2.8s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 4.17µs
+llama-swap  | 2026-12-05 01:26:13.848  INFO  throughput | 5.0s | prefill 4.51k tok/s (22,528 tok) | running 1 (prefill 1) | host 54.8% (2.7s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 7.96µs
+llama-swap  | 2026-12-05 01:26:18.848  INFO  throughput | 5.0s | prefill 3.69k tok/s (18,432 tok) | running 1 (prefill 1) | host 55.0% (2.8s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 9.45µs
+llama-swap  | 2026-12-05 01:26:23.848  INFO  throughput | 5.0s | prefill 3.28k tok/s (16,384 tok) | running 1 (prefill 1) | host 56.6% (2.8s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 11.57µs
+llama-swap  | 2026-12-05 01:26:28.848  INFO  throughput | 5.0s | prefill 2.87k tok/s (14,336 tok) | running 1 (prefill 1) | host 55.5% (2.8s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 15.48µs
+llama-swap  | 2026-12-05 01:26:33.848  INFO  throughput | 5.0s | prefill 2.87k tok/s (14,336 tok) | running 1 (prefill 1) | host 61.1% (3.1s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 11.31µs
+llama-swap  | 2026-12-05 01:26:38.848  INFO  throughput | 5.0s | prefill 2.46k tok/s (12,288 tok) | running 1 (prefill 1) | host 56.8% (2.8s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 5.97µs
+llama-swap  | 2026-12-05 01:26:43.848  INFO  throughput | 5.0s | prefill 2.05k tok/s (10,240 tok) | running 1 (prefill 1) | host 50.5% (2.5s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 6.72µs
+llama-swap  | 2026-12-05 01:26:48.848  INFO  throughput | 5.0s | prefill 2.05k tok/s (10,240 tok) | running 1 (prefill 1) | host 53.3% (2.7s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 4.65µs
+llama-swap  | 2026-12-05 01:26:53.848  INFO  throughput | 5.0s | prefill 2.05k tok/s (10,240 tok) | running 1 (prefill 1) | host 56.2% (2.8s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 8.75µs
+llama-swap  | 2026-12-05 01:26:58.848  INFO  throughput | 5.0s | prefill 2.05k tok/s (10,240 tok) | running 1 (prefill 1) | host 59.1% (3.0s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 27.17µs
+llama-swap  | 2026-12-05 01:27:00.154  INFO  req#19 done | openai-chat | stop token | prompt 189,658 | output 2 | cache 0 (0.0%) | TTFT 57.8s | total 57.9s | queue 133 ms | prefill 3.29k tok/s | decode 42.5 tok/s | dflash2 accepted 1/7 (14.3%)
+llama-swap  | [INFO] Request 172.19.0.1 "POST /v1/chat/completions HTTP/1.1" 200 1428 "" 57.87045394s
+llama-swap  | 2026-12-05 01:27:00.263  INFO  req#20 started | openai-chat stream | 1 message | max output 16 | thinking off
+llama-swap  | 2026-12-05 01:27:03.848  INFO  throughput | 5.0s | prefill 6.80k tok/s (34,010 tok) | decode 0.2 tok/s (1 tok) | running 1 (prefill 1) | batch 1.00 | host 61.8% (3.1s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 12.83µs
+llama-swap  | 2026-12-05 01:27:08.848  INFO  throughput | 5.0s | prefill 5.32k tok/s (26,624 tok) | running 1 (prefill 1) | host 54.6% (2.7s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 7.88µs
+llama-swap  | 2026-12-05 01:27:13.848  INFO  throughput | 5.0s | prefill 4.10k tok/s (20,480 tok) | running 1 (prefill 1) | host 54.9% (2.7s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 6.84µs
+llama-swap  | 2026-12-05 01:27:18.848  INFO  throughput | 5.0s | prefill 3.69k tok/s (18,432 tok) | running 1 (prefill 1) | host 59.1% (3.0s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 5.82µs
+llama-swap  | 2026-12-05 01:27:23.848  INFO  throughput | 5.0s | prefill 2.87k tok/s (14,336 tok) | running 1 (prefill 1) | host 52.3% (2.6s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 7.01µs
+llama-swap  | 2026-12-05 01:27:28.848  INFO  throughput | 5.0s | prefill 2.87k tok/s (14,336 tok) | running 1 (prefill 1) | host 57.9% (2.9s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 4.88µs
+llama-swap  | 2026-12-05 01:27:33.848  INFO  throughput | 5.0s | prefill 2.46k tok/s (12,288 tok) | running 1 (prefill 1) | host 54.1% (2.7s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 5.78µs
+llama-swap  | 2026-12-05 01:27:38.848  INFO  throughput | 5.0s | prefill 2.46k tok/s (12,288 tok) | running 1 (prefill 1) | host 58.2% (2.9s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 9.54µs
+llama-swap  | 2026-12-05 01:27:43.848  INFO  throughput | 5.0s | prefill 2.05k tok/s (10,240 tok) | running 1 (prefill 1) | host 51.6% (2.6s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 17.55µs
+llama-swap  | 2026-12-05 01:27:48.848  INFO  throughput | 5.0s | prefill 2.46k tok/s (12,288 tok) | running 1 (prefill 1) | host 65.7% (3.3s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 5.08µs
+llama-swap  | 2026-12-05 01:27:53.848  INFO  throughput | 5.0s | prefill 1.64k tok/s (8,192 tok) | running 1 (prefill 1) | host 46.1% (2.3s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 24.35µs
+llama-swap  | 2026-12-05 01:27:57.881  INFO  req#20 done | openai-chat | stop token | prompt 189,424 | output 2 | cache 0 (0.0%) | TTFT 57.7s | total 57.7s | queue 132 ms | prefill 3.30k tok/s | decode 42.5 tok/s | dflash2 accepted 1/7 (14.3%)
+llama-swap  | [INFO] Request 172.19.0.1 "POST /v1/chat/completions HTTP/1.1" 200 1428 "" 57.725559344s
+llama-swap  | 2026-12-05 01:27:58.015  INFO  req#21 started | openai-chat stream | 1 message | max output 16 | thinking off
+llama-swap  | 2026-12-05 01:27:58.848  INFO  throughput | 5.0s | prefill 3.48k tok/s (17,392 tok) | decode 0.2 tok/s (1 tok) | running 1 (prefill 1) | batch 1.00 | host 64.5% (3.2s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 5.89µs
+llama-swap  | 2026-12-05 01:28:03.848  INFO  throughput | 5.0s | prefill 7.37k tok/s (36,864 tok) | running 1 (prefill 1) | host 58.2% (2.9s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 9.15µs
+llama-swap  | 2026-12-05 01:28:08.848  INFO  throughput | 5.0s | prefill 4.51k tok/s (22,528 tok) | running 1 (prefill 1) | host 53.7% (2.7s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 6.41µs
+llama-swap  | 2026-12-05 01:28:13.848  INFO  throughput | 5.0s | prefill 3.69k tok/s (18,432 tok) | running 1 (prefill 1) | host 54.0% (2.7s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 5.81µs
+llama-swap  | 2026-12-05 01:28:18.848  INFO  throughput | 5.0s | prefill 3.28k tok/s (16,384 tok) | running 1 (prefill 1) | host 55.8% (2.8s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 7.74µs
+llama-swap  | 2026-12-05 01:28:23.848  INFO  throughput | 5.0s | prefill 2.87k tok/s (14,336 tok) | running 1 (prefill 1) | host 54.8% (2.7s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 9.4µs
+llama-swap  | 2026-12-05 01:28:28.848  INFO  throughput | 5.0s | prefill 2.87k tok/s (14,336 tok) | running 1 (prefill 1) | host 60.3% (3.0s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 5.05µs
+llama-swap  | 2026-12-05 01:28:33.848  INFO  throughput | 5.0s | prefill 2.46k tok/s (12,288 tok) | running 1 (prefill 1) | host 56.2% (2.8s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 9.43µs
+llama-swap  | 2026-12-05 01:28:38.848  INFO  throughput | 5.0s | prefill 2.46k tok/s (12,288 tok) | running 1 (prefill 1) | host 60.3% (3.0s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 7.25µs
+llama-swap  | 2026-12-05 01:28:43.848  INFO  throughput | 5.0s | prefill 2.05k tok/s (10,240 tok) | running 1 (prefill 1) | host 53.3% (2.7s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 5.49µs
+llama-swap  | 2026-12-05 01:28:48.848  INFO  throughput | 5.0s | prefill 2.05k tok/s (10,240 tok) | running 1 (prefill 1) | host 56.2% (2.8s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 9.07µs
+llama-swap  | 2026-12-05 01:28:53.848  INFO  throughput | 5.0s | prefill 2.05k tok/s (10,240 tok) | running 1 (prefill 1) | host 59.1% (3.0s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 14.65µs
+llama-swap  | 2026-12-05 01:28:55.549  INFO  req#21 done | openai-chat | stop token | prompt 189,599 | output 2 | cache 0 (0.0%) | TTFT 57.6s | total 57.6s | queue 23.9 ms | prefill 3.30k tok/s | decode 42.6 tok/s | dflash2 accepted 1/7 (14.3%)
+llama-swap  | [INFO] Request 172.19.0.1 "POST /v1/chat/completions HTTP/1.1" 200 1426 "" 57.639874556s
+llama-swap  | 2026-12-05 01:28:55.591  INFO  req#22 started | openai-chat stream | 1 message | max output 4 | thinking off
+llama-swap  | 2026-12-05 01:28:55.655  INFO  req#22 done | openai-chat | stop token | prompt 42 | output 2 | cache 0 (0.0%) | TTFT 46.0 ms | total 64.3 ms | prefill 1.24k tok/s | decode 55.0 tok/s | dflash2 accepted 1/2 (50.0%)
+llama-swap  | [INFO] Request 172.19.0.1 "POST /v1/chat/completions HTTP/1.1" 200 1258 "" 64.984845ms
+llama-swap  | 2026-12-05 01:28:55.676  INFO  req#23 started | openai-chat stream | 1 message | max output 128 | thinking off
+llama-swap  | 2026-12-05 01:28:58.848  INFO  throughput | 5.0s | prefill 5.98k tok/s (29,897 tok) | decode 0.4 tok/s (2 tok) | running 1 (prefill 1) | batch 1.00 | host 53.6% (2.7s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 9.24µs
+llama-swap  | 2026-12-05 01:29:01.780  INFO  req#23 done | openai-chat | output limit | prompt 40,111 | output 128 | cache 0 (0.0%) | TTFT 5.0s | total 6.1s | queue 38.6 ms | prefill 8.05k tok/s | decode 117.9 tok/s | dflash2 accepted 72/366 (19.7%)
+llama-swap  | [INFO] Request 172.19.0.1 "POST /v1/chat/completions HTTP/1.1" 200 13714 "" 6.124316832s
+llama-swap  | 2026-12-05 01:29:01.829  INFO  req#24 started | openai-chat stream | 1 message | max output 128 | thinking off
+llama-swap  | 2026-12-05 01:29:03.848  INFO  throughput | 5.0s | prefill 6.38k tok/s (31,919 tok) | decode 25.4 tok/s (127 tok) | running 1 (prefill 1) | batch 1.00 | host 46.0% (2.3s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 9.93µs
+llama-swap  | 2026-12-05 01:29:07.954  INFO  req#24 done | openai-chat | output limit | prompt 40,062 | output 128 | cache 0 (0.0%) | TTFT 5.0s | total 6.1s | queue 35.1 ms | prefill 8.03k tok/s | decode 115.8 tok/s | dflash2 accepted 71/387 (18.3%)
+llama-swap  | [INFO] Request 172.19.0.1 "POST /v1/chat/completions HTTP/1.1" 200 13883 "" 6.143711441s
+llama-swap  | 2026-12-05 01:29:08.004  INFO  req#25 started | openai-chat stream | 1 message | max output 128 | thinking off
+llama-swap  | 2026-12-05 01:29:08.006  INFO  req#26 started | openai-chat stream | 1 message | max output 128 | thinking off
+llama-swap  | 2026-12-05 01:29:08.848  INFO  throughput | 5.0s | prefill 5.96k tok/s (29,822 tok) | decode 25.4 tok/s (127 tok) | running 1 (prefill 1) | waiting 1 | batch 1.00 | host 45.5% (2.3s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 7.08µs
+llama-swap  | 2026-12-05 01:29:13.848  INFO  throughput | 5.0s | prefill 6.39k tok/s (31,955 tok) | decode 17.6 tok/s (88 tok) | running 1 (decode-ready 1) | waiting 1 | batch 1.00 | host 49.9% (2.5s)
+llama-swap  | 2026-12-05 01:29:14.150  INFO  req#25 done | openai-chat | output limit | prompt 40,147 | output 128 | cache 0 (0.0%) | TTFT 5.1s | total 6.2s | queue 34.3 ms | prefill 8.01k tok/s | decode 115.8 tok/s | dflash2 accepted 71/381 (18.6%)
+llama-swap  | [INFO] Request 172.19.0.1 "POST /v1/chat/completions HTTP/1.1" 200 13892 "" 6.165704158s
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 16.18µs
+llama-swap  | 2026-12-05 01:29:18.848  INFO  throughput | 5.0s | prefill 7.37k tok/s (36,864 tok) | decode 7.8 tok/s (39 tok) | running 1 (prefill 1) | batch 1.00 | host 50.5% (2.5s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 5.67µs
+llama-swap  | 2026-12-05 01:29:20.412  INFO  req#26 done | openai-chat | output limit | prompt 40,184 | output 128 | cache 0 (0.0%) | TTFT 11.2s | total 12.4s | queue 6.2s | prefill 8.02k tok/s | decode 104.7 tok/s | dflash2 accepted 65/425 (15.3%)
+llama-swap  | [INFO] Request 172.19.0.1 "POST /v1/chat/completions HTTP/1.1" 200 15231 "" 12.426798327s
+llama-swap  | 2026-12-05 01:29:20.443  INFO  req#27 started | openai-chat stream | 1 message | max output 128 | thinking off
+llama-swap  | 2026-12-05 01:29:20.444  INFO  req#28 started | openai-chat stream | 1 message | max output 128 | thinking off
+llama-swap  | 2026-12-05 01:29:23.848  INFO  throughput | 5.0s | prefill 6.40k tok/s (31,992 tok) | decode 25.4 tok/s (127 tok) | running 1 (prefill 1) | waiting 1 | batch 1.00 | host 44.3% (2.2s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 5.54µs
+llama-swap  | 2026-12-05 01:29:26.359  INFO  req#27 done | openai-chat | output limit | prompt 40,005 | output 128 | cache 0 (0.0%) | TTFT 5.0s | total 5.9s | queue 37.5 ms | prefill 8.01k tok/s | decode 144.0 tok/s | dflash2 accepted 82/313 (26.2%)
+llama-swap  | [INFO] Request 172.19.0.1 "POST /v1/chat/completions HTTP/1.1" 200 11529 "" 5.934749233s
+llama-swap  | 2026-12-05 01:29:28.848  INFO  throughput | 5.0s | prefill 6.77k tok/s (33,861 tok) | decode 25.4 tok/s (127 tok) | running 1 (prefill 1) | batch 1.00 | host 48.2% (2.4s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 5.46µs
+llama-swap  | 2026-12-05 01:29:32.417  INFO  req#28 done | openai-chat | output limit | prompt 40,212 | output 128 | cache 0 (0.0%) | TTFT 11.0s | total 12.0s | queue 5.9s | prefill 8.03k tok/s | decode 122.4 tok/s | dflash2 accepted 74/359 (20.6%)
+llama-swap  | [INFO] Request 172.19.0.1 "POST /v1/chat/completions HTTP/1.1" 200 13262 "" 11.992711914s
+llama-swap  | 2026-12-05 01:29:32.459  INFO  req#29 started | openai-chat stream | 1 message | max output 4 | thinking off
+llama-swap  | 2026-12-05 01:29:32.523  INFO  req#29 done | openai-chat | stop token | prompt 42 | output 2 | cache 0 (0.0%) | TTFT 45.8 ms | total 64.0 ms | prefill 1.20k tok/s | decode 55.0 tok/s | dflash2 accepted 1/2 (50.0%)
+llama-swap  | [INFO] Request 172.19.0.1 "POST /v1/chat/completions HTTP/1.1" 200 1257 "" 64.705915ms
+llama-swap  | 2026-12-05 01:29:32.572  INFO  req#30 started | openai-chat stream | 1 message | max output 128 | thinking off
+llama-swap  | 2026-12-05 01:29:32.575  INFO  req#31 started | openai-chat stream | 1 message | max output 128 | thinking off
+llama-swap  | 2026-12-05 01:29:33.848  INFO  throughput | 5.0s | prefill 6.00k tok/s (30,014 tok) | decode 25.6 tok/s (128 tok) | running 1 (prefill 1) | waiting 1 | batch 1.00 | host 44.9% (2.2s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 6.03µs
+llama-swap  | 2026-12-05 01:29:38.831  INFO  req#30 done | openai-chat | output limit | prompt 40,068 | output 128 | cache 0 (0.0%) | TTFT 5.0s | total 6.3s | prefill 8.06k tok/s | decode 99.8 tok/s | dflash2 accepted 62/441 (14.1%)
+llama-swap  | [INFO] Request 172.19.0.1 "POST /v1/chat/completions HTTP/1.1" 200 15760 "" 6.276789008s
+llama-swap  | 2026-12-05 01:29:38.848  INFO  throughput | 5.0s | prefill 5.56k tok/s (27,780 tok) | decode 25.4 tok/s (127 tok) | running 1 (prefill 1) | batch 1.00 | host 45.4% (2.3s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 6.51µs
+llama-swap  | 2026-12-05 01:29:43.848  INFO  throughput | 5.0s | prefill 8.05k tok/s (40,226 tok) | running 1 (decode-ready 1) | host 56.7% (2.8s)
+llama-swap  | 2026-12-05 01:29:44.872  INFO  req#31 done | openai-chat | output limit | prompt 40,226 | output 128 | cache 0 (0.0%) | TTFT 11.3s | total 12.3s | queue 6.3s | prefill 8.06k tok/s | decode 122.4 tok/s | dflash2 accepted 74/357 (20.7%)
+llama-swap  | [INFO] Request 172.19.0.1 "POST /v1/chat/completions HTTP/1.1" 200 13294 "" 12.317996385s
+llama-swap  | 2026-12-05 01:29:44.893  INFO  req#32 started | openai-chat stream | 1 message | max output 128 | thinking off
+llama-swap  | 2026-12-05 01:29:44.895  INFO  req#33 started | openai-chat stream | 1 message | max output 128 | thinking off
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 4.66µs
+llama-swap  | 2026-12-05 01:29:48.848  INFO  throughput | 5.0s | prefill 6.55k tok/s (32,768 tok) | decode 25.4 tok/s (127 tok) | running 1 (prefill 1) | waiting 1 | batch 1.00 | host 44.1% (2.2s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 4.44µs
+llama-swap  | 2026-12-05 01:29:51.152  INFO  req#32 done | openai-chat | output limit | prompt 40,232 | output 128 | cache 0 (0.0%) | TTFT 5.1s | total 6.3s | queue 43.5 ms | prefill 8.05k tok/s | decode 104.7 tok/s | dflash2 accepted 65/412 (15.8%)
+llama-swap  | [INFO] Request 172.19.0.1 "POST /v1/chat/completions HTTP/1.1" 200 15233 "" 6.277524631s
+llama-swap  | 2026-12-05 01:29:53.848  INFO  throughput | 5.0s | prefill 6.41k tok/s (32,040 tok) | decode 25.4 tok/s (127 tok) | running 1 (prefill 1) | batch 1.00 | host 44.8% (2.2s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 4.59µs
+llama-swap  | 2026-12-05 01:29:56.571  INFO  req#33 done | openai-chat | output limit | prompt 39,929 | output 128 | cache 0 (0.0%) | TTFT 11.3s | total 11.7s | queue 6.3s | prefill 8.04k tok/s | decode 308.2 tok/s | dflash2 accepted 106/143 (74.1%)
+llama-swap  | [INFO] Request 172.19.0.1 "POST /v1/chat/completions HTTP/1.1" 200 6405 "" 11.696630243s
+llama-swap  | 2026-12-05 01:29:56.619  INFO  req#34 started | openai-chat stream | 1 message | max output 128 | thinking off
+llama-swap  | 2026-12-05 01:29:56.622  INFO  req#35 started | openai-chat stream | 1 message | max output 128 | thinking off
+llama-swap  | 2026-12-05 01:29:58.848  INFO  throughput | 5.0s | prefill 7.17k tok/s (35,833 tok) | decode 25.4 tok/s (127 tok) | running 1 (prefill 1) | waiting 1 | batch 1.00 | host 51.2% (2.6s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 8.67µs
+llama-swap  | 2026-12-05 01:30:02.571  INFO  req#34 done | openai-chat | output limit | prompt 40,036 | output 128 | cache 0 (0.0%) | TTFT 5.0s | total 6.0s | queue 14.6 ms | prefill 8.02k tok/s | decode 135.1 tok/s | dflash2 accepted 79/323 (24.5%)
+llama-swap  | [INFO] Request 172.19.0.1 "POST /v1/chat/completions HTTP/1.1" 200 12152 "" 5.969260404s
+llama-swap  | 2026-12-05 01:30:03.848  INFO  throughput | 5.0s | prefill 6.37k tok/s (31,844 tok) | decode 25.4 tok/s (127 tok) | running 1 (prefill 1) | batch 1.00 | host 47.2% (2.4s)
+llama-swap  | [INFO] Request ::1 "GET / HTTP/1.1" 302 0 "curl/8.18.0" 7.79µs
+llama-swap  | 2026-12-05 01:30:08.218  INFO  req#35 done | openai-chat | output limit | prompt 40,134 | output 128 | cache 0 (0.0%) | TTFT 11.0s | total 11.6s | queue 6.0s | prefill 7.98k tok/s | decode 209.3 tok/s | dflash2 accepted 96/204 (47.1%)
+llama-swap  | [INFO] Request 172.19.0.1 "POST /v1/chat/completions HTTP/1.1" 200 8530 "" 11.616881585s
+

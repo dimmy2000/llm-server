@@ -1,0 +1,10 @@
+P2P verification (2026-12-05T04:15:48+03:00)
+  ok   driver 615.71.09
+  ok   both GPUs visible
+  ok   topo -p2p r = OK/OK
+  ok   BAR1 16384 MiB
+  ok   simpleP2P: peer access + Test passed
+  ok   dmesg: no Xid / CUDA / NVRM errors since boot
+  ok   GPU1 free 1609 MiB (idle, >= 512)
+
+PASS

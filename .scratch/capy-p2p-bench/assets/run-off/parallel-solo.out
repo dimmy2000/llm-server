@@ -1,0 +1,29 @@
+model   qwen3.8-27b
+url     http://localhost:8080
+потоков 2  прогонов 2  max_tokens=128  промпт=реальные чанки 40000
+
+=== solo (1 поток, 2 прогонов) ===
+  solo-1-1  decode= 137.3 tok/s  ttft=   5723ms  MTP acc=20%
+  [solo-1] aggregate=  19.2 tok/s  (сумма потоков= 137.3)  ttft max=5723ms
+  [solo-1] MTP accept  mean= 20.5%
+  solo-2-1  decode= 117.5 tok/s  ttft=   5710ms  MTP acc=15%
+  [solo-2] aggregate=  18.8 tok/s  (сумма потоков= 117.5)  ttft max=5710ms
+  [solo-2] MTP accept  mean= 15.3%
+
+  solo baseline: aggregate mean=19.0 tok/s (n=2)
+
+=== parallel x2 (2 прогонов) ===
+  par-1-1  decode= 181.3 tok/s  ttft=   5755ms  MTP acc=32%
+  par-1-2  decode= 127.9 tok/s  ttft=  12199ms  MTP acc=18%
+  [par-1] aggregate=  19.4 tok/s  (сумма потоков= 309.2)  ttft max=12199ms
+  [par-1] MTP accept  mean= 24.9%
+  par-2-1  decode= 137.5 tok/s  ttft=  12225ms  MTP acc=21%
+  par-2-2  decode= 154.6 tok/s  ttft=   5717ms  MTP acc=25%
+  [par-2] aggregate=  19.5 tok/s  (сумма потоков= 292.1)  ttft max=12225ms
+  [par-2] MTP accept  mean= 22.9%
+
+=== summary [parallel x2] (n=2) ===
+  aggregate     mean=    19.4 tok/s  min=19.4  max=19.5
+  vs solo       19.0 -> 19.4 tok/s  x1.02 (+2%)
+  на поток      9.7 tok/s (одиночный давал 19.0)
+  сумма потоков mean=   300.7 tok/s (aggregate ниже — потоки ждут друг друга на сплите)

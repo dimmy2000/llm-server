@@ -1,0 +1,12 @@
+diff --git a/kernel-open/header-presence-tests.mk b/kernel-open/header-presence-tests.mk
+index 462b038..4e39338 100644
+--- a/kernel-open/header-presence-tests.mk
++++ b/kernel-open/header-presence-tests.mk
+@@ -40,7 +40,6 @@ NV_HEADER_PRESENCE_TESTS = \
+   linux/iosys-map.h \
+   linux/vfio_pci_core.h \
+   linux/nvgrace-egm.h \
+-  cxl/cxl.h \
+   cxl/pci.h \
+   linux/cc_platform.h \
+   linux/slub_def.h \

@@ -1,0 +1,36 @@
+
+40k
+  dec-1  decode= 115.7 tok/s  ttft=   4999ms
+  dec-2  decode= 136.1 tok/s  ttft=   4970ms
+  dec-3  decode= 105.5 tok/s  ttft=   4999ms
+  decode tok/s   mean=   119.1
+  MTP accept     mean= 19.6%
+  run-1  prefill= 8073.1 tok/s  ttft=    4977ms
+  run-2  prefill= 8040.6 tok/s  ttft=    4978ms
+  run-3  prefill= 8048.5 tok/s  ttft=    4995ms
+  prefill tok/s  mean=  8054.0
+  TTFT           mean=    4984ms  min=4977ms  max=4995ms
+
+150k
+  dec-1  decode=  97.1 tok/s  ttft=  38760ms
+  dec-2  decode=  95.7 tok/s  ttft=  38223ms
+  dec-3  decode= 106.3 tok/s  ttft=  38538ms
+  decode tok/s   mean=    99.7
+  MTP accept     mean= 17.8%
+  run-1  prefill= 3896.4 tok/s  ttft=   38765ms
+  run-2  prefill= 3901.3 tok/s  ttft=   38520ms
+  run-3  prefill= 3906.7 tok/s  ttft=   38371ms
+  prefill tok/s  mean=  3901.5
+  TTFT           mean=   38552ms  min=38371ms  max=38765ms
+
+190k
+  dec-1  decode= 105.8 tok/s  ttft=  57673ms
+  dec-2  decode=  87.3 tok/s  ttft=  57750ms
+  dec-3  decode= 101.9 tok/s  ttft=  57874ms
+  decode tok/s   mean=    98.3
+  MTP accept     mean= 18.8%
+  run-1  prefill= 3286.0 tok/s  ttft=   57844ms
+  run-2  prefill= 3290.2 tok/s  ttft=   57700ms
+  run-3  prefill= 3298.0 tok/s  ttft=   57614ms
+  prefill tok/s  mean=  3291.4
+  TTFT           mean=   57719ms  min=57614ms  max=57844ms

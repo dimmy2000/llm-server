@@ -1,0 +1,23 @@
+starting engine
+loading weights | 15.2 GiB
+weights ready | 15.2 GiB | 3.8s | 4.01 GiB/s
+engine ready | Qwen3_5ForCausalLM | total 4.4s | weights 14.0 GiB | CUDA sync spin
+rank 0 | device 0 | weights 6.99 GiB | sharded 6.99 GiB | replicated 1.29 MiB | local 0 B | host-mapped 1.18 GiB
+rank 1 | device 1 | weights 6.99 GiB | sharded 6.99 GiB | replicated 1.29 MiB | local 0 B | host-mapped 1.18 GiB
+host-mapped weights | 1.18 GiB of pinned host memory | read in place by 2 devices over PCIe
+projection routes | 64 text layers | gdn_input fused 48 | gdn_gating fused 48 | attn_input fused 16 | swiglu fused 64
+preparing corpus
+corpus ready | 1 streams | 29,930 input tokens | 29,929 scored tokens | 1 windows | 6.15 ms
+scoring | 1 streams | 29,929 tokens | 1 windows
+[1/1] railway-30k.txt | 29,929 scored tokens | PPL 1.01232 | 6.0s
+scoring complete | 29,929 tokens | 1 windows | PPL 1.01232 | 6.0s | 4.99k tok/s
+Perplexity result
+artifact: Qwen3_5ForCausalLM
+kv: nvfp4, corpus: custom-railway-30k.txt / custom, context/stride: 32768/2048, tp 2 on devices 0,1
+
+domain                            tokens        mean_nll             ppl
+custom                             29929        0.012241        1.012317
+overall                            29929        0.012241        1.012317
+
+score rate: 4993.9 tok/s
+report: "/work-out/report.json"

@@ -1,0 +1,3 @@
+llama-swap  | 2026-12-05 01:11:44.897  INFO  tensor parallel | tp 2 on devices 0,1 | p2p on | KV, StateImages and runtime reserved per rank | 4 Device checkpoint StateImages | Host cache backed on both ranks: 8 Host StateImages, 8192 MiB Host KV
+llama-swap  | 2026-12-05 01:11:44.897  INFO  tensor parallel | captured all-reduces: copies
+llama-swap  | 2026-12-05 01:11:44.897  INFO  tensor parallel | eager all-reduces: direct peer copies | prefill overlap: direct peer lanes + slices

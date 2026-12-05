@@ -1,0 +1,23 @@
+starting engine
+loading weights | 15.2 GiB
+weights ready | 15.2 GiB | 3.8s | 3.99 GiB/s
+engine ready | Qwen3_5ForCausalLM | total 4.3s | weights 14.0 GiB | CUDA sync spin
+rank 0 | device 0 | weights 6.99 GiB | sharded 6.99 GiB | replicated 1.29 MiB | local 0 B | host-mapped 1.18 GiB
+rank 1 | device 1 | weights 6.99 GiB | sharded 6.99 GiB | replicated 1.29 MiB | local 0 B | host-mapped 1.18 GiB
+host-mapped weights | 1.18 GiB of pinned host memory | read in place by 2 devices over PCIe
+projection routes | 64 text layers | gdn_input fused 48 | gdn_gating fused 48 | attn_input fused 16 | swiglu fused 64
+preparing corpus
+corpus ready | 1 streams | 19,510 input tokens | 19,509 scored tokens | 1 windows | 3.48 ms
+scoring | 1 streams | 19,509 tokens | 1 windows
+[1/1] corpus-llamacpp.md | 19,509 scored tokens | PPL 2.75616 | 3.9s
+scoring complete | 19,509 tokens | 1 windows | PPL 2.75616 | 3.9s | 5.01k tok/s
+Perplexity result
+artifact: Qwen3_5ForCausalLM
+kv: nvfp4, corpus: custom-corpus-llamacpp.md / custom, context/stride: 32768/2048, tp 2 on devices 0,1
+
+domain                            tokens        mean_nll             ppl
+custom                             19509        1.013840        2.756165
+overall                            19509        1.013840        2.756165
+
+score rate: 5008.0 tok/s
+report: "/work-out/report.json"

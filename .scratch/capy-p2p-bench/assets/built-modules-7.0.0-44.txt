@@ -1,0 +1,28 @@
+verified: 2026-12-05T00:59:28Z
+target kernel: 7.0.0-44-generic; running kernel: 7.0.0-44-generic
+source: c8bff54 (615.71.09-p2p)
+header-presence cxl/cxl.h: 0 entries in list; generated define: 0
+--- modules ---
+nvidia  size=39339072  mtime=2026-12-05 03:59:15.276131258 +0300  7.0.0-44-generic SMP preempt mod_unload modversions 
+nvidia-modeset  size=3440904  mtime=2026-12-05 03:59:15.228130381 +0300  7.0.0-44-generic SMP preempt mod_unload modversions 
+nvidia-drm  size=6176944  mtime=2026-12-05 03:59:15.229130400 +0300  7.0.0-44-generic SMP preempt mod_unload modversions 
+nvidia-uvm  size=58881896  mtime=2026-12-05 03:59:15.292131550 +0300  7.0.0-44-generic SMP preempt mod_unload modversions 
+nvidia-peermem  size=403912  mtime=2026-12-05 03:59:15.224021191 +0300  7.0.0-44-generic SMP preempt mod_unload modversions 
+--- sha256 ---
+8dfdf9cbe841c89c3c39eadf1aad287dff3ae5ded0df9b5b46f4aba33f9ae2bb  nvidia-drm.ko
+74465e1401a5e0050e10a1dbdc8592feaa055c52abdca2c6b89b807ee5f407cb  nvidia.ko
+6d7327f2625b876fd59625b95dedaaa5e2ca47fcc59d16e64789e4cff10cf017  nvidia-modeset.ko
+109e46462a4eb451de3d26b5e314743bca10213fd50de637fe327166ec204b1f  nvidia-peermem.ko
+f2a129c5bce7dfc5f1f3a9e952dfd38cfd4303d2b2b4a9a26c7b3f172fd4b96c  nvidia-uvm.ko
+--- live stack unchanged ---
+loaded: /lib/modules/7.0.0-44-generic/kernel/nvidia-615-open/nvidia.ko
+ 	[4mGPU0	GPU1	[0m
+ GPU0	X	GNS	
+ GPU1	GNS	X	
+
+Legend:
+
+  X    = Self
+  OK   = Status Ok
+cmdline: BOOT_IMAGE=/boot/vmlinuz-7.0.0-44-generic root=UUID=fc48e29e-2bff-4faa-8d4b-42d7db9e6f7d ro quiet splash amd_iommu=on iommu=pt crashkernel=2G-4G:320M,4G-32G:512M,32G-64G:1024M,64G-128G:2048M,128G-:4096M
+GRUB: GRUB_CMDLINE_LINUX_DEFAULT="quiet splash amd_iommu=on iommu=pt"

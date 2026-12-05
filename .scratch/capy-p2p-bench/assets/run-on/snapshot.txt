@@ -1,0 +1,39 @@
+=== 2026-12-05T01:15:48Z ===
+7.0.0-44-generic
+NVRM version: NVIDIA UNIX Open Kernel Module for x86_64  615.71.09  Release Build  (dimmy@dimmy-server)  Sat Dec  5 03:59:03 AM MSK 2026
+GCC version:  gcc version 15.2.0 (Ubuntu 15.2.0-16ubuntu1) 
+ 	[4mGPU0	GPU1	[0m
+ GPU0	X	OK	
+ GPU1	OK	X	
+
+Legend:
+
+  X    = Self
+  OK   = Status Ok
+  CNS  = Chipset not supported
+  GNS  = GPU not supported
+  TNS  = Topology not supported
+  NS   = Not supported
+  DR   = Disabled by regkey
+  U    = Unknown
+ 	[4mGPU0	GPU1	[0m
+ GPU0	X	OK	
+ GPU1	OK	X	
+
+Legend:
+
+  X    = Self
+  OK   = Status Ok
+  CNS  = Chipset not supported
+  GNS  = GPU not supported
+  TNS  = Topology not supported
+  NS   = Not supported
+  DR   = Disabled by regkey
+  U    = Unknown
+               total        used        free      shared  buff/cache   available
+Mem:           60857       15557       43178        9759       12388       45299
+Swap:           8191           0        8191
+0, 1979
+1, 1609
+--- dmesg Xid/NVRM errors ---
+[    4.490218] r8169 0000:09:00.0 eth0: RTL8126A, 9c:6b:00:ce:56:43, XID 64a, IRQ 195
