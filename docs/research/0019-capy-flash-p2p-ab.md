@@ -58,7 +58,7 @@ TTFT: −12.41 / −5.90 / −5.14 %. Разбег 3 прогонов ≤ 0.4 % 
 
 | Глубина | Decode off, tok/s (min–max; sd) | Decode on, tok/s (min–max; sd) | Δ | MTP accept off → on |
 | :--- | :--- | :--- | :--- | :--- |
-| 40k | 131.5 (123.6–143.1; 10.3) | 119.1 (105.5–136.1; 15.6) | −9.45 % | 19.2 → 19.6 % |
+| 40k | 131.5 (123.6–143.1; 10.3) | 119.1 (105.5–136.1; 15.6) | −9.43 % | 19.2 → 19.6 % |
 | 150k | 110.6 (90.0–121.0; 17.9) | 99.7 (95.7–106.3; 5.8) | −9.86 % | 18.1 → 17.8 % |
 | 190k | 102.1 (89.7–122.7; 17.9) | 98.3 (87.3–105.8; 9.8) | −3.72 % | 17.3 → 18.8 % |
 
@@ -82,7 +82,7 @@ TTFT: −12.41 / −5.90 / −5.14 %. Разбег 3 прогонов ≤ 0.4 % 
 Агрегат (engine-токены / время самого медленного потока, включая TTFT)
 растёт вне шума прогонов: диапазоны off/on не пересекаются. Сумма потоков
 c2 раздута выбросом: в прогоне 2 один поток дал 310.5 tok/s при MTP 74 %
-(ещё 210.9 при 47 % против 100–136 при 14–26 % у остальных) — устойчивее
+(ещё 210.9 при 47 % против 100–136 при 14–24 % у остальных) — устойчивее
 считать aggregate. Второй поток по-прежнему платит очередь префила
 (~+6 с на том же движке). В ответе тикета 04 значение «123.6 tok/s на поток»
 для c2 on — арифметическая опечатка: по шести сырым потокам
@@ -151,8 +151,9 @@ NInfer v0.4.6 с другим артефактом и **не являются о
   `p2p-snapshot.txt`, `p2p-verify.txt`, `prefill.out`, `parallel-solo.out`,
   `parallel-c2.out`, `vram.log`, `llama-swap-window.log`, `run-bench.sh`;
   неудачная попытка 200k — `attempt1-200k/`.
-- `.scratch/capy-p2p-bench/assets/run-on/` — те же файлы плюс
-  `engine-p2p-line.txt`, `bench-exit.txt`; `assets/p2p-verify-after-reboot.txt`,
+- `.scratch/capy-p2p-bench/assets/run-on/` — те же файлы, кроме
+  `p2p-snapshot.txt` и `readiness.txt`, плюс `engine-p2p-line.txt`,
+  `bench-exit.txt`; `assets/p2p-verify-after-reboot.txt`,
   `assets/post-reboot-snapshot.txt`, `assets/install-7.0.0-44.log`.
 - `.scratch/capy-p2p-bench/assets/ppl/` — `ppl-{off,on}.log`,
   `out-{off,on}/`, `run-ppl.sh`, `corpus/`; подготовка чанков —

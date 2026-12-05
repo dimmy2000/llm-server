@@ -121,6 +121,9 @@ E3d, нужна либо правка upstream-парсера (эвристик�
 
 - `--chat-template /opt/ninfer/chat_templates/qwen3_8.jinja` — нужен для роли
   `developer` и Responses `instructions`; upstream-лаунчер делает то же.
+  Обновлено в тот же день: шаблон заменён переписанным v22.5
+  (`qwen38-fixed-v22.5.jinja`, `docs/research/0018`) — текущий флаг в
+  `router/config.d/20-ninfer.yaml`.
 - `--default-max-tokens 16384`, `--pending-timeout-ms 600000` — наши прежние
   значения, профиль их не задаёт.
 - `--embedding-host` **не добавлен**: upstream-профиль `27b` его не содержит;
