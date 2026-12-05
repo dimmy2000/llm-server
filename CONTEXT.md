@@ -28,7 +28,9 @@ _Avoid_: прокси, шлюз, бэкенд
 **Шов**:
 `model-hooks`: единственный владелец публичного `:8080`. Go-процесс перед
 маршрутизатором: правит тело `POST /v1/*` к защищаемым model-ID
-(`tool_choice`, `reasoning_effort`) и пересылает без изменений всё остальное —
+(`tool_choice`, `reasoning_effort`), нормализует транспортные
+`Host`/`Origin` к loopback (NInfer 0.16.11+ отвечает `403` на не-loopback,
+ADR-0010 «Дополнение 2026-12-04») и пересылает без изменений всё остальное —
 GET, не-`/v1/*` (UI llama-swap), модели вне `models` (ADR-0010).
 _Avoid_: прокси, middleware, firewall
 
@@ -63,15 +65,19 @@ _Avoid_: instruct-режим, серверный режим
 **Reasoning-контракт**:
 Способ управления reasoning от клиента (проверен на NInfer): выключить
 thinking — `chat_template_kwargs: {"enable_thinking": false}`; уровень —
-`reasoning_effort: low|medium|xhigh` (top-level или в kwargs). Top-level
-`none` выключает thinking на NInfer. Невалидное значение → `400` (NInfer).
+`reasoning_effort` из `none|minimal|low|medium|high|xhigh|max|adaptive`
+(top-level или в kwargs; NInfer сводит `high`/`max`/`adaptive` → `xhigh`,
+`minimal` → `low`). Top-level `none` выключает thinking на NInfer.
+Невалидное значение или число → `400` (NInfer, `invalid_template_option`).
 Словарь Strata — своя четверка `none|low|medium|high`.
 _Avoid_: уровень reasoning, режим reasoning
 
 **Безопасное подмножество**:
 Набор полей запроса, работающих на NInfer и Strata (сводка 0013, таблица в
 ADR-0006): sampling-поля в переносимых диапазонах (`top_k` не 0),
-`reasoning_effort` из `none|low|medium|xhigh`,
+`reasoning_effort` из словаря движка (NInfer:
+`none|minimal|low|medium|high|xhigh|max|adaptive`, Strata:
+`none|low|medium|high`; число → `400`),
 `chat_template_kwargs.{enable_thinking, preserve_thinking}` (bool). Вне
 подмножества: `repetition_penalty` (стрипается llama-swap), `top_k: 0`,
 NInfer-несовместимые фичи.
