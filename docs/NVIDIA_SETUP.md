@@ -129,6 +129,10 @@ docker run --rm --gpus all ubuntu nvidia-smi
 | Docker runtime | `nvidia` зарегистрирован |
 | Тестовый контейнер `--gpus all` | проходит |
 
+Актуальность: на 2026-12-05 драйвер хоста сменился — патченные open-модули
+`615.71.09-p2p` (host-built; ADR-0005, `docs/NVIDIA_P2P.md`), штатный
+`nvidia-driver-595-open` заменён; таблица выше — историческая установка.
+
 ## Требования роутера
 
 Роутер (`router/`, NInfer TP=2 + Strata, образ
