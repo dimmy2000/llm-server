@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 24h P2P soak: sustained inference load + VRAM / error monitoring.
 #
-# Drives the OpenAI endpoint on :8080 (whichever profile is up), samples free
+# Drives the OpenAI endpoint on :8080 (the resident engine — NInfer or Strata), samples free
 # VRAM on both GPUs every second, watches dmesg for Xid / NVRM / CUDA errors,
 # and reports the minimum free VRAM on the display GPU (red line: >= 512 MiB).
 #

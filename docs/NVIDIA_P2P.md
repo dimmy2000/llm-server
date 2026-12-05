@@ -9,7 +9,7 @@ Ops-ранбук для нестандартного драйверного ст
 
 | Компонент | Значение |
 |---|---|
-| Ядро | `7.0.0-38-generic` (HWE-линия `linux-*-generic-hwe-26.04`) |
+| Ядро | `7.0.0-44-generic` (HWE-линия `linux-image-generic-hwe-26.04`) |
 | Драйвер | `615.71.09`, NVRM Open Kernel Modules |
 | Модули | патченная ветка `615.71.09-p2p` (aikitoria P2P-патч), собраны на хосте |
 | Источники | `/opt/nvidia-615.71.09/open-gpu-kernel-modules-615.71.09-p2p` (HEAD `c8bff54`) |
@@ -18,7 +18,7 @@ Ops-ранбук для нестандартного драйверного ст
 | Модули в | `/lib/modules/<kernel>/kernel/drivers/video/nvidia*.ko` |
 | GRUB | `amd_iommu=on iommu=pt` в `GRUB_CMDLINE_LINUX_DEFAULT` |
 | CUDA-сэмплы | `/opt/nvidia-615.71.09/p2p-bin/{simpleP2P,p2pBandwidthLatencyTest}` |
-| Бэкап vanilla-модулей | `/opt/nvidia-615.71.09/backup-vanilla-modules-7.0.0-38/` |
+| Бэкап vanilla-модулей | `/opt/nvidia-615.71.09/backup-vanilla-modules-7.0.0-44-generic/` (актуальный; `vanilla-backup.sh`, 2026-12-05); `backup-vanilla-modules-7.0.0-38` — исторический |
 | Бэкап GRUB | `/etc/default/grub.bak-p2p-20261010` |
 
 Драйвер установлен **не** из apt и **не** через DKMS: apt-драйвер 595.99.02
@@ -27,13 +27,14 @@ Ops-ранбук для нестандартного драйверного ст
 
 **Ключевое следствие:** обновление HWE-ядра ставит новое ядро и его headers,
 но патченные модули под него не появятся. Новое ядро загрузится **без
-NVIDIA-модуля** (nouveau заблокирован), дисплей и GPU-профили не поднимутся,
-пока не выполнится пересборка по разделу ниже.
+NVIDIA-модуля** (nouveau заблокирован), дисплей и GPU-зависимые сервисы не
+поднимутся, пока не выполнится пересборка по разделу ниже.
 
 Почему нельзя вернуться на apt-драйвер как основной: P2P между GeForce
 официально не поддерживается, работает только с патчем; на этом стеке NInfer
-tp2 даёт +18…+26 % prefill (тикет 05), llama.cpp от P2P не выигрывает, поэтому
-патч нужен именно ради NInfer-профиля.
+tp2 даёт +18…+26 % prefill (тикет 05), поэтому патч нужен именно ради NInfer
+(движок `qwen3.8-27b`; профилей больше нет — ADR-0009, движок llama.cpp из
+роутера выведен).
 
 ## Проверка состояния (read-only)
 
@@ -48,8 +49,8 @@ BAR1 16 ГиБ, `simpleP2P` без verification errors, отсутствие Xid
 dmesg. `p2p-snapshot.sh` дополнительно сохраняет sha256 модулей и `free` VRAM —
 для сравнения до/после ребута или пересборки.
 
-Признак рабочего P2P в логе NInfer (`docker compose logs llama-swap`, при
-активном ninfer-профиле):
+Признак рабочего P2P в логе NInfer (`docker compose logs llama-swap`, когда
+резидентен NInfer — после любого запроса к `qwen3.8-27b`):
 строка `tensor parallel | ... | p2p on` и `captured all-reduces: copies`
 (вместо `p2p off (host-staged copies)` / `mailbox`).
 
@@ -73,7 +74,11 @@ ls -d /usr/src/linux-headers-<new>-generic # headers нового ядра
 # 2. Собрать и установить патченные модули под новое ядро (без ребута):
 sudo scripts/nvidia-p2p/rebuild-modules.sh --kernel <new> --install
 
-# 3. Перезагрузиться в новое ядро и проверить:
+# 3. Собрать vanilla-модули нового ядра в бэкап быстрого отката
+#    (установленные патченные модули не трогает):
+sudo scripts/nvidia-p2p/vanilla-backup.sh --kernel <new>
+
+# 4. Перезагрузиться в новое ядро и проверить:
 sudo reboot
 # после загрузки:
 uname -r
@@ -84,6 +89,13 @@ scripts/nvidia-p2p/p2p-verify.sh
 проверки, что драйвер вообще компилируется под новое ядро, до установки).
 Перед установкой он бэкапит уже лежащие в `/lib/modules/<kernel>/...` модули в
 `/opt/nvidia-615.71.09/module-backups/<kernel>-<timestamp>/`.
+
+`vanilla-backup.sh` создаёт `/opt/nvidia-615.71.09/backup-vanilla-modules-<new>/`
+(5 × `nvidia*.ko` + `sha256sums`) и сам обрабатывает регресс заголовков ядра
+(`cxl/cxl.h` на ядре 7.0.0-44+; см. комментарий в скрипте и
+`.scratch/capy-p2p-bench/assets/cxl44-header-presence.patch`). Без этого
+бэкапа путь «Откат на vanilla-модули» для нового ядра недоступен — остаётся
+только терминальный откат через apt.
 
 ## Ребут
 
@@ -96,21 +108,28 @@ P2P поднимается сам при загрузке: патченные м
 
 ### Откат на vanilla-модули (без пересборки; P2P пропадает, всё остальное живо)
 
+Требует бэкап `backup-vanilla-modules-<ядро>`, который создаёт
+`scripts/nvidia-p2p/vanilla-backup.sh` при каждом обновлении ядра; без него
+для текущего ядра остаётся только терминальный откат через apt.
+
 ```bash
-sudo cp /opt/nvidia-615.71.09/backup-vanilla-modules-7.0.0-38/nvidia*.ko \
-        /lib/modules/7.0.0-38-generic/kernel/drivers/video/
+K=$(uname -r)
+ls /opt/nvidia-615.71.09/backup-vanilla-modules-$K/nvidia*.ko   # guard: бэкап есть
+sudo cp /opt/nvidia-615.71.09/backup-vanilla-modules-$K/nvidia*.ko \
+        /lib/modules/$K/kernel/drivers/video/
 sudo cp /etc/default/grub.bak-p2p-20261010 /etc/default/grub
 sudo update-grub
-sudo depmod -a 7.0.0-38-generic
+sudo depmod -a "$K"
 sudo reboot
 ```
 
 ### Терминальный откат на apt-драйвер 595.99.02
 
 ```bash
+K=$(uname -r)
 sudo apt-get install nvidia-driver-595-open
-sudo rm /lib/modules/7.0.0-38-generic/kernel/drivers/video/nvidia*.ko
-sudo depmod -a 7.0.0-38-generic
+sudo rm /lib/modules/$K/kernel/drivers/video/nvidia*.ko
+sudo depmod -a "$K"
 sudo reboot
 ```
 
