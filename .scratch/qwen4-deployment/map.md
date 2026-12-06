@@ -68,6 +68,7 @@ opencode, AGENTS.md, CONTEXT.md, README, runbook и ADR обновлены; пу
 ## Decisions so far
 
 <!-- index: closed tickets only; open tickets are child files in issues/ -->
+- [Task: корпус замеров 40k/150k/250k + обёртки](issues/05-task-bench-corpus.md) — 250k досозданы токенизатором Qwen4 (±0.5 %, 6 непересекающихся чанков), harness/bench-{prefill,parallel}.sh + monitor.sh + README, JSON usage/timings.
 
 ## Not yet specified
 
