@@ -1,0 +1,26 @@
+# Qwen4-35B-A3B download manifest — ticket 06 (map qwen4-integration)
+# format: url|relpath-under-/opt/models|size-bytes|sha256
+# sources: .scratch/qwen4-integration/research/04-qwen4-quant-inventory.md
+#          (+ strata-engine/Qwen4-35B-A3B-Strata/SHA256SUMS.txt, fetched 2026-12-05)
+https://huggingface.co/jesdga/Qwen4-35B-A3B-Basalt/resolve/main/Qwen4-35B-A3B-NVFP4.basalt|Qwen4-35B-A3B-Basalt/Qwen4-35B-A3B-NVFP4.basalt|46176601478|40f7b2c0449eef1bc0d4002776a88d307df57a3ed9e11b0bddf198e9a153dee9
+https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/resolve/main/Qwen4-35B-A3B-Ultra.strata|Qwen4-35B-A3B-Strata/Qwen4-35B-A3B-Ultra.strata|28078309376|63c6473c4e561457590e9b209ad6b0366011a60fdec12f6d74781e2bb2205438
+https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/resolve/main/Qwen4-35B-A3B-Balanced.strata|Qwen4-35B-A3B-Strata/Qwen4-35B-A3B-Balanced.strata|22636199936|8f2ee55fe78b42653909e2d21caa8a120e7e9cf055b4af30506b2beca1340be7
+https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/resolve/main/Qwen4-35B-A3B-PLE-Q8_0.gguf|Qwen4-35B-A3B-Strata/Qwen4-35B-A3B-PLE-Q8_0.gguf|21760423792|d40e5a44c5859d1a9c215c219feb1108d212898f8f3b74565703e3147d7bbf56
+https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/resolve/main/Qwen4-35B-A3B-PLE-Q4.gguf|Qwen4-35B-A3B-Strata/Qwen4-35B-A3B-PLE-Q4.gguf|11520226288|2d98fe1c307fa80497dfc5e10ac47afddee0154a210f420431fe51831cda2c60
+https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/resolve/main/Qwen4-35B-A3B-Vision.strata|Qwen4-35B-A3B-Strata/Qwen4-35B-A3B-Vision.strata|893190144|950cf1924f70cc7022d77a8608e2530441c877c4668095571392ded39f2005b0
+https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/resolve/main/Qwen4-35B-A3B-MTP.strata|Qwen4-35B-A3B-Strata/Qwen4-35B-A3B-MTP.strata|375226368|a88c15d27b271bb379ff03755c49bea761d5c17ec55ddb0b3ef36e1a3eebcbc2
+https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/resolve/main/Qwen4-35B-A3B-Loop.safetensors|Qwen4-35B-A3B-Strata/Qwen4-35B-A3B-Loop.safetensors|147355424|072faae7c344eaa807fa19c0e6c2a1d87bec7503452f5403be75d05e2210b7f2
+https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/resolve/main/SHA256SUMS.txt|Qwen4-35B-A3B-Strata/SHA256SUMS.txt|752|bcde20569506c95754e14eb7d5083e628531567427406fd3f35200eb53fcb4b0
+https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/resolve/main/tokenizer/tiktoken.model|Qwen4-35B-A3B-Strata/tokenizer/tiktoken.model|4827458|0962a705e31bbe4a227efd28017240ad97378a5aeb16ea0fa0b818048dda7315
+https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/resolve/main/tokenizer/tokenizer.json|Qwen4-35B-A3B-Strata/tokenizer/tokenizer.json|13305274|acfb8b5f1aefe5b6705cb33f4bd82e0525efcd6c26658f26a15397696983262e
+https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/resolve/main/tokenizer/tokenizer_config.json|Qwen4-35B-A3B-Strata/tokenizer/tokenizer_config.json|8645|316eca8075beddb07a7b31357de252d0a208b9e550d44ec723459e46c8dafda9
+https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/resolve/main/tokenizer/chat_template.jinja|Qwen4-35B-A3B-Strata/tokenizer/chat_template.jinja|11897|33d8fe1cbc49b3320af4afe54b00b9cb14dbf26745e2284fa601bbf46eb958e0
+https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/resolve/main/tokenizer/generation_config.json|Qwen4-35B-A3B-Strata/tokenizer/generation_config.json|201|fd7aeda4b1c5c23c80381ab32a06bde66a1da9a0266a3ae75eff7395c83a09fc
+https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/resolve/main/tokenizer/SHA256SUMS.txt|Qwen4-35B-A3B-Strata/tokenizer/SHA256SUMS.txt|425|12a1425006a3077374115afe5785ad43701e15eb0dab49aa14941b25d481313c
+https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/main/UD-Q8_K_XL/Qwen4-35B-A3B-UD-Q8_K_XL-00001-of-00002.gguf|Qwen4-35B-A3B-GGUF/UD-Q8_K_XL/Qwen4-35B-A3B-UD-Q8_K_XL-00001-of-00002.gguf|40530169952|fd55f4db710a8b485d1cbc9fdf251e3e66291c23b97c7215cd97f327687fa9c7
+https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/main/UD-Q6_K_XL/Qwen4-35B-A3B-UD-Q6_K_XL-00001-of-00002.gguf|Qwen4-35B-A3B-GGUF/UD-Q6_K_XL/Qwen4-35B-A3B-UD-Q6_K_XL-00001-of-00002.gguf|30450999392|078773c03d4bbedf5461189204de507bb064c3b6e4cfab6b5b3a24a6d53e7b8d
+https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/main/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf|Qwen4-35B-A3B-GGUF/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf|24719106144|c70ce391c1a6bb464837e52c5c5648292cb48b7ab38fb01b2238ed0676b97cb8
+https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/main/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf|Qwen4-35B-A3B-GGUF/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf|20516282464|513d029c8c267ee07c9d6742dd9958629bb73d4046604524ce3a6734b813120c
+https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/main/engram/Qwen4-35B-A3B-engram-Q8_0.gguf_file|Qwen4-35B-A3B-GGUF/engram/Qwen4-35B-A3B-engram-Q8_0.gguf_file|21760487616|0d6fdae2bf06db3dc0275cc307f147b2b4f74d0c1406f22713a6ee45ce4e31ec
+https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/main/engram/Qwen4-35B-A3B-engram-IQ4_NL.gguf_file|Qwen4-35B-A3B-GGUF/engram/Qwen4-35B-A3B-engram-IQ4_NL.gguf_file|11520258240|da740466adc6ca45106b7bb1612a6f47be3c0079364be382c299aa001287ba2b
+https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/main/mmproj-BF16.gguf|Qwen4-35B-A3B-GGUF/mmproj-BF16.gguf|902822144|db3ccef727493272bd338ca87a3e186caaf5fe442118de1c561f7e07ac15a70e
