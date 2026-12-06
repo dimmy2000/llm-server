@@ -1,6 +1,6 @@
 # Task: длинный контекст 256K и использование двух карт — сводная матрица
 
-Status: open
+Status: resolved
 Type: task
 Blocked by: 06, 07, 08
 
@@ -27,3 +27,35 @@ Blocked by: 06, 07, 08
 Resolved when: Answer содержит матрицу и вывод для HITL-решения 11.
 
 ## Answer
+
+Сводная матрица 2026-12-07 (256K = needle-in-haystack в середине 250k-чанка,
+вопрос в хвосте, ответ — код; prefill/decode — engine-side mean трёх прогонов
+из тикетов 06–08).
+
+| Движок / пак | 256K | Обе карты | Prefill 40k/150k/250k, tok/s | Decode 40k/150k/250k, tok/s | TTFT 40k/150k/250k | min free GPU1 | Needle 256K |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| basalt NVFP4 (одна карта) | да, потолок 259 968 prompt | **нет** (maxGpus 1; GPU1 не тронута) | 9 377 / 10 517 / 10 276 | 188.8 / 184.6 / 171.1 | 4.3 / 14.3 / 24.5 s | 15 061 MiB | **да**: 'KESTREL-4417', prompt 250970, TTFT 24.3 s |
+| Strata GGUF UD-Q4_K_XL (две карты) | да, 262144 | **да**: layer split 0-22 / 23-39 | 11 591 / 11 199 / 10 601 | 165.0 / 160.8 / 155.8 | 3.5 / 13.5 / 23.7 s | 1 460 MiB | **да**: 'KESTREL-4417', prompt 250969, TTFT 25.8 s |
+| Strata GGUF UD-Q6_K_XL (две карты) | да, 262144 | **да** | 11 012 / 10 589 / 10 235 | 143.4 / 144.1 / 141.0 | 3.7 / 14.3 / 24.6 s | 1 186 MiB | не гоняли (Q4 достаточно) |
+| llama.cpp UD-Q4_K_XL (две карты) | да, 262144 | **да** (эксперты в RAM, `-cmoe`) | 738 / 720 / 713 | 93.0 / 85.9 / 80.5 | 54.4 / 209.3 / 351.8 s | 5 208 MiB | **да**: 'KESTREL-4417', prompt 250969, TTFT 389 s |
+| Strata `.strata` Balanced (одна карта) | **нет** (250k → out of RAM) | нет | 2 444 / 2 336 / — | 62.6 / 63.0 / — | 16.4 / 64.5 / — | 2 731 MiB | — |
+
+**Vs прод `qwen3.8-27b` (ctx 196608, 2026-12-05):** prefill 5 690–8 054
+tok/s (p2p on), decode 98–119 tok/s — Qwen4-basalt быстрее на prefill в
+1.3–1.6× и на decode в 1.4–1.9×, strata-GGUF Q4 — в 1.4–2× prefill и
+1.4–1.7× decode, llama.cpp — в 5–8× медленнее prefill при сопоставимом
+decode. Контекст: 256K против 196608 (+33 %) у basalt/strata/llama.
+
+**Вывод для HITL 11:**
+- Планку «256K» проходят **basalt**, **strata GGUF Q4/Q6** и **llama.cpp
+  Q4**; `.strata` Balanced — нет (RAM).
+- Обе карты реально задействованы только у strata-GGUF и llama.cpp.
+- **Экстремальная скорость** для однокарточного исключения: basalt —
+  10.3–10.5k prefill и 171–189 decode при 256K на одной 16-ГиБ карте, GPU1
+  полностью свободна (15 ГиБ). Это единственный кандидат-исключение.
+- Продуктовый выбор по числам: **basalt (одна карта, fastest)** vs
+  **strata-GGUF Q4 (две карты, +10–13 % prefill против basalt на 40k, но
+  −8–12 % decode; зато обе карты и stable MTP? нет — MTP там 0–11 %)**.
+  Strata Q6 — если нужно качество выше Q4.
+- llama.cpp — эталон/fallback (медленный prefill).
+

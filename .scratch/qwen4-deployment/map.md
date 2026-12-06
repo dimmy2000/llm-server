@@ -77,6 +77,7 @@ opencode, AGENTS.md, CONTEXT.md, README, runbook и ADR обновлены; пу
 - [Task: замеры llama.cpp UD-Q4_K_XL](issues/08-task-bench-llamacpp.md) — prefill 738/720/713 tok/s, TTFT 54/209/352 s, decode 93/86/81 tok/s на 256K (обе карты, layer split, min free GPU1 5208 MiB); 13× медленнее basalt на prefill; Q6 не гоняли (RAM).
 - [Task: замеры Strata Qwen4](issues/07-task-bench-strata.md) — GGUF-путь на двух картах: Q4 prefill 11.6k/11.2k/10.6k tok/s, decode 165/161/156, TTFT 3.5/13.5/23.7 s; Q6 11.0k/10.6k/10.2k, decode 143/144/141; `.strata` Balanced — одна карта, 2.4k prefill, 250k упирается в RAM; structured+tools=200, vision нужен `--vision`.
 - [Task: contract-smoke Qwen4](issues/09-task-contract-smoke.md) — все три движка исполняют forced tool_choice (F3 не нужна), structured+tools=200 у basalt/strata и 400 у llama.cpp; словари effort разные (basalt none/low/medium/high/max, strata off/low/high/xhigh, llama low/high/xhigh), `off` в kwargs → 500 у llama.cpp (#33743); шов тело не трогает.
+- [Task: 256K и две карты — матрица](issues/10-task-long-context-dual-gpu.md) — 256K проходят basalt (259 968 prompt, needle ✓), strata-GGUF Q4/Q6 и llama.cpp Q4; обе карты реально у strata-GGUF и llama.cpp, basalt — одна; быстрейший на одной карте базальт (10.3k prefill/171 decode), strata-GGUF Q4 — +10–13 % prefill, −8–12 % decode. Готово для HITL 11.
 
 ## Not yet specified
 
