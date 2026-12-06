@@ -54,7 +54,16 @@ esac
 
 cd "$TREE"
 export LD_LIBRARY_PATH=/usr/local/cuda-13.3/lib64
-setsid nohup .venv/bin/python serve/server.py --engine strata \
+# page-locked эксперты и PLE: на хосте RLIMIT_MEMLOCK по умолчанию 8 МиБ
+# (в контейнере compose стоит ulimit memlock=-1). Поднимаем через prlimit,
+# возвращая процесс тому же пользователю через setpriv.
+LAUNCH=()
+if [ "$(ulimit -l)" != "unlimited" ] && sudo -n true 2>/dev/null; then
+    LAUNCH=(sudo -n prlimit --memlock=unlimited -- setpriv
+            --reuid="$(id -u)" --regid="$(id -g)" --init-groups env
+            HOME="$HOME" LD_LIBRARY_PATH="$LD_LIBRARY_PATH")
+fi
+setsid nohup "${LAUNCH[@]}" .venv/bin/python serve/server.py --engine strata \
     --config "$CFG" --port "$PORT" >"$LOGDIR/strata-qwen4-$WHICH.out" 2>&1 </dev/null &
 echo $! >"$HOME/qwen4-build/strata-$WHICH.pid"
 echo "strata $WHICH pid $(cat "$HOME/qwen4-build/strata-$WHICH.pid") :$PORT cfg $CFG"
