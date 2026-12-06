@@ -68,7 +68,9 @@ opencode, AGENTS.md, CONTEXT.md, README, runbook и ADR обновлены; пу
 ## Decisions so far
 
 <!-- index: closed tickets only; open tickets are child files in issues/ -->
+
 - [Task: корпус замеров 40k/150k/250k + обёртки](issues/05-task-bench-corpus.md) — 250k досозданы токенизатором Qwen4 (±0.5 %, 6 непересекающихся чанков), harness/bench-{prefill,parallel}.sh + monitor.sh + README, JSON usage/timings.
+- [Research: сборка basalt Qwen4](issues/01-research-basalt-build.md) — v0.7.0 (2026-12-06) вышел, но пин main ≥ `97c1041` (фикс потери хвоста промпта #1540 на нашем 46-ГБ old-form паке); `cmake -DBASALT_MODELS=qwen4exp` в той же devel-стадии 13.0, runtime-библ .so.13 уже в образе (NCCL/FFmpeg не нужны), tree `/opt/basalt{,/bin,/data,/serve,/tools,.venv}`; serve: `basalt serve <pack> --gpu 0 --kv int8 --max-context 262144 --vision dynamic`, health `/health`, OpenAI+Anthropic, `timings` в стриме; обе карты — НЕТ (maxGpus 1, peer/split not measured), GPU1 свободна.
 
 ## Not yet specified
 
