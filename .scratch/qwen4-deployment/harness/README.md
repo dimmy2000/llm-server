@@ -110,3 +110,29 @@ stdout прогона и `monitor.tsv`, если снимали ресурсы. 
 4. `./bench-prefill.sh <tag> http://127.0.0.1:<port> <model> assets/run-<tag>`
 5. `./bench-parallel.sh <tag> http://127.0.0.1:<port> <model> assets/run-<tag>`
 6. Остановить движок, `kill %1`, вернуть прод-стек.
+
+## Strata 0.2.28 standalone (хост-дерево `~/qwen4-build/strata-run`)
+
+Собрано из `/tmp/strata-src` (тег v0.2.28 = `e654c31512`): `build-fn/strata`
+(flash_next, для старых strata-ID), `build-q4/strata` (q4_lite, GGUF-путь),
+`build-q4lite/strata-q4-lite` (.strata-паки), `build-vision/bin/strata-vision`.
+Дерево запуска: `engine/` + `serve/` + `tools/` + `strata_control/` + `data/`
++ `.venv` + `tokenizers/qwen4/tokenizer` (HF-набор сконвертирован
+`strata_tokenizer.extract_hf`).
+
+Конфиг `~/qwen4-build/strata-qwen4-balanced.json`: `exe …/engine/strata-q4-lite`,
+`--model …/Balanced.strata --ple-gguf …/PLE-Q4.gguf --max-ctx 131072 --kv int8
+--device 0 --ple-io auto --vram-reserve-mib 2048 --chunk 2048`; `tokenizer` —
+сконвертированный каталог; `model_name: qwen4-strata-balanced`; порт 8092.
+
+Запуск: `.venv/bin/python serve/server.py --engine strata --config
+../strata-qwen4-balanced.json --port 8092` (LD_LIBRARY_PATH =
+/usr/local/cuda-13.3/lib64).
+
+Наблюдения живого старта (2026-12-06):
+- с `--mtp MTP.strata --spec 2` при 256K: `MTP init: cudaMalloc … out of memory`
+  → движок выходит; без MTP при 256K — тоже (место под elastic KV), при 128K
+  без MTP — стартует (0.12/1.29 GiB KV, 51.6 % экспертов на карте).
+- PLE-таблица не пиннится: `RLIMIT_MEMLOCK` = 0 у процесса (host 8 МиБ),
+  движок честно уходит на чтение с диска (10.7 GiB).
+- host 59 GiB RAM: Balanced hybrid — 7.67 GiB pinned + 10.7 GiB PLE → старт ок.
