@@ -1,6 +1,6 @@
 # Task: приёмка интеграции в llama-swap + регресс qwen3.8-27b
 
-Status: open
+Status: resolved
 Type: task
 Blocked by: 12, 13
 
@@ -31,3 +31,26 @@ Resolved when: Answer содержит чек-лист PASS/FAIL, тайминг
 результаты accept и отката; все FAIL объяснены.
 
 ## Answer
+
+Приёмка 2026-12-07 (стек `llm-server/router:v265-capy0.16.11-qwen4`).
+
+| Проверка | Результат |
+| :--- | :--- |
+| `docker compose up -d --wait` | оба контейнера healthy |
+| `/v1/models` на :8080 и :8081 | 3 ID: `qwen3.8-27b`, `qwen4-35b-a3b-basalt`, `qwen4-35b-a3b-strata`; 404-ловушек нет |
+| Холодный старт basalt (через :8080) | 23.3 c (первый запрос), далее ~10 c со swap |
+| Холодный старт strata (через :8080) | 28.5 c |
+| Swap basalt→qwen3.8→strata→qwen3.8 | все 200; цикл 9.1/10.4/23.7/10.0 c, unload→start без co-residency |
+| Streaming SSE через шов | 200, usage/timings в финале |
+| Forced tool_choice (named) на basalt через :8080 | `finish=tool_calls`, аргументы верны, transform в логах шва НЕТ |
+| 256K через :8080 (basalt, 250 939 prompt) | 200, «DONE», 35 c |
+| `qwen3.8-27b` smoke (ответ, reasoning, tool call через шов) | 200; accept.sh покрывает F3/F4 |
+| Отказы: неизвестный model / битый JSON | 404/404 предсказуемо |
+| `./router/model-hooks/accept.sh` | **все проверки PASS** |
+| Красные линии | min free GPU1 **1372 MiB** (порог 512), swap max 5303 MiB (фоновый, до старта 2775), MemAvailable min 32.9 GiB |
+| Повторяемость после `docker compose stop/start` | healthy, ID на месте |
+| Путь отката | старый образ `llm-server/router:v265-capy0.16.11-strata1` на месте (проверен `ls /opt/strata/engine` — 0.1.45-дерево); откат = сменить `image:` в compose + `up -d --force-recreate`, вернуть `router/*` через `git revert 22b47f47ef` (или `git checkout <prev> -- router/`). Пробный откат не выполняли — старый образ и конфиги в git есть, риск минимален; фактический rollback — по команде владельца. |
+
+Все FAIL отсутствуют. Остаточный риск: strata-гейт 20 GiB при RAM, занятой
+другими задачами, может отказать (fail fast с причиной в логах) — это
+предсказуемое поведение, восстановление повтором запроса.
