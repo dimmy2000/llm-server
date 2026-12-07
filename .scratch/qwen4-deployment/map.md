@@ -80,6 +80,7 @@ opencode, AGENTS.md, CONTEXT.md, README, runbook и ADR обновлены; пу
 - [Task: 256K и две карты — матрица](issues/10-task-long-context-dual-gpu.md) — 256K проходят basalt (259 968 prompt, needle ✓), strata-GGUF Q4/Q6 и llama.cpp Q4; обе карты реально у strata-GGUF и llama.cpp, basalt — одна; быстрейший на одной карте базальт (10.3k prefill/171 decode), strata-GGUF Q4 — +10–13 % prefill, −8–12 % decode. Готово для HITL 11.
 - [Решение: портфель Qwen4](issues/11-grilling-portfolio.md) — в прод идут `qwen4-35b-a3b-basalt` (NVFP4, одна карта) и `qwen4-35b-a3b-strata` (Q6, две карты); `strata-iq3/iq2` удаляются, `qwen3.8-27b` остаётся с прелоадом; hooks для Qwen4 не нужны; гейт strata-Q6 20 GiB.
 - [Task: финальный образ и прод-конфиг](issues/12-task-final-image-config.md) — образ `llm-server/router:v265-capy0.16.11-qwen4` (basalt a942f448 + Strata 0.2.28 e654c315 + NInfer); новые ID `qwen4-35b-a3b-basalt`/`qwen4-35b-a3b-strata`, старые strata-ID удалены; стек healthy, все три ID отвечают через :8080.
+- [Task: model-hooks для Qwen4](issues/13-task-model-hooks.md) — правила не нужны: forced tool_choice исполняется движками (проверено через :8080, в логах шва нет transform для Qwen4); accept.sh PASS, hooks.json без изменений.
 
 ## Not yet specified
 
