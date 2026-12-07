@@ -1,103 +1,98 @@
 # Единый образ-оркестратор: llama-swap v265 + движки-дети (NInfer TP=2
-# v0.16.11 из capy-flash, Strata 0.1.45). Бинарник llama.cpp в образ больше не
-# идёт (ADR-0009).
+# v0.16.11 из capy-flash, basalt main для Qwen4, Strata 0.2.28). llama.cpp и
+# Strata 0.1.45 из образа убраны (ADR-0012): Qwen3.8 strata-ID удалены,
+# Qwen4 идёт basalt/strata.
 #
 # База — ubuntu:26.04: готовые бинарники capy-flash (бывший ninfer-tp2) собраны
 # под glibc 2.42 / FFmpeg 8 (libavcodec62). CUDA 13.3 runtime-библиотеки
-# (libcudart/libcublas .so.13, на которые линкуются NInfer и Strata) копируются
-# из запиненного образа ghcr.io/ggml-org/llama.cpp:server-cuda13-b10438
-# (Ubuntu 24.04 + CUDA 13.3). llama-swap — запиненный релиз v265; бинарник и
-# тарбол capy-flash проверяются по SHA-256 при сборке.
+# (libcudart/libcublas .so.13, на которые линкуются все движки) копируются из
+# запиненного образа ghcr.io/ggml-org/llama.cpp:server-cuda13-b10438
+# (Ubuntu 24.04 + CUDA 13.3). llama-swap — запиненный релиз v265.
 #
-# Оба движка родителя и Strata запускаются llama-swap как дочерние процессы
-# через `cmd` в config.d/. docker.sock не используется. LD_LIBRARY_PATH
-# задаётся пер-модельным `env:` (у NInfer `/opt/ninfer/lib` обязан быть первым:
-# своего RPATH у бинарника нет) и lib_dirs конфига Strata, поэтому глобальный
-# ENV здесь не выставляется.
+# Движки запускаются llama-swap как дочерние процессы через `cmd` в config.d/.
+# docker.sock не используется. LD_LIBRARY_PATH задаётся пер-модельным `env:`
+# (у NInfer `/opt/ninfer/lib` обязан быть первым: своего RPATH у бинарника
+# нет; у basalt и Strata CUDA-библиотеки — из /usr/local/cuda-13.3/lib64),
+# поэтому глобальный ENV здесь не выставляется.
 #
 # Сборка: docker compose build  (сервис llama-swap без профиля, см.
 # docker-compose.yaml). Обновление движка = новый тег образа + новые build-args.
 #
-# Strata собирается на стадии strata-build по upstream-пути /opt/strata/
-# Dockerfile (нативный код — под CPU машины сборки; исходники приходят
-# additional-контекстом strata-src, см. docker-compose.yaml). В образ идут
-# только бинарники движка + serve/ + venv; веса/артефакты — маунты compose
-# (RO /opt/strata/{models,packs,mtp,data}).
+# Strata 0.2.28 собирается на стадии strata-build из дерева 0.2.28
+# (additional context strata-src = /opt/strata-0.2.28): upstream-раскладка
+# сдвинулась в engine/ + terminal/ (0.2.16). basalt собирается на стадии
+# basalt-build из main (>= 97c1041, фикс #1540). В образ идут только
+# бинарники + serve/tools/venv; веса — маунты compose (RO /opt/models).
 
-# Стадия сборки Strata: devel-образ с nvcc (upstream-база). Движок собирается
-# под CUDA 13.0 и работает с рантайм-библиотеками CUDA 13.3 образа ggml-org
-# (same-major soname libcudart.so.13 / libcublas.so.13 — minor-совместимость).
-FROM nvidia/cuda:13.0.0-devel-ubuntu24.04 AS strata-build
-
-# apt-шаг upstream /opt/strata/Dockerfile (усечён до нужд сборки: git/unzip не
-# нужны — llama.cpp подтягивается zip'ом силами setup.py).
+# ------------------------------------------------------------------ basalt
+# Стадия basalt: devel-образ с nvcc (та же база, что у Strata). Пин — main
+# a942f448 (v0.7.0+фиксы): на релизе v0.7.0 наш old-form пак (BF16-hc) теряет
+# хвост длинных промптов (issue #1540).
+FROM nvidia/cuda:13.0.0-devel-ubuntu24.04 AS basalt-build
+ARG BASALT_GIT_REF=a942f4483074
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        build-essential ca-certificates curl libatomic1 \
-        python3 python3-pip python3-venv \
+        build-essential ca-certificates cmake ninja-build git python3 python3-venv \
     && rm -rf /var/lib/apt/lists/*
+RUN git clone --filter=blob:none https://github.com/jesdga95/basalt /opt/basalt-src \
+    && git -C /opt/basalt-src checkout --detach ${BASALT_GIT_REF} \
+    && cmake -G Ninja -S /opt/basalt-src -B /opt/basalt-src/build \
+         -DCMAKE_BUILD_TYPE=Release -DBASALT_MODELS=qwen4exp \
+         -DCMAKE_CUDA_ARCHITECTURES=120 \
+    && cmake --build /opt/basalt-src/build -j"$(nproc)"
 
-# Только то, что нужно сборке и хэшу исходников BUILD.json (ENGINE_SOURCES /
-# VISION_SOURCES в setup.py); остальное дерево /opt/strata (весами, логами) не
-# копируется. llama.cpp подтягивается setup.py zip'ом на этапе сборки.
-COPY --from=strata-src CMakeLists.txt requirements.txt setup.py /opt/strata/
-COPY --from=strata-src src/ /opt/strata/src/
-COPY --from=strata-src cmake/ /opt/strata/cmake/
-COPY --from=strata-src include/ /opt/strata/include/
-COPY --from=strata-src third_party/ggml/ /opt/strata/third_party/ggml/
-COPY --from=strata-src tools/vision/ /opt/strata/tools/vision/
-# tests/ и bench/micro/ нужны configure-стадии CMake: parity-таргеты гейтятся
-# только STRATA_ENABLE_CUDA, не STRATA_BUILD_TESTS (dma_batch_parity и фикстуры
-# ple_parity); сами тесты при сборке не запускаются.
-COPY --from=strata-src tests/ /opt/strata/tests/
-COPY --from=strata-src bench/micro/ /opt/strata/bench/micro/
-
-WORKDIR /opt/strata
-RUN python3 -m venv .venv \
-    && .venv/bin/pip install --no-cache-dir --upgrade pip \
-    && .venv/bin/pip install --no-cache-dir -r requirements.txt
-
-# RTX 5070 Ti — sm_120 (arch 120); vision-энкодер собирается (наш стандарт —
-# strata-vision на CPU, конфиги несут vision.gpu: false). Скрипт — upstream-путь
-# /opt/strata/Dockerfile (строка сборки через setup.cmake_build + BUILD.json).
+# ------------------------------------------------------------------ Strata 0.2.28
+# Стадия сборки Strata: devel-образ с nvcc. Движок собирается под CUDA 13.0 и
+# работает с рантайм-библиотеками CUDA 13.3 (same-major soname .so.13).
+FROM nvidia/cuda:13.0.0-devel-ubuntu24.04 AS strata-build
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        build-essential ca-certificates cmake ninja-build python3 python3-pip \
+        python3-venv libatomic1 \
+    && rm -rf /var/lib/apt/lists/*
+# Раскладка 0.2.28: engine/ (движок), terminal/ (setup.py, serve/, tools/,
+# strata_control/, data/). tests/ и bench/micro/ нужны configure-стадии
+# (quant_bench собирается безусловно).
+COPY --from=strata-src engine/ /src/engine/
+COPY --from=strata-src terminal/setup.py terminal/requirements.txt terminal/requirements-build.txt /src/terminal/
+COPY --from=strata-src terminal/serve/ /src/terminal/serve/
+COPY --from=strata-src terminal/tools/ /src/terminal/tools/
+COPY --from=strata-src terminal/strata_control/ /src/terminal/strata_control/
+COPY --from=strata-src terminal/data/ /src/terminal/data/
+WORKDIR /src/terminal
+RUN python3 -m venv /opt/strata2-venv \
+    && /opt/strata2-venv/bin/pip install --no-cache-dir --upgrade pip \
+    && /opt/strata2-venv/bin/pip install --no-cache-dir \
+         -r requirements.txt -r requirements-build.txt
 ARG CUDA_ARCHITECTURES=120
-RUN .venv/bin/python - <<'PYEOF'
-import json, os, pathlib, shutil
-import setup
-
-llama = setup.get_llama_cpp()
-nvcc, _ = setup.find_nvcc()
-arch = os.environ.get("CUDA_ARCHITECTURES", "120").strip().strip('"').replace(",", ";")
-vision = "gpu" if os.environ.get("BUILD_VISION", "1") == "1" else "none"
-
-setup.cmake_build(setup.ROOT, setup.ROOT / "build", "strata",
-    ["-DSTRATA_ENABLE_CUDA=ON", "-DSTRATA_Q6K_EXPERTS=ON", "-DSTRATA_MMQ_KQUANTS=ON", "-DSTRATA_BUILD_TESTS=OFF",
-     f"-DCMAKE_CUDA_ARCHITECTURES={arch}", f"-DCMAKE_CUDA_COMPILER={nvcc}",
-     f"-DSTRATA_GGML_DIR={llama}"], None, "build-strata.bat")
-if vision != "none":
-    setup.cmake_build(setup.ROOT / "tools" / "vision", setup.ROOT / "build-vision", "strata-vision",
-        [f"-DLLAMA_DIR={llama}", "-DSTRATA_VISION_CUDA=ON", "-DSTRATA_PORTABLE=OFF",
-         f"-DCMAKE_CUDA_ARCHITECTURES={arch}", f"-DCMAKE_CUDA_COMPILER={nvcc}"], None, "build-vision.bat")
-
-eng = setup.ROOT / "engine"
-eng.mkdir(exist_ok=True)
-shutil.copy2(setup.ROOT / "build" / setup.EXE, eng / setup.EXE)
-if (setup.ROOT / "build" / setup.KQ_LIB).exists():      # the K-quant MMQ prompt library (UD-Q4/Q5/Q6_K_XL files)
-    shutil.copy2(setup.ROOT / "build" / setup.KQ_LIB, eng / setup.KQ_LIB)
-if vision != "none":
-    shutil.copy2(setup.ROOT / "build-vision" / "bin" / setup.VEXE, eng / setup.VEXE)
-bindir = pathlib.Path(nvcc).parent
-meta = {"source": "local", "version": setup.source_version(),
-        "archs": [int(a.split("-")[0]) for a in arch.split(";") if a.split("-")[0].isdigit()], "vision": vision,
-        "cuda_dirs": [str(d) for d in (bindir, bindir / "x64", bindir.parent / "lib64") if d.is_dir()],
-        "src": setup.source_hash(setup.ENGINE_SOURCES),
-        "vision_src": setup.source_hash(setup.VISION_SOURCES) if vision != "none" else None}
-(eng / "BUILD.json").write_text(json.dumps(meta, indent=1))
-PYEOF
+# 1) strata flash_next (прод-движок Qwen4 GGUF — q4_lite geometry ниже;
+#    flash_next собирается как страховка для отката на старые паки)
+RUN /opt/strata2-venv/bin/cmake -G Ninja -S /src/engine -B /src/build-fn \
+      -DCMAKE_BUILD_TYPE=Release -DSTRATA_ENABLE_CUDA=ON \
+      -DSTRATA_BUILD_TESTS=OFF -DSTRATA_Q6K_EXPERTS=ON \
+      -DSTRATA_BUILD_INKLING=OFF \
+      -DCMAKE_CUDA_ARCHITECTURES=${CUDA_ARCHITECTURES} \
+    && /opt/strata2-venv/bin/cmake --build /src/build-fn --target strata -j"$(nproc)"
+# 2) strata q4_lite (GGUF-путь Qwen4, две карты с --layer-split auto)
+RUN /opt/strata2-venv/bin/cmake -G Ninja -S /src/engine -B /src/build-q4 \
+      -DCMAKE_BUILD_TYPE=Release -DSTRATA_ENABLE_CUDA=ON \
+      -DSTRATA_BUILD_TESTS=OFF -DSTRATA_GEOMETRY=q4_lite \
+      -DSTRATA_BUILD_INKLING=OFF \
+      -DCMAKE_CUDA_ARCHITECTURES=${CUDA_ARCHITECTURES} \
+    && /opt/strata2-venv/bin/cmake --build /src/build-q4 --target strata -j"$(nproc)"
+# 3) strata-q4-lite (.strata-паки; в прод не идут, но бинарь в образе —
+#    задел на будущие паки и диагностика)
+RUN /opt/strata2-venv/bin/cmake -G Ninja -S /src/engine/src/q4lite -B /src/build-q4lite \
+      -DCMAKE_BUILD_TYPE=Release -DQ4LITE_CUDA_ARCH=${CUDA_ARCHITECTURES} \
+      -DQ4LITE_VENDORED_ZSTD=ON \
+    && /opt/strata2-venv/bin/cmake --build /src/build-q4lite --target strata-q4-lite -j"$(nproc)"
+# 4) strata-vision (CPU-энкодер; Qwen4 GGUF vision)
+RUN /opt/strata2-venv/bin/cmake -G Ninja -S /src/terminal/tools/vision -B /src/build-vision \
+      -DCMAKE_BUILD_TYPE=Release -DSTRATA_VISION_CUDA=OFF -DSTRATA_PORTABLE=OFF \
+    && /opt/strata2-venv/bin/cmake --build /src/build-vision --target strata-vision -j"$(nproc)"
 
 FROM ubuntu:26.04
 
 # ca-certificates/curl — healthcheck и скачивание тарболов; libssl3t64 и
-# libgomp1 — зависимости llama.cpp/llama-swap; libav*62 — FFmpeg 8 для
+# libgomp1 — зависимости движков/llama-swap; libav*62 — FFmpeg 8 для
 # видео-входа ninfer-serve; libcurl4t64 — HTTP-клиент.
 RUN apt-get update && apt-get install -y --no-install-recommends \
         ca-certificates \
@@ -115,16 +110,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         python3-venv \
     && rm -rf /var/lib/apt/lists/*
 
-# CUDA 13.3 runtime-библиотеки (ADR-0009): движок llama.cpp убран — из
-# ggml-образа идёт только /usr/local/cuda-13.3/lib64 (те же бита, что у
-# работающего образа v265-strata1: digest-пин не менялся). Пин b10438
-# (тикет 11) выбран по библиотекам: это последний опубликованный cuda13-образ
-# с CUDA 13.3 — с b11706 ggml-org перешёл на CUDA 13.4 и путь стал бы
-# /usr/local/cuda-13.4/lib64; на 13.3 рассчитаны lib_dirs конфигов Strata и
-# LD_LIBRARY_PATH NInfer. mkdir /app — под распаковку llama-swap ниже
-# (tar -C /app): раньше директорию создавал COPY бинарника llama.cpp.
-# Индекс образа ghcr.io/ggml-org/llama.cpp:server-cuda13-b10438@sha256:bb81f3e4…6283,
-# amd64-ребёнок sha256:551298ae…564e.
+# CUDA 13.3 runtime-библиотеки (ADR-0009): из ggml-образа идёт только
+# /usr/local/cuda-13.3/lib64 (digest-пин не менялся). Движки линкуются на
+# libcudart/libcublas/libcublasLt .so.13.
 RUN mkdir -p /app
 COPY --from=ghcr.io/ggml-org/llama.cpp:server-cuda13-b10438@sha256:bb81f3e4ef93697f025156849e55b8d6a92ef10b7cae3460bf0cf8a4d6ea6283 /usr/local/cuda-13.3/lib64 /usr/local/cuda-13.3/lib64
 
@@ -140,11 +128,8 @@ RUN curl -fsSL -o /tmp/llama-swap.tar.gz \
     && chmod +x /app/llama-swap \
     && rm -f /tmp/llama-swap.tar.gz
 
-# NInfer TP=2 v0.16.11 — последний релиз capy-flash (бывший ninfer-tp2,
-# репозиторий ValerioDolci/capy-flash). Апгрейд с v0.4.6 по плану карты
-# qwen38-toolcalls: salvage-парсер tool-calls (классы F1/F2), фиксы context
-# cache Qwen3.8-27B (#137) и server-side reasoning effort (#136/#138).
-# Ассет — ubuntu26.04/sm120a, как и прежний; SHA-256 из .sha256 релиза.
+# NInfer TP=2 v0.16.11 — последний релиз capy-flash (бывший ninfer-tp2).
+# Ассет — ubuntu26.04/sm120a; SHA-256 из .sha256 релиза.
 ARG NINFER_VERSION=v0.16.11
 ARG NINFER_ASSET=capy-flash-v0.16.11-linux-x86_64-sm120a-ubuntu26.04.tar.gz
 ARG NINFER_SHA256=966cadf0786cfee4e6c37b3cee0af1f10044804fe14309618e99743483ca6596
@@ -163,23 +148,43 @@ RUN curl -fsSL -o /tmp/ninfer.tar.gz \
 # хэш и мотивация — router/ninfer/README.md и docs/research/0018.
 COPY ninfer/qwen38-fixed-v22.5.jinja /opt/ninfer/chat_templates/qwen3_8_fixed_v22.5.jinja
 
-# Strata: движок из стадии strata-build + serve/ + venv. Рантайм-зависимости
-# engine — libcudart/libcublas.so.13 из /usr/local/cuda-13.3/lib64 (уже в
-# образе, см. комментарий стадии сборки) и libatomic1; strata-vision также
-# линкует libnccl.so.2 (в devel-образе CUDA — в /opt/strata/lib, путь добавлен
-# в lib_dirs конфигов). lib_dirs конфигов Strata указывает на
-# /usr/local/cuda-13.3/{bin,lib64} + /opt/strata/lib. BUILD.json при рантайме
-# не проверяется (serve/ не импортирует setup.py) — источник правды по версии
-# движка. Веса/артефакты приходят маунтами compose, не из образа.
-COPY --from=strata-build /opt/strata/engine /opt/strata/engine
-COPY --from=strata-build /usr/lib/x86_64-linux-gnu/libnccl.so.2* /opt/strata/lib/
-COPY --from=strata-src serve/ /opt/strata/serve/
-# server.py добавляет tools/ в sys.path (strata_tokenizer).
-COPY --from=strata-src tools/ /opt/strata/tools/
-COPY --from=strata-src requirements.txt /opt/strata/requirements.txt
+# basalt: дерево целиком (бинарник ищет install root = каталог над собой —
+# data/profiles для экспертного профиля qwen4exp-40x256, .venv для serve).
+COPY --from=basalt-build /opt/basalt-src/bin /opt/basalt/bin
+COPY --from=basalt-build /opt/basalt-src/data /opt/basalt/data
+COPY --from=basalt-build /opt/basalt-src/serve /opt/basalt/serve
+COPY --from=basalt-build /opt/basalt-src/tools /opt/basalt/tools
+COPY --from=basalt-build /opt/basalt-src/requirements.txt /opt/basalt/requirements.txt
+RUN python3 -m venv /opt/basalt/.venv \
+    && /opt/basalt/.venv/bin/pip install --no-cache-dir --upgrade pip \
+    && /opt/basalt/.venv/bin/pip install --no-cache-dir -r /opt/basalt/requirements.txt
+
+# Strata 0.2.28: движки + serve + control + data + venv. Рядом с basalt;
+# старые strata-ID и Strata 0.1.45 из образа удалены (ADR-0012).
+COPY --from=strata-build /src/build-fn/strata /opt/strata/engine/strata
+COPY --from=strata-build /src/build-q4/strata /opt/strata/engine/strata-q4
+COPY --from=strata-build /src/build-q4lite/strata-q4-lite /opt/strata/engine/
+COPY --from=strata-build /src/build-vision/bin/strata-vision /opt/strata/engine/
+COPY --from=strata-build /src/terminal/serve /opt/strata/serve
+COPY --from=strata-build /src/terminal/tools /opt/strata/tools
+COPY --from=strata-build /src/terminal/strata_control /opt/strata/strata_control
+COPY --from=strata-build /src/terminal/data /opt/strata/data
+COPY --from=strata-build /src/terminal/requirements.txt /opt/strata/requirements.txt
+# HF-набор токенайзера Qwen4 и нейтральный профиль экспертов 40x256: первый
+# приходит build-контекстом qwen4-tokenizer, второй генерируется в venv.
+COPY --from=qwen4-tokenizer . /tmp/qwen4-tokenizer
 RUN python3 -m venv /opt/strata/.venv \
     && /opt/strata/.venv/bin/pip install --no-cache-dir --upgrade pip \
-    && /opt/strata/.venv/bin/pip install --no-cache-dir -r /opt/strata/requirements.txt
+    && /opt/strata/.venv/bin/pip install --no-cache-dir -r /opt/strata/requirements.txt \
+    && /opt/strata/.venv/bin/python -c \
+       "import sys; sys.path.insert(0,'/opt/strata/tools'); \
+        from strata_tokenizer import extract_hf; \
+        extract_hf('/tmp/qwen4-tokenizer', '/opt/strata/tokenizers/qwen4')" \
+    && /opt/strata/.venv/bin/python -c \
+       "import sys; sys.path.insert(0,'/opt/strata'); \
+        from strata_control import qwen4_family; \
+        qwen4_family.write_uniform_profile('/opt/strata/data/expert-profile-40x256.bin')" \
+    && rm -rf /tmp/qwen4-tokenizer
 
 WORKDIR /app
 

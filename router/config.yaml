@@ -1,13 +1,13 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mostlygeek/llama-swap/refs/heads/main/config-schema.json
 #
 # Единая точка входа: три прямые cmd-модели — qwen3.8-27b (NInfer TP=2,
-# config.d/20-ninfer.yaml) и strata-iq3/strata-iq2 (Strata,
-# config.d/30-strata.yaml). Профилей и пинов больше нет (ADR-0009): все
-# модели живут в одной дефолтной exclusive-группе v265 и переключаются
-# автоматически по запросам (swap: старт целевого процесса после выхода
-# вытесненных, порядок unload→start гарантирован). Ручных действий нет —
-# ни PUT /api/profiles/active, ни скриптов. /v1/models всегда показывает
-# три рабочих ID — 404-ловушек нет.
+# config.d/20-ninfer.yaml), qwen4-35b-a3b-basalt (basalt, config.d/40-qwen4-basalt.yaml)
+# и qwen4-35b-a3b-strata (Strata 0.2.28 GGUF, config.d/50-qwen4-strata.yaml).
+# Профилей и пинов нет (ADR-0009, ADR-0012): все модели живут в одной дефолтной
+# exclusive-группе v265 и переключаются автоматически по запросам (swap: старт
+# целевого процесса после выхода вытесненных, порядок unload→start
+# гарантирован). Ручных действий нет. /v1/models всегда показывает три рабочих
+# ID — 404-ловушек нет.
 #
 # Sampling и reasoning клиент задаёт сам (ADR-0006).
 #

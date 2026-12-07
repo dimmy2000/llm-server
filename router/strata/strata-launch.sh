@@ -9,8 +9,8 @@
 # argv: 1 — порог MemAvailable в KiB (46 GiB iq3 / 36 GiB iq2, унаследовано от
 # strata-use.sh); 2 — путь к контейнерному конфигу; 3 — HTTP-порт (из ${PORT}).
 #
-# Весов касается не этот скрипт, а маунты compose: /opt/strata/{models,packs,
-# mtp,data} — RO по абсолютным путям конфига.
+# Весов касается не этот скрипт, а маунты compose: /opt/strata/models и
+# /opt/strata/data — RO по абсолютным путям конфига.
 set -eu
 
 need=$1

@@ -1,0 +1,43 @@
+# Qwen4-35B-A3B — basalt NVFP4 (одна карта). Решение владельца 2026-12-07
+# (карта qwen4-deployment, тикет 11): в прод идут basalt и strata Q6.
+#
+# basalt — дочерний процесс llama-swap (cmd без shell); serve-cpp exec'ает
+# свой Python-сервер, PID остаётся тем же. Холодный старт ~8–10 c (веса
+# 13 GiB на карте + 6.4 GiB экспертов в pinned RAM); GPU1 не задействована
+# (maxGpus 1 — движок однокарточный, красная линия GPU1 ≥ 512 MiB с запасом).
+#
+# Артефакт — old-form NVFP4-пак jesdga (46.2 ГБ, BF16-hc); для него нужен
+# main >= 97c1041 (фикс #1540, потеря хвоста промптов) — пин в Dockerfile.
+# Context 262144 (проверено: 259 968 prompt max, needle ✓).
+# Reasoning-словарь: none|low|medium|high|max (xhigh=max, off=none);
+# невалидное/число → 400. Tools: auto/required/named исполняются; structured
+# output работает и вместе с tools. Повторения/лишние поля игнорируются,
+# logit_bias → 400.
+
+models:
+  qwen4-35b-a3b-basalt:
+    name: "Qwen4 35B A3B NVFP4 (basalt)"
+    description: "Qwen4-35B-A3B NVFP4 @262144, basalt main (одна карта)"
+    env:
+      - LD_LIBRARY_PATH=/usr/local/cuda-13.3/lib64
+    cmd: |
+      /opt/basalt/bin/basalt
+      serve
+      /models/Qwen4-35B-A3B-Basalt/Qwen4-35B-A3B-NVFP4.basalt
+      --gpu 0
+      --kv int8
+      --max-context 262144
+      --vision dynamic
+      --max-running 1
+      --alias qwen4-35b-a3b-basalt
+      --host 127.0.0.1
+      --port ${PORT}
+    proxy: http://127.0.0.1:${PORT}
+    checkEndpoint: /health
+    capabilities:
+      in: [text, image]
+      out: [text]
+      tools: true
+      context: 262144
+    filters:
+      stripParams: "repetition_penalty"

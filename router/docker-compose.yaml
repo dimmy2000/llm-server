@@ -1,20 +1,21 @@
 services:
   # Сервис без ключа `profiles:` — поднимается всегда, в т.ч. при вызове с
-  # любым `--profile`. Движков-детей три (NInfer, Strata iq3/iq2): выбор —
-  # автоматически по запрошенному ID, активных профилей llama-swap нет
-  # (ADR-0009, см. config.yaml).
+  # любым `--profile`. Движков-детей три (NInfer, basalt Qwen4, Strata 0.2.28
+  # Qwen4): выбор — автоматически по запрошенному ID, профилей llama-swap нет
+  # (ADR-0009, ADR-0012, см. config.yaml).
   #
   # Имя контейнера — `llama-swap`: по нему работают `docker logs/exec/restart
   # llama-swap` и UI llama-swap.
   llama-swap:
-    image: llm-server/router:v265-capy0.16.11-strata1
+    image: llm-server/router:v265-capy0.16.11-qwen4
     build:
       context: .
       dockerfile: Dockerfile
       # Исходники Strata для build-стадии Dockerfile (upstream checkout с
       # движком в /opt/strata); в образ идут только бинарники и serve/.
       additional_contexts:
-        - strata-src=/opt/strata
+        - strata-src=/opt/strata-0.2.28
+        - qwen4-tokenizer=.scratch/qwen4-deployment/buildctx/qwen4-tokenizer
       args:
         LLAMA_SWAP_VERSION: v265
         LLAMA_SWAP_ASSET: llama-swap_265_linux_amd64.tar.gz
@@ -47,12 +48,9 @@ services:
       NVIDIA_DRIVER_CAPABILITIES: compute,utility
     volumes:
       - /opt/models:/models:ro
-      # Веса/артефакты Strata — по абсолютным путям контейнерных конфигов
-      # (router/strata/*.container.json); RO — движок только читает.
-      - /opt/strata/models:/opt/strata/models:ro
-      - /opt/strata/packs:/opt/strata/packs:ro
-      - /opt/strata/mtp:/opt/strata/mtp:ro
-      - /opt/strata/data:/opt/strata/data:ro
+      # Веса/артефакты Qwen4-Strata — подготовленные trunk/pack и engram лежат
+      # в /opt/models (маунт /models выше); данных /opt/strata/data на хосте
+      # больше нет: нейтральный профиль экспертов 40x256 генерируется в образе.
       # Лаунчер (RAM-гейт) и контейнерные конфиги Strata — с хоста: правка
       # переживает restart контейнера, пересборка не нужна.
       - ./strata:/app/strata:ro
