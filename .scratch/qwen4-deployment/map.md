@@ -1,15 +1,16 @@
 # Qwen4-35B-A3B: тесты движков и внедрение в llama-swap
 
 Type: wayfinder:map
-Status: open
+Status: closed (2026-12-07: все тикеты 01–17 решены, портфель внедрён)
 
 ## Destination
 
 Qwen4-35B-A3B протестирован на нашем железе на трёх движках — **basalt**,
 **strata**, **llama.cpp**; по замерам выбран портфель движков/артефактов;
-выбранные модели внедрены в llama-swap под публичными ID с обязательным
-префиксом `basalt-` / `strata-` / `llama-`, доступны через публичный
-`:8080` (шов `model-hooks`) и `/v1/models`, `qwen3.8-27b` сохранён;
+выбранные модели внедрены в llama-swap под публичными ID
+`qwen4-35b-a3b-basalt` / `qwen4-35b-a3b-strata` (решение владельца вместо
+префиксной формы), доступны через публичный `:8080` (шов `model-hooks`) и
+`/v1/models`, `qwen3.8-27b` сохранён;
 opencode, AGENTS.md, CONTEXT.md, README, runbook и ADR обновлены; путь
 отката известен и проверен.
 
@@ -87,19 +88,11 @@ opencode, AGENTS.md, CONTEXT.md, README, runbook и ADR обновлены; пу
 
 ## Not yet specified
 
-- Точный список публичных ID, display-имён и суффиксов (квант/контекст) —
-  после HITL-решения по портфелю; префикс `basalt`/`strata`/`llama`
-  обязателен уже сейчас.
-- Судьба `strata-iq3` / `strata-iq2`: удалить или оставить — после решения
-  по портфелю; `qwen3.8-27b` остаётся в любом случае.
-- Какая модель (если любая) становится прелоадом `hooks.on_startup` вместо
-  `qwen3.8-27b`.
-- Нужны ли шву `model-hooks` отдельные правила для Qwen4 (F3/F4, пороги
-  effort) — после contract-smoke; возможно расширение до per-model конфига.
-- Пороги RAM-гейта и page-locked бюджет для strata-Qwen4 и basalt после
-  замеров.
-- Мониторинг/ежедневная проверка Qwen4 (по образцу `modelhooks-check`) —
-  возможно, вне этой карты.
+Не осталось: все вопросы карты закрыты решениями тикетов 11–12 (портфель
+basalt + strata Q6; ID `qwen4-35b-a3b-*`; удаление strata-iq3/iq2; прелоад
+`qwen3.8-27b`; hooks без правил; гейт strata 20 GiB). Открытые хвосты
+(вне Destination): сравнительная оценка качества Qwen4 vs Qwen3.8,
+strata-`.strata`-паки при мёрже PR #8097, UD-Q8_K_XL, мониторинг Qwen4.
 
 ## Out of scope
 
@@ -111,3 +104,24 @@ opencode, AGENTS.md, CONTEXT.md, README, runbook и ADR обновлены; пу
   не упрётся — отдельное решение, не тикет этой карты).
 - Переписывание истории публичных ID Qwen3.8 и миграция внешних
   потребителей, кроме перечисленных в Destination.
+
+
+## Финальные цифры и решение (2026-12-07)
+
+- **Портфель:** `qwen4-35b-a3b-basalt` (basalt main `a942f448`, NVFP4,
+  одна карта, ctx 262144) и `qwen4-35b-a3b-strata` (Strata 0.2.28
+  `e654c31512`, GGUF UD-Q6_K_XL, две карты, ctx 262144). `qwen3.8-27b`
+  (NInfer) сохранён и прелоадится. llama.cpp и `.strata`-паки — вне прода.
+- **Скорость (256K, needle ✓):** basalt — 10.3k prefill / 171 decode;
+  strata-Q6 — 10.2k / 141 (обе карты); llama.cpp — 713 / 81 (эталон);
+  `.strata` Balanced — 2.4k, 250K не держит.
+- **Память:** basalt — GPU0 13 GiB, GPU1 свободна (15 061 MiB), ~6.4 GiB
+  pinned RAM; strata-Q6 — min free GPU1 1 186 MiB при 256K, своп не рос
+  (фоновые сборки дали временный пик); гейт 20 GiB.
+- **Контракт:** три ID, forced tool_choice исполняется всеми движками,
+  structured+tools 200 у basalt/strata, effort-словари разные
+  (`none|low|medium|high|max` / `off|low|high|xhigh`).
+- **Образ:** `llm-server/router:v265-capy0.16.11-qwen4` (`9d1cc1ad3490`,
+  6.25 GB), стек healthy, приёмка 14 PASS, accept.sh PASS.
+- **Откат:** образ `llm-server/router:v265-capy0.16.11-strata1` + `router/*`
+  до `22b47f47ef`; opencode-бэкап `opencode.jsonc.bak-20261207-qwen4`.
