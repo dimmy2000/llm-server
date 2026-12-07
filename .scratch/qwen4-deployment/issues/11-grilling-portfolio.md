@@ -1,6 +1,6 @@
 # Решение: портфель движков Qwen4, ID и судьба старых моделей
 
-Status: open
+Status: resolved
 Type: grilling
 Blocked by: 06, 07, 08, 09, 10
 
@@ -30,3 +30,34 @@ Resolved when: владелец подтвердил все шесть пунк�
 удаляемых ID и обновлённый план внедрения.
 
 ## Answer
+
+Решение владельца 2026-12-07 (по матрице 10, числа — 256K):
+
+| Публичный ID | Движок | Артефакт | Контекст | Параметры | hooks |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `qwen4-35b-a3b-basalt` | basalt main `a942f448` | `/models/Qwen4-35B-A3B-Basalt/Qwen4-35B-A3B-NVFP4.basalt` | 262144 | `--gpu 0 --kv int8 --vision dynamic --max-running 1` | нет |
+| `qwen4-35b-a3b-strata` | Strata 0.2.28 (движок 0.1.75.0), GGUF-путь | UD-Q6_K_XL + engram Q8_0 + pack-q6 | 262144 | `--gpu 0,1 --layer-split auto --kv int8 --spec 2` | нет |
+
+Display-имена: «Qwen4 35B A3B NVFP4 (basalt)», «Qwen4 35B A3B
+Q6_K_XL (strata)».
+
+1. **Портфель:** только basalt NVFP4 (одна карта) и strata Q6 (две карты).
+   llama.cpp в прод НЕ идёт (fallback/эталон, тикет 08). `.strata`-паки
+   Balanced/Ultra в прод НЕ идут (одна карта, 250K не держит).
+2. **ID:** `qwen4-35b-a3b-basalt`, `qwen4-35b-a3b-strata` (выбор владельца;
+   суффиксная форма вместо префикса карты — зафиксировано как решение
+   владельца, Destination-требование префикса снято).
+3. **Старые модели:** `strata-iq3`/`strata-iq2` **удаляются** (вместе с
+   Strata 0.1.45 из образа); `qwen3.8-27b` (NInfer) остаётся обязательным.
+4. **Прелоад:** остаётся `qwen3.8-27b` в `hooks.on_startup`; Qwen4 грузится
+   по запросу (холодный старт ~8–25 c).
+5. **model-hooks:** правил для Qwen4 **не добавлять** (матрица 09: forced
+   `tool_choice` исполняется всеми движками, F3/F4 не нужны; словари effort
+   остаются клиентскими).
+6. **RAM-гейты/launch:** strata-Q6 — гейт `20971520` KiB (20 GiB
+   MemAvailable, fail fast; замеренный минимум после старта — 18.9 GiB
+   свободных, при резидентном NInfer гейт проходит); basalt — без гейта
+   (page-locked ~6.4 GiB, RAM не конкурентен). Параметры — как в таблице.
+
+План внедрения: тикет 12 (образ + `config.d`/compose, удаление старых ID),
+13 (hooks — «не нужны»), 14 (приёмка + откат), 15 (opencode), 16 (доки).
