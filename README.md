@@ -6,13 +6,13 @@ Docker-стек локального инференса: точка входа `
 трансформ-шов `model-hooks` (ADR-0010), за ним маршрутизатор llama-swap на
 `127.0.0.1:8081`.
 Два контейнера: `model-hooks` (`router/model-hooks/`, Go-шов, ADR-0010) — он
-принимает публичный вход, и `llama-swap` (образ `llm-server/router:v265-capy0.16.11-strata1`
+принимает публичный вход, и `llama-swap` (образ `llm-server/router:v265-capy0.16.11-qwen4`
 из `router/Dockerfile`: llama-swap **v265**, NInfer TP=2 **v0.16.11**
-(capy-flash), Strata
-**0.1.45**) — маршрутизатор за швом; три OpenAI-совместимых model-ID — `qwen3.8-27b`
-(NInfer TP=2), `strata-iq3` и `strata-iq2` (Strata: Qwen3.8-Flash-Next в
-квантах IQ3_XXS и IQ2_XS). Два движка — дочерние процессы llama-swap,
-запускаемые через `cmd`;
+(capy-flash), **basalt main** `a942f448` и **Strata 0.2.28** `e654c31512`) —
+маршрутизатор за швом; три OpenAI-совместимых model-ID — `qwen3.8-27b`
+(NInfer TP=2), `qwen4-35b-a3b-basalt` (basalt, Qwen4 NVFP4, одна карта) и
+`qwen4-35b-a3b-strata` (Strata 0.2.28 GGUF Q6_K_XL, две карты). Движки —
+дочерние процессы llama-swap, запускаемые через `cmd`;
 они никогда не работают параллельно: резидентен ровно один бэкенд, а порядок
 unload → start даёт дефолтная exclusive-группа v265. **Переключения как
 отдельного действия нет** — запрос к любому из трёх ID сам приводит систему в
@@ -23,9 +23,10 @@ unload → start даёт дефолтная exclusive-группа v265. **Пе
 ADR-0008 (контейнерная Strata и автоматический swap; supersede механику
 ADR-0007, который остаётся первоисточником размеров и контракта strata-ID)
 и ADR-0009 (безпрофильная топология: llama.cpp и vLLM вынесены из роутера,
-три прямые cmd-модели); публичный вход занимает шов `model-hooks` (ADR-0010,
+три прямые cmd-модели) и ADR-0012 (Qwen4: basalt и Strata 0.2.28 вместо
+strata-ID); публичный вход занимает шов `model-hooks` (ADR-0010,
 `router/model-hooks/`); проверка на живом железе — `docs/research/0014`,
-`0015`, `0016` и `.scratch/*/assets/`.
+`0015`, `0016`, `0017` и `.scratch/*/assets/`, Qwen4 — `.scratch/qwen4-deployment/`.
 
 ## Структура проекта
 
@@ -35,20 +36,20 @@ llm-server/
 ├── AGENTS.md                        # контракт работы агента: архитектура, лимиты, команды
 ├── CONTEXT.md                       # доменный словарь (маршрутизатор, движок, model-ID, RAM-гейт…)
 ├── router/
-│   ├── Dockerfile                   # образ llm-server/router:v265-capy0.16.11-strata1:
-│   │                                # llama-swap + NInfer + build-стадия Strata
+│   ├── Dockerfile                   # образ llm-server/router:v265-capy0.16.11-qwen4:
+│   │                                # llama-swap + NInfer + basalt + Strata 0.2.28
 │   ├── docker-compose.yaml          # сервис llama-swap: порты, GPU, ulimits, RO-маунты
 │   ├── config.yaml                  # глобалы, hooks.on_startup-прелоад
 │   ├── config.d/
 │   │   ├── 20-ninfer.yaml           # models.qwen3.8-27b (NInfer TP=2 v0.16.11)
-│   │   └── 30-strata.yaml           # models.strata-iq3 / strata-iq2 (Strata 0.1.45)
+│   │   ├── 40-qwen4-basalt.yaml     # models.qwen4-35b-a3b-basalt (basalt NVFP4)
+│   │   └── 50-qwen4-strata.yaml     # models.qwen4-35b-a3b-strata (Strata Q6 GGUF)
 │   ├── ninfer/
 │   │   ├── qwen38-fixed-v22.5.jinja       # chat template v22.5, зашит в образ
 │   │   └── README.md                      # происхождение, SHA-256, почему не из тарбола
 │   ├── strata/
 │   │   ├── strata-launch.sh         # лаунчер движка: RAM-гейт по MemAvailable, exec server.py
-│   │   ├── strata-iq3_xxs.container.json
-│   │   ├── strata-iq2_xs.container.json   # копии нативных конфигов, готовка только host
+│   │   ├── strata-qwen4-q6.container.json # конфиг GGUF-пути Qwen4 (две карты)
 │   ├── fetch-model.sh             # скачивание артефакта NInfer с проверкой SHA-256
 │   ├── model-hooks/                       # трансформ-шов перед роутером (ADR-0010):
 │   │   ├── main.go, stats.go, main_test.go,
@@ -59,10 +60,11 @@ llm-server/
 │   │   └── modelhooks-check.{sh,service,timer}  # ежедневная проверка + systemd-таймер
 ├── .scratch/                        # локальный issue-трекер: карты усилий, тикеты, assets/ с доказательствами
 ├── docs/
-│   ├── adr/                         # ADR-0001…ADR-0011
+│   ├── adr/                         # ADR-0001…ADR-0012
 │   ├── research/                    # отчёты 0001…0019 с замерами на живом железе
 │   ├── benchmarks.md                # замеры движков через :8080 (llm-bench, P2P A/B)
-│   ├── runbook-strata.md            # диагностика отказов Strata, логи, красные линии
+│   ├── runbook-strata.md            # исторический ранбук Strata 0.1.45
+│   ├── runbook-qwen4.md             # ранбук Qwen4 (basalt/Strata 0.2.28), откат
 │   ├── NVIDIA_SETUP.md, NVIDIA_P2P.md   # драйвер, P2P, откаты и soak
 │   ├── agents/                      # правила трекера issue, триаж-метки, доменные доки
 │   ├── flowchart.md, sequence.md, states.md   # схемы работы
@@ -80,16 +82,17 @@ Dockerfile, compose-файлы и конфигурации движков.
 
 - [Схема работы роутера](./docs/flowchart.md) — от model-ID до запущенного движка,
   с RAM-гейтом Strata и порядком unload → start.
-- [Последовательность запроса и свапа](./docs/sequence.md) — запрос к `strata-iq3`
-  при резидентном NInfer: выгрузка, гейт, старт, прокси.
+- [Последовательность запроса и свапа](./docs/sequence.md) — запрос к
+  `qwen4-35b-a3b-strata` при резидентном NInfer: выгрузка, гейт, старт, прокси.
 - [Состояния бэкендов роутера](./docs/states.md) — жизненный цикл резидентного
   бэкенда: свап, холодный старт, отказ гейта, PowerOff.
 
 ## Бенчмарки
 
 - [Бенчмарки: три модели через :8080](./docs/benchmarks.md) — замеры
-  prefill/decode бенч-набором llm-bench на реальном тексте (thinking off,
-  прогон 2026-11-17): `qwen3.8-27b`, `strata-iq3`, `strata-iq2`.
+  prefill/decode бенч-набором llm-bench на реальном тексте (thinking off):
+  `qwen3.8-27b`, `strata-iq3`, `strata-iq2` (исторический прогон 2026-11-17) и
+  Qwen4 `qwen4-35b-a3b-basalt` / `qwen4-35b-a3b-strata` (2026-12-07).
 
 ## Используемые системы и инструменты
 
@@ -102,8 +105,10 @@ Dockerfile, compose-файлы и конфигурации движков.
   роутер опубликован на `127.0.0.1:8081`.
 - NInfer TP=2 v0.16.11 (форк `ValerioDolci/capy-flash`, бывший `ninfer-tp2`,
   upstream `Neroued/ninfer`) — движок модели `qwen3.8-27b`.
-- Strata 0.1.45 (`Niko1221/Strata`) — движок MoE-модели Qwen3.8-Flash-Next,
-  собирается в образ из checkout `/opt/strata`.
+- basalt `main` (`jesdga95/basalt`, форк Strata) — однокарточный движок
+  Qwen4-35B-A3B (NVFP4-пак).
+- Strata 0.2.28 (`Niko1221/Strata`) — движок Qwen4 GGUF-пути (две карты);
+  собирается в образ из checkout `/opt/strata-0.2.28`.
 - OpenCode v2 — основной потребитель API (`providers.llama-swap` и
   `providers.self-hosted` в `~/.config/opencode/opencode.jsonc`).
 
@@ -117,11 +122,10 @@ Dockerfile, compose-файлы и конфигурации движков.
 | Источник | Описание | Путь на хосте (RO-маунт в контейнер) |
 | :--- | :--- | :--- |
 | Артефакт NInfer | `Feyd89/Qwen3.8-27B-QUASAR-QAT-nvfp4-NInfer`, 19.18 GB, скачивается `./router/fetch-model.sh` с проверкой SHA-256 | `/opt/models/Qwen3.8-27B-QUASAR-QAT-nvfp4-NInfer/qwen3_8_27b_quasar_nvfp4_dflash2.ninfer` → `/models/…` |
-| Веса Strata | Qwen3.8-Flash-Next IQ3_XXS и IQ2_XS, по два shard'а (второй — PLE), mmproj Q8_0 | `/opt/strata/models/` → `/opt/strata/models/` |
-| Эксперт-паки Strata | pack'и `iq3_xxs` и `iq2_xs` (+ tokenizer) | `/opt/strata/packs/` → `/opt/strata/packs/` |
-| MTP-драфт Strata | драфт-слой `rt` для спекулятивного декодирования | `/opt/strata/mtp/` → `/opt/strata/mtp/` |
-| Expert-profile | профиль обращения к экспертам (`--expert-profile`) | `/opt/strata/data/` → `/opt/strata/data/` |
-| Конфиги и лаунчер Strata | контейнерные копии конфигов и лаунчер с RAM-гейтом | `router/strata/` → `/app/strata/` |
+| Артефакт basalt | `Qwen4-35B-A3B-NVFP4.basalt` (46.2 ГБ, old-form) | `/opt/models/Qwen4-35B-A3B-Basalt/` → `/models/…` |
+| Strata Q6 (Qwen4) | `prepared/trunk40-q6.gguf` (28.3 ГБ) + `prepared/pack-q6/` (782 МБ), engram `Q8_0` (21.8 ГБ); подготовка — `.scratch/qwen4-deployment/harness/init-qwen4-models.sh` | `/opt/models/Qwen4-35B-A3B-GGUF/` → `/models/…` |
+| Expert-profile Qwen4 | нейтральный 40×256 STRP-профиль (генерируется в образе) | `/opt/strata/data/expert-profile-40x256.bin` |
+| Конфиги и лаунчер Strata | контейнерная копия конфига Qwen4 и лаунчер с RAM-гейтом | `router/strata/` → `/app/strata/` |
 
 Модели и артефакты в Git не добавляются; все маунты — read-only.
 
@@ -130,8 +134,7 @@ Dockerfile, compose-файлы и конфигурации движков.
 | Файл | Описание | Путь |
 | :--- | :--- | :--- |
 | Лог роутера и движков | старт/останов движков, decode- и admission-строки Strata, причины отказов RAM-гейта | stdout контейнера: `docker logs llama-swap` |
-| Файл-лог движка Strata iq3 | внутренний лог движка (маунта на хост нет) | `docker exec llama-swap cat /opt/strata/strata-iq3_xxs.log` |
-| Файл-лог движка Strata iq2 | то же для IQ2_XS | `docker exec llama-swap cat /opt/strata/strata-iq2_xs.log` |
+| Файл-лог движка Strata Qwen4 | внутренний лог движка (маунта на хост нет) | `docker exec llama-swap cat /opt/strata/strata-qwen4-strata.log` |
 | Снапшот P2P-настроек | бэкап GRUB и патченных модулей | `scripts/nvidia-p2p/p2p-snapshot.sh` |
 
 ## Работа с автоматизацией
@@ -141,15 +144,17 @@ Dockerfile, compose-файлы и конфигурации движков.
 1. Docker Engine 24+ с Compose, поддерживающим `include`; NVIDIA Container
    Toolkit; драйвер хоста — патченные open-модули `615.71.09-p2p`
    (`docs/NVIDIA_P2P.md`, без них NInfer TP=2 работает на host-staged copies).
-2. Две GPU по 16+ GiB VRAM и ~59 GiB RAM. Strata держит в RAM page-locked
-   эксперты 47 GiB (IQ3_XXS) / 36 GiB (IQ2_XS) — двух тяжёлых бэкендов
-   одновременно не хватает, отсюда последовательный доступ.
+2. Две GPU по 16+ GiB VRAM и ~59 GiB RAM. Qwen4-basalt держит ~6.4 GiB
+   page-locked RAM + 13 GiB VRAM на GPU0; Strata Q6 — pinned RAM/SSD-тир
+   экспертов, RAM-гейт 20 GiB — двух тяжёлых бэкендов одновременно не хватает,
+   отсюда последовательный доступ.
 3. Артефакты моделей на хосте (см. «Источники данных»):
-   `./router/fetch-model.sh` для NInfer, каталоги `/opt/strata/{models,packs,mtp,data}`
-   для Strata.
-4. Сборка образа: `docker compose build llama-swap` (образ ~6.9 GB).
-   Стадия сборки Strata берёт исходники из additional context
-   `strata-src=/opt/strata` и компилирует под `CUDA_ARCHITECTURES=120`.
+   `./router/fetch-model.sh` для NInfer, `/opt/models/Qwen4-35B-A3B-Basalt/`
+   и `Qwen4-35B-A3B-GGUF/prepared/` (скрипт `init-qwen4-models.sh`).
+4. Сборка образа: `docker compose build llama-swap` (образ ~6.3 GB).
+   Стадии сборки берут исходники из additional contexts
+   `strata-src=/opt/strata-0.2.28` (Strata), `qwen4-tokenizer` (HF-набор
+   токенайзера Qwen4) и git-пин basalt; `CUDA_ARCHITECTURES=120`.
 
 ### Настройка
 
@@ -212,15 +217,17 @@ curl -s http://localhost:8080/v1/models | tr ',' '\n' | grep '"id"'   # три I
 | ID | Имя в UI | Движок | Артефакт | Контекст | Reasoning-словарь |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `qwen3.8-27b` | Qwen 3.8 27b NVFP4 | NInfer TP=2 v0.16.11 | `.ninfer` (QUASAR-QAT NVFP4 + DFlash2-драфтер) | 196608 | `none\|minimal\|low\|medium\|high\|xhigh\|max\|adaptive` (`high`/`max`/`adaptive`→`xhigh`, `minimal`→`low`) |
-| `strata-iq3` | Strata IQ3_XXS | Strata 0.1.45 | IQ3_XXS | 131072 | `none\|low\|medium\|high` |
-| `strata-iq2` | Strata IQ2_XS | Strata 0.1.45 | IQ2_XS | 262144 | `none\|low\|medium\|high` |
+| `qwen4-35b-a3b-basalt` | Qwen4 35B A3B NVFP4 (basalt) | basalt main `a942f448` | `.basalt` NVFP4 (old-form) | 262144 | `none\|low\|medium\|high\|max` (`xhigh`=max, `off`=none) |
+| `qwen4-35b-a3b-strata` | Qwen4 35B A3B Q6_K_XL (strata) | Strata 0.2.28 (0.1.75.0) | UD-Q6_K_XL trunk+pack, engram Q8_0 | 262144 | `off\|low\|high\|xhigh` (`medium`→high) |
 
 Колонка «Имя в UI» — поле `name` в конфиге llama-swap, видно в UI и
 `/v1/models`; публичный ID при этом нигде не меняется.
 
-Все три ID принимают текст и изображения (vision: `--vision` на плате
-без дисплея у NInfer, CPU-энкодер `strata-vision` у Strata) и поддерживают
-tool calls.
+Все три ID принимают текст; vision — у NInfer (`--vision` на плате без
+дисплея) и basalt (`--vision dynamic`); у strata-ID vision требует `--vision` +
+`strata-vision` (в текущем конфиге не включён — текст работает, картинка даёт
+400). Tool calls поддерживают все три; forced `tool_choice`
+(auto/required/named) исполняется движками, шов на Qwen4 тело не правит.
 
 Все три ID всегда видны в `/v1/models` (404-ловушек прежней пин-схемы больше
 нет). `status: unloaded` у записи — косметика llama-swap (hardcode v265);
@@ -232,18 +239,16 @@ tool calls.
 template v22.5 (thinking + `medium` без системной инструкции у NInfer,
 `docs/research/0018`).
 
-| Цель | Что слать клиент | `qwen3.8-27b` | `strata-iq3` / `strata-iq2` |
-| :--- | :--- | :--- | :--- |
-| выключить thinking | `chat_template_kwargs: {"enable_thinking": false}` | да | да (или top-level `none`) |
-| уровень reasoning | `reasoning_effort: low\|medium\|high\|xhigh` | да | да, но `xhigh` неотличим от `high` и не предлагается |
-| выключить thinking top-level | `reasoning_effort: "none"` | да | да |
-| невалидное значение | — | `400` | `400` |
+| Цель | Что слать клиент | `qwen3.8-27b` | `qwen4-35b-a3b-basalt` | `qwen4-35b-a3b-strata` |
+| :--- | :--- | :--- | :--- | :--- |
+| выключить thinking | `chat_template_kwargs: {"enable_thinking": false}` | да | да | да (или top-level `none`) |
+| уровень reasoning | `reasoning_effort` из словаря движка | `none\|minimal\|low\|medium\|high\|xhigh\|max\|adaptive` | `none\|low\|medium\|high\|max` | `off\|low\|high\|xhigh` |
+| невалидное значение | — | `400` | `400` | `400` |
 
-Нюансы strata-ID: движок отрабатывает любой `model` в запросе (`useModelName`
-не нужен), но поле `model` в **ответе** — канон native-ID
-(`qwen3.8-flash-next-iq3_xxs` / `…-iq2_xs`), llama-swap его не переписывает:
-не сверять ответ с запрошенным ID. Tool calls работают (forced tool choice →
-200), `structured output + tools` → `400`.
+Нюансы Qwen4: поле `model` в ответе — alias из конфига, llama-swap его не
+переписывает; `structured output + tools` у basalt/strata возвращает 200
+(у llama.cpp было бы 400); `reasoning_effort` числом — 400 у basalt/strata;
+`logit_bias` — 400 у basalt. llama.cpp в прод не идёт (эталон, тикет 08).
 
 ### Sampling
 
@@ -280,12 +285,13 @@ choice).
 | Бэкенд | Холодный старт (платит первый запрос) |
 | :--- | :--- |
 | NInfer `qwen3.8-27b` | ~6–7 c (прелоадится на старте контейнера) |
-| Strata `strata-iq3` | 17.8–20.9 c |
-| Strata `strata-iq2` | 12.7–13.8 c |
+| basalt `qwen4-35b-a3b-basalt` | 8–25 c |
+| Strata `qwen4-35b-a3b-strata` | 18–29 c |
 
 При отказе (нехватка RAM, сбой движка) strata-ID даёт быстрый `500 upstream
-command exited prematurely` с точной причиной в логах контейнера; ретраев нет по
-дизайну — освободить память или повторить запрос.
+command exited prematurely` с точной причиной в логах контейнера (у Qwen4 —
+`strata: RAM gate: need 20GiB, MemAvailable …`); ретраев нет по дизайну —
+освободить память или повторить запрос.
 
 ## Бэкенды, выключенные из роутера
 
@@ -330,32 +336,37 @@ display-имя модели (поле `name` в конфиге; видно в UI
 без пересборки образа. Разбор — `docs/research/0017`, решения — ADR-0011
 (и исторический ADR-0003).
 
-## Движок Strata (`strata-iq3` / `strata-iq2`)
+## Движок Strata (Qwen4 GGUF) — `qwen4-35b-a3b-strata`
 
-Второй движок роутер-контейнера наравне с NInfer (ADR-0008):
-обычный `cmd`-бэкенд llama-swap, автостарт по запросу к strata-ID, останов —
-вытеснением или PowerOff в UI (SIGTERM, graceful QUIT). `cmd` исполняется без
-shell, поэтому RAM-гейт живёт в лаунчере `router/strata/strata-launch.sh`:
-нехватка `MemAvailable` (пороги 46 GiB для iq3, 36 GiB для iq2) → мгновенный
-отказ с причиной, при проходе — `exec server.py`.
+Strata 0.2.28 (движок 0.1.75.0) как ребёнок llama-swap (ADR-0008, ADR-0012):
+обычный `cmd`-бэкенд, автостарт по запросу, останов — вытеснением или
+PowerOff (SIGTERM, graceful QUIT). `cmd` исполняется без shell, поэтому
+RAM-гейт живёт в лаунчере `router/strata/strata-launch.sh`: MemAvailable
+< 20 GiB → мгновенный отказ с причиной, иначе `exec server.py`. В образе
+четыре программы: `strata` (flash_next, задел), `strata` q4_lite (GGUF-путь
+— наш), `strata-q4-lite` (.strata-паки, в прод не идут) и `strata-vision`.
 
-Размеры два, и это не «высокая точность»: IQ3_XXS и IQ2_XS — агрессивно
-сжатые кванты, выбранные под бюджет 59 GiB RAM (page-locked эксперты
-47/36 GiB). Более качественный IQ3_S (54.8 GB) вне рабочего набора из-за
-апстрим-блокера `--resident-experts` на 2-GPU сплите; UD-IQ4_XS не проходит по
-RAM. Опубликованные метрики качества (yardstick против Q8_0) — в
-`docs/research/0016` §5; локально качество квантов не мерилось. Выбор размера
-и нормы decode для 0.1.45 — `docs/research/0016` и тикет 11 карты
-`.scratch/strata-integration/` (decode iq3 131–133, iq2 129–138 tok/s,
-admission 71–79 %).
+Артефакт прод-пути — Unsloth UD-Q6_K_XL: trunk-view `trunk40-q6.gguf`
+(40 слоёв, MTP вынут) + `.strata`-пак экспертов (`pack-q6`, подготовлены
+`qwen4_split_gguf.py` + `iq_pack.py`) + engram Q8_0 (`--ple-gguf`). Запуск:
+`--gpu 0,1 --layer-split auto --kv int8 --max-context 262144 --spec 2`,
+слои 0-22/23-39 по двум картам. Холодный старт 18–29 c.
 
-Лаунчер и контейнерные конфиги смонтированы с хоста (`./strata:/app/strata:ro`) —
-правка переживает restart, пересборка не нужна. `ulimits.memlock: -1` обязателен.
-Нюанс vision: в `args` конфига iq3 флаг `--vision` есть, у iq2 его нет —
-`serve/server.py` сам добавляет `--vision` при наличии секции `vision` в
-конфиге (фикс #1322), поэтому картинки принимают оба ID; в обеих копиях
-конфигов `vision.gpu: false` (энкодер на CPU, VRAM не тратит). Логи — stdout
-контейнера и файл-логи движка внутри него (`docs/runbook-strata.md`).
+`.strata`-паки Balanced/Ultra (одна карта, 2.4k prefill, 250K не держит) и
+llama.cpp в прод не идут — замеры и причины в `.scratch/qwen4-deployment/`
+(тикеты 07, 08, 10). Баланс памяти: min free GPU1 1.2–1.5 GiB при 256K
+(красная линия 512 MiB), pinned-эксперты + PLE на SSD. Логи — stdout
+контейнера и файл-лог движка внутри него (`docs/runbook-qwen4.md`).
+
+## Движок basalt (Qwen4 NVFP4) — `qwen4-35b-a3b-basalt`
+
+basalt `main` (форк Strata, пин `a942f448` — фикс #1540) — однокарточный
+движок Qwen4: `--gpu 0 --kv int8 --max-context 262144 --vision dynamic
+--max-running 1`. Пак `.basalt` v2 (46.2 ГБ, old-form): эксперты NVFP4,
+dense Q6_K, PLE-таблица Q8_0 внутри файла читается с SSD, MTP/DFlash2.
+Каталог `/opt/basalt/{bin,data,serve,tools,.venv}` — бинарник ищет install
+root над собой. Замеры: 9.4–10.5k tok/s prefill, 171–189 decode до 256K,
+GPU1 не задействована (`.scratch/qwen4-deployment/`, тикеты 06, 10).
 
 ## Диагностика и красные линии
 
@@ -396,9 +407,9 @@ curl -s http://localhost:8080/v1/models
 curl -s http://localhost:8080/v1/chat/completions -H 'Content-Type: application/json' \
   -d '{"model":"qwen3.8-27b","messages":[{"role":"user","content":"Привет"}],"max_tokens":200}'
 curl -s http://localhost:8080/v1/chat/completions -H 'Content-Type: application/json' \
-  -d '{"model":"strata-iq3","messages":[{"role":"user","content":"Привет"}],"reasoning_effort":"low","max_tokens":200}'
+  -d '{"model":"qwen4-35b-a3b-basalt","messages":[{"role":"user","content":"Привет"}],"reasoning_effort":"low","max_tokens":200}'
 curl -s http://localhost:8080/v1/chat/completions -H 'Content-Type: application/json' \
-  -d '{"model":"strata-iq2","messages":[{"role":"user","content":"Привет"}],"max_tokens":200}'
+  -d '{"model":"qwen4-35b-a3b-strata","messages":[{"role":"user","content":"Привет"}],"max_tokens":200}'
 ```
 
 Каждая смена версии движка Strata — новая точка калибровки: сверять decode и
@@ -427,7 +438,7 @@ admission с нормами `docs/research/0016` и прогонять длин�
 ## Управление
 
 ```bash
-# Роутер (NInfer + Strata; сервис без compose-профилей)
+# Роутер (NInfer + basalt + Strata Qwen4; сервис без compose-профилей)
 docker compose up -d --wait --wait-timeout 1800
 docker compose logs -f llama-swap
 docker compose restart llama-swap       # после правок router/config*.yaml и router/strata/*

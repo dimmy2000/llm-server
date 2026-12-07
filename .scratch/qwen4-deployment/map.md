@@ -83,6 +83,7 @@ opencode, AGENTS.md, CONTEXT.md, README, runbook и ADR обновлены; пу
 - [Task: model-hooks для Qwen4](issues/13-task-model-hooks.md) — правила не нужны: forced tool_choice исполняется движками (проверено через :8080, в логах шва нет transform для Qwen4); accept.sh PASS, hooks.json без изменений.
 - [Task: приёмка интеграции](issues/14-task-integration-acceptance.md) — стек healthy, 3 ID на :8080/:8081, swap-цикл 9–24 c, 256K через шов 200, accept.sh PASS, min free GPU1 1372 MiB; откат — старый образ + `git revert 22b47f47ef`.
 - [Task: opencode Qwen4](issues/15-task-opencode.md) — llama-swap provider: удалены strata-iq3/iq2, добавлены `qwen4-35b-a3b-basalt` (off/low/medium/high/max) и `qwen4-35b-a3b-strata` (off/low/medium/high/xhigh); проверено `opencode run` на обоих, JSONC валиден.
+- [Task: документация и ADR Qwen4](issues/16-task-docs-adr.md) — ADR-0012, `docs/runbook-qwen4.md`, AGENTS.md/CONTEXT.md/README.md/benchmarks.md обновлены под basalt+Strata 0.2.28 и три ID.
 
 ## Not yet specified
 

@@ -4,14 +4,14 @@
 
 ```mermaid
 graph TD
-    A["Клиент: OpenAI-совместимый запрос на :8080"] --> P["model-hooks: tool_choice и reasoning_effort по телу (ADR-0010)"]
+    A["Клиент: OpenAI-совместимый запрос на :8080"] --> P["model-hooks: tool_choice и reasoning_effort по телу для qwen3.8-27b (ADR-0010)"]
     P --> B["llama-swap v265 (:8081): разбор model-ID"]
-    B --> C{"Запрошен qwen3.8-27b или strata-ID?"}
+    B --> C{"Какой ID запрошен?"}
 
-    C -- "qwen3.8-27b" --> E["NInfer: ninfer-serve TP=2 (qwen3.8-27b)"]
-
-    C -- "strata-iq3 или strata-iq2" --> G["strata-launch.sh (cmd без shell)"]
-    G --> H{"RAM-гейт: MemAvailable >= порога 46 GiB (iq3) / 36 GiB (iq2)?"}
+    C -- "qwen3.8-27b" --> E["NInfer: ninfer-serve TP=2 (две карты)"]
+    C -- "qwen4-35b-a3b-basalt" --> F["basalt serve: Qwen4 NVFP4 (одна карта, GPU0)"]
+    C -- "qwen4-35b-a3b-strata" --> G["strata-launch.sh (cmd без shell)"]
+    G --> H{"RAM-гейт: MemAvailable >= 20 GiB?"}
     H -- "нет" --> I["Быстрый отказ 500, причина в логах контейнера"]
     I --> J["Освободить RAM на хосте и повторить запрос"]
     J --> G
@@ -23,6 +23,7 @@ graph TD
     L -- "да" --> C
 
     E --> N["Health-check целевого движка, прокси запроса"]
+    F --> N
     K --> N
     N --> O["Ответ клиенту, cold-start платит первый запрос"]
 ```
@@ -30,8 +31,8 @@ graph TD
 Порядок unload -> start даёт дефолтная exclusive-группа llama-swap: старт
 целевого движка начинается только после выхода вытесненных бэкендов, поэтому
 RAM-гейт Strata видит реальные остатки памяти. Ручного шага переключения нет:
-выбор model-ID в клиенте и есть переключение движка (ADR-0008).
+выбор model-ID в клиенте и есть переключение движка (ADR-0008, ADR-0012).
 
 Шов `model-hooks` (ADR-0010) — единственная точка входа `:8080`: он правит тело
 запроса к `qwen3.8-27b` (`tool_choice`, `reasoning_effort`) и пересылает всё
-остальное без изменений.
+остальное без изменений (Qwen4-тело не трогается).

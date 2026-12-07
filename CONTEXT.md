@@ -5,7 +5,8 @@ Docker-стек локального LLM-инференса: публичный 
 (`127.0.0.1:8081`) с двумя взаимоисключающими движками-«детьми» в одном
 контейнере роутера (образ `router:v265-capy0.16.11-strata1`) — NInfer и Strata —
 на двух NVIDIA GPU по 16 ГиБ. Публичный контракт — три model-ID:
-`qwen3.8-27b` (NInfer) и `strata-iq3`/`strata-iq2` (Strata). Топология
+`qwen3.8-27b` (NInfer), `qwen4-35b-a3b-basalt` (basalt, одна карта) и
+`qwen4-35b-a3b-strata` (Strata 0.2.28, две карты). Топология
 безпрофильная (ADR-0009): три прямые `cmd`-модели в одной дефолтной
 exclusive-группе. Переключения как отдельного действия нет: любой запрос к
 любому из трёх ID сам приводит систему в нужное состояние (автоматический
@@ -46,13 +47,28 @@ _Avoid_: runtime, бэкенд
 **Публичный model-ID**:
 Строка, которую клиент передаёт в поле `model` запроса и видит в `/v1/models`.
 Ровно три — `qwen3.8-27b` (NInfer),
-`strata-iq3`/`strata-iq2` (Strata) (ADR-0007); все три всегда в листинге
+`qwen4-35b-a3b-basalt` и `qwen4-35b-a3b-strata` (ADR-0012); все три всегда в листинге
 (ADR-0008), алиасов-режимов нет (ADR-0006).
 `status: unloaded` в `/v1/models` — косметика llama-swap; правдивое состояние
 — SSE `/api/events` или `/health` upstream-порта (профилей нет, ADR-0009).
 Display-имя модели (поле `name` в конфиге llama-swap, видно в UI и
-`/v1/models`) — `Qwen 3.8 27b NVFP4`, `Strata IQ3_XXS`, `Strata IQ2_XS` —
-не путать с ID.
+`/v1/models`) — `Qwen 3.8 27b NVFP4`, `Qwen4 35B A3B NVFP4 (basalt)`,
+`Qwen4 35B A3B Q6_K_XL (strata)` — не путать с ID.
+
+**Qwen4-35B-A3B**:
+MoE-модель (35B/3B актив., 256 экспертов top-8, +engram 20B, MTP, Vision,
+1M-контекст), запускается у нас в двух движках: basalt (одна карта, NVFP4)
+и Strata 0.2.28 (две карты, GGUF Q6_K_XL). Контекст прода — 262144 (256K).
+_Avoid_: Qwen3.8, strata-iq3/iq2
+
+**basalt**:
+однокарточный движок Qwen4 (форк Strata, `jesdga95/basalt`), пак `.basalt`
+v2 с PLE-таблицей внутри файла (чтение с SSD), GPU1 не задействует.
+
+**Strata 0.2.28**:
+движок Qwen4 GGUF-пути (Unsloth trunk-view + pack + engram Q8_0), две карты
+через `--layer-split auto`; RAM-гейт 20 GiB; `.strata`-паки — однокарточные
+и в прод не идут.
 _Avoid_: имя модели, идентификатор модели, роль
 
 **Дефолт шаблона**:
