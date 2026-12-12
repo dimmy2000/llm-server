@@ -1,0 +1,66 @@
+[
+ {
+  "effort": "xhigh",
+  "finish": "length",
+  "sec": 22.1,
+  "completion_tokens": 2048,
+  "reasoning_tokens": 2048,
+  "content_chars": 0,
+  "content_head": "",
+  "tool_calls": []
+ },
+ {
+  "effort": "high",
+  "finish": "length",
+  "sec": 13.7,
+  "completion_tokens": 2048,
+  "reasoning_tokens": 2048,
+  "content_chars": 0,
+  "content_head": "",
+  "tool_calls": []
+ },
+ {
+  "effort": "medium",
+  "finish": "length",
+  "sec": 15.3,
+  "completion_tokens": 2048,
+  "reasoning_tokens": 121,
+  "content_chars": 5494,
+  "content_head": "## Почему небо голубое: исчерпывающее рассуждение\n\n### 1. Свет Солнца и его сост",
+  "tool_calls": []
+ },
+ {
+  "effort": "low",
+  "finish": "tool_calls",
+  "sec": 12.7,
+  "completion_tokens": 1761,
+  "reasoning_tokens": 64,
+  "content_chars": 5161,
+  "content_head": "# Почему небо голубое: исчерпывающее объяснение\n\n## 1. Исходная проблема: что де",
+  "tool_calls": [
+   "classify"
+  ]
+ },
+ {
+  "effort": "minimal",
+  "finish": "length",
+  "sec": 105.9,
+  "completion_tokens": 2048,
+  "reasoning_tokens": 350,
+  "content_chars": 5244,
+  "content_head": "# Почему небо голубое: исчерпывающее объяснение\n\n## 1. Природа белого света\n\nСол",
+  "tool_calls": []
+ },
+ {
+  "effort": "none",
+  "finish": "tool_calls",
+  "sec": 94.7,
+  "completion_tokens": 1388,
+  "reasoning_tokens": 0,
+  "content_chars": 4367,
+  "content_head": "## Почему небо голубое: подробное рассуждение\n\n### 1. Физическая основа явления\n",
+  "tool_calls": [
+   "classify"
+  ]
+ }
+]

@@ -304,8 +304,8 @@ llama.cpp (пин b10438) и vLLM выключены из роутера и из
 ## Движок NInfer TP=2
 
 Релиз `capy-flash v0.16.11` (бывший `ninfer-tp2`; upstream `Neroued/ninfer`),
-SHA-256 архива зафиксирован и проверяется на сборке. Апгрейд с v0.4.6 по плану
-карты `.scratch/qwen38-toolcalls` принёс salvage-парсер tool-calls (классы
+SHA-256 архива зафиксирован и проверяется на сборке. Апгрейд с v0.4.6 (ADR-0011)
+принёс salvage-парсер tool-calls (классы
 F1/F2 больше не отдают весь ответ текстом), фиксы context cache и серверный
 reasoning effort. Артефакт — рекомендованный разработчиком
 `Feyd89/Qwen3.8-27B-QUASAR-QAT-nvfp4-NInfer` (19.18 GB): QUASAR-QAT NVFP4,

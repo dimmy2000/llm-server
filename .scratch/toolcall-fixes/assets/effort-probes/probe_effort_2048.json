@@ -1,0 +1,66 @@
+[
+ {
+  "effort": "xhigh",
+  "finish": "tool_calls",
+  "sec": 9.2,
+  "completion_tokens": 182,
+  "reasoning_tokens": 129,
+  "reasoning_chars": 577,
+  "content_chars": 0,
+  "content_head": "",
+  "tool_calls": [
+   "classify"
+  ],
+  "tool_args": [
+   "{\"category\":\"code\",\"reason\":\"Это команда в командной строке, поэтому текст относится к категории code.\"}"
+  ]
+ },
+ {
+  "effort": "medium",
+  "finish": "tool_calls",
+  "sec": 1.3,
+  "completion_tokens": 284,
+  "reasoning_tokens": 213,
+  "reasoning_chars": 843,
+  "content_chars": 0,
+  "content_head": "",
+  "tool_calls": [
+   "classify"
+  ],
+  "tool_args": [
+   "{\"category\":\"code\",\"reason\":\"Это команда командной строки (kubectl + grep), т.е. исполняемый код/команда, а не проза, конфиг или лог.\"}"
+  ]
+ },
+ {
+  "effort": "low",
+  "finish": "tool_calls",
+  "sec": 1.0,
+  "completion_tokens": 182,
+  "reasoning_tokens": 120,
+  "reasoning_chars": 482,
+  "content_chars": 0,
+  "content_head": "",
+  "tool_calls": [
+   "classify"
+  ],
+  "tool_args": [
+   "{\"category\":\"code\",\"reason\":\"Это командная строка (shell-команда), использующая kubectl и grep — исполняемый код.\"}"
+  ]
+ },
+ {
+  "effort": "none",
+  "finish": "tool_calls",
+  "sec": 0.5,
+  "completion_tokens": 78,
+  "reasoning_tokens": 0,
+  "reasoning_chars": 0,
+  "content_chars": 0,
+  "content_head": "",
+  "tool_calls": [
+   "classify"
+  ],
+  "tool_args": [
+   "{\"category\":\"code\",\"reason\":\"Текст представляет собой команду в командной строке (CLI) — вызов kubectl с параметрами и пайплайном через grep, что относится к категории кода/команд.\"}"
+  ]
+ }
+]

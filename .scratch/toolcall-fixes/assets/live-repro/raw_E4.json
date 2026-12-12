@@ -1,0 +1,1 @@
+{"error":{"code":"tool_choice_not_supported","message":"tool_choice for function 'bash' requires that exact function to be called, which NInfer cannot guarantee","param":"tool_choice","type":"invalid_request_error"}}

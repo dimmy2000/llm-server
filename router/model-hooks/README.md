@@ -5,8 +5,8 @@ Go-шов OpenAI-совместимого входа роутера: заним�
 пересылает байт в байт. Основание и отвергнутые альтернативы —
 [ADR-0010](../../docs/adr/0010-model-hooks-shunt-before-llama-swap.md).
 
-Закрывает две причины сбоя tool-calls у `qwen3.8-27b` (исследование и живые
-записи: `../../../.scratch/qwen38-toolcalls/`):
+Закрывает две причины сбоя tool-calls у `qwen3.8-27b` (диагноз — ADR-0010;
+живые записи — `.scratch/toolcall-fixes/assets/live-repro/`):
 
 - **F3** — принуждение `tool_choice` (`required`, `any`, именованная функция)
   NInfer не исполняет: `400`
@@ -150,10 +150,13 @@ localhost:8081/v1/models` (роутер напрямую, слушает `127.0.
 # аргументы: [ENDPOINT] [DIR_REPRO] [CONTAINER]
 ```
 
+Каталог repro-тел по умолчанию — `.scratch/toolcall-fixes/assets/live-repro/`
+(записанные `req_E*.json` / `raw_E*.json` живых прогонов 2026-12-04).
+
 Результат прогона 2026-12-04 (шов на `:18080`, живой `llama-swap` как upstream) —
 все кейсы PASS:
 
-| Кейс | Без шва (записано в `exec/05-live-repro`) | Через шов |
+| Кейс | Без шва (записано в `live-repro/`) | Через шов |
 |---|---|---|
 | `req_E4` — `tool_choice` именованная `bash` | `400` «…NInfer cannot guarantee» | `200`, finish=length |
 | `tool_choice="required"` + `calculator` | `400` «requires at least one tool call…» | `200`, finish=tool_calls, `calculator(a=2,b=2)` |

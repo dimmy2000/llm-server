@@ -1,0 +1,314 @@
+data: {"choices":[{"delta":{"content":"","role":"assistant"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+: keep-alive
+
+data: {"choices":[{"delta":{"reasoning_content":"The"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":" user's actual"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":" investigation"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":" objective"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":" has become clear:\n\n"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":"\"I"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":"'ll"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":" save the logs where retain is"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":" mentioned in raw_response —"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":" I'm collecting"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":" these logs to investigate"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":" the problem of"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":" why the retain tool doesn't work and"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":" its calls end"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":" up appearing in the chat"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":" message"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":" to"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":" the user. In the logs"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":" I found, retain should be wrapped in"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":" tool call tags inside the agent's response"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":".\"\n\nTranslation"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":": \""},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":"Then"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":" save the logs where retain is mentioned in"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":" raw_response — I'm collecting these logs"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":" to investigate the problem of"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":" why the retain tool doesn't work and"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":" its calls end up appearing"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":" in the"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":" chat message to the user. In the"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":" logs I found, retain should be wrapped"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":" in tool call tags inside the agent's"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":" response.\"\n\nSo the user's theory"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":": the retain tool"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":" is"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":" broken — instead"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":" of bif"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":"rost parsing"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":" the tool calls and"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":" executing them,"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":" the agent's response"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":" contains retain"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":"'s"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":" tool call as text"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":" (e.g., the model"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":" emits `<tool_call>"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":"..."},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"reasoning_content":"\n"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":"`"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":" or"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":" ``"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":" ```"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":"json"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":" {\""},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":"tool_call\": ..."},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":"} ```"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":" ``"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":" as plain"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":" content"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":"), and this leaks"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":" into"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":" the chat message"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":" the"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":" user sees. In other words, the"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":" \"retain"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":" calls"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":"\" the"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":" user is looking for are"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":" **un"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":"parsed"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":" / malformed tool"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":" call syntax"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":" inside the raw_response text"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":"** — that"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":"'s exactly why"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":" the parsed"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":" `tool_calls"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":"` column is empty ("},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":"b"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":"ifrost couldn't parse them"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":", so"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":" it dumped"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":" them as content"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":"!)."},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":"\n\nThis"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":" refr"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":"ames everything: the 2"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":"59 rows"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":" where `raw_response LIKE"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":" '%retain%'` is the target"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":" set, but I"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":" have"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":" to check"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":" each one"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":": is"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":" \""},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":"retain\" inside a tool-call"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":"-like"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":" wrapper"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":" (e.g., `"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":"tool_call"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":"`, `ant"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":"ml"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":":invoke"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":"`, `ant"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":"ml:function"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":"_calls"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":"`, `"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":"\n</think>"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":"`, `tool_calls"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":":["},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":"`,"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":" `{\"name\":\""},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":"retain\"`"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":"…)?"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":" Or is"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":" it just prose?"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":"\n\nMy earlier probe"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":" found"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":" 259 matches and"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":" said"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":" they were"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":" \"model prose\" — but I only"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":" glanced"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":" at a"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":" few. Now"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":" I need a"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":" systematic"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":" analysis of how"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":" retain appears"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":" inside those"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":" 259 rows:\n1"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":". Extract"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":" the context (±"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":"200 chars) around each occurrence"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":" of \"retain\" in raw_response."},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":"\n2. Classify:"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":" prose vs"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":". tool call syntax.\n3."},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":" Also check"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":" for tool"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":"-call"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":" markers: `ant"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":"ml:invoke"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":"`, `ant"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":"ml:parameter"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":"`, `"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{"content":"\n</think>`, `"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+: keep-alive
+
+: keep-alive
+
+: keep-alive
+
+data: {"choices":[{"delta":{"content":"<tool_call>`, ```` ``` ``, \"tool_call\", \"function_calls\", \"tool_name\", etc.\n\nWait — and also consider: maybe the broken behavior is happening in a different place than where I've been looking. The user says \"вызовы попадают в сообщения чата с пользователем (calls end up appearing in the chat message to the user)\" — the calls appear in the chat message. In the bifrost logs, that would be in `raw_response` (the model's raw response = what the harness receives and shows/acts on). If the model emits a malformed tool call inside the content (not as a structured tool_calls field), the harness (omp/claude etc.) might just display it as text — the \"retain tool doesn't work\" bug.\n\nSo the deliverable is: save rows where raw_response mentions retain **and** retain appears in a tool-call-like wrapper. But first I need to actually see the data — how does retain appear in those 259 rows? Let me extract samples of the context around the \"retain\" occurrences.\n\nPlan:\n1. Extract samples: for rows where raw_response LIKE '%retain%' (in range, or full history? — the user's range is 1.11→today, but I could also include the full history for completeness; the user said \"в найденных логах (in the logs I found)\" — logs I found with retain in raw_response; my probe was range-only. I'll stay in the requested range, but I can note the full-history count), grab the substring around each occurrence of \"retain\" (all occurrences per row via regexpExtractAll).\n2. Classify the contexts.\n3. Save the matching rows (all rows with retain in raw_response + evidence of tool-call wrapping, or if all 259 are \"tool call\" style, then all of them) into JSONL in /var/dimmy/projects/00 infra/local-infrastructure/retain-evidence/.\n4. README with methodology.\n\nLet me grab the contexts first. Query:\n\n```sql\nSELECT id, toString(timestamp), provider, model,\n       arrayStringConcat(regexpExtractAll(raw_response, '(.{160}retain.{240})'), ' \\n===\\n ') AS contexts\nFROM bifrost.logs\nWHERE timestamp >= '2026-11-01' AND (raw_response LIKE '%retain%')\nLIMIT 30\n```\n\nHmm, the context string could be huge (multiple occurrences). Cap it: use arrayStringConcat(arraySlice(...), 20 occurrences). Actually simpler: take up to 3 contexts per row. Let me do this:\n\n```sql\nSELECT toString(timestamp) AS ts, id, provider, model, length(raw_response) AS sz,\n       groupArray(3) AS ...\n```\n\nNo — I'll do:\n```sql\nSELECT toString(timestamp) AS ts, id, provider, model, length(raw_response) AS sz,\n       arrayStringConcat(arraySlice(regexpExtractAll(raw_response, '(\\\\S.{0,140}retain.{0,260})'), 1, 3), '\n=====\n') AS ctx\nFROM bifrost.logs\nWHERE timestamp >= '2026-11-01' AND raw_response LIKE '%retain%'\nLIMIT 40\n```\n\nWait — but the regex `(.{140}retain.{260})` — `.` doesn't match newlines by default; in ClickHouse, does `.` match any character including newlines in extractAll? In ClickHouse's regexp functions, by default `.` matches any character except newline… Actually ClickHouse RE2: does `.` match any character including newline? No — RE2's `.` by default excludes newlines. Use `(?s)`? RE2 doesn't have (?s) — in RE2, `.` never matches newlines, and you can't override it. So use `[\\s\\S]` or `(?s)`… RE2: use `[\\s\\S]`. Or simpler: since raw_response is mostly one big JSON with \\n escapes (streaming lines are separate, but in non-streamed raw_response it's a single JSON string with \\n as an escaped sequence — i.e., literally backslash-n, so the whole thing is essentially one line!). In the sample I saw, raw_response is one giant line (SSE events concatenated). So the regex without newline handling is fine.\n\nActually, for the 259 rows, let me first check: how many rows have retain occurrences in a tool-call-like context? A quick heuristic count:\n\n```sql\nSELECT\n  count() AS total,\n  countIf(raw_response LIKE '%tool_call%' OR raw_response LIKE '%tool_calls%' OR raw_response LIKE '%antml%' OR raw_response LIKE '%function_call%') AS with_toolcall_markers,\n  countIf(raw_response LIKE '%\"name\"%retain%' OR raw_response LIKE '%retain%\"%') AS ...\n```\n\nHmm, getting complicated. Better to actually look at real contexts. Let me pull ~30 rows × 2 contexts each and read them. If the user's pattern is \"wrapped in tool call tags inside the agent's response,\" the context should show things like:\n\n```\n<tool_call>\n<parameter=action>\n...\n```\nor ```` ```json\\n{\"name\":\"retain\",\"arguments\":...} ```` or `<function_calls>`…\n\nLet me pull the data first, then classify, then decide the save set. Also pull the count of distinct occurrences.\n\nAlso — important: the user said \"я собираю эти логи (I'm collecting these logs)\" — the collection target is the logs where retain is mentioned in raw_response. Combined with \"в найденных логах retain должен быть обернут в тэги вызова инструмента (in the logs I found, retain should be wrapped in tool call tags)\" — they expect the found logs to contain retain inside tool call tags. So the save target is = rows where raw_response contains retain **inside tool call tags** (not prose). If some rows are prose-only, exclude them (or include with a flag?). My read: save rows where retain appears inside tool call syntax. If all 259 are prose → back to square one; if a meaningful subset is tool-call style → save that subset.\n\nSo let me look at the contexts now. To keep the output manageable, I'll do it in 2 batches of ~15 rows each with 2 contexts.\n\nActually, better: first get a per-row \"classification hint\" — counts of markers — then deep-dive on the interesting ones.\n\nQuery A (markers, range + full history):\n```sql\nSELECT 'in_range' AS scope, count() AS total_rows,\n  countIf(raw_response LIKE '%antml:invoke%' OR raw_response LIKE '%antml:function%') AS antml,\n  countIf(raw_response LIKE '%tool_call%') AS tc,\n  countIf(raw_response LIKE '%\n</think>%') AS antml_block,\n  countIf(raw_response LIKE '%\"name\"%retain%' OR raw_response LIKE '%retain%\"') AS name_adjacent\nFROM bifrost.logs WHERE timestamp >= '2026-11-01' AND raw_response LIKE '%retain%'\nUNION ALL\nSELECT 'full', ... (no timestamp filter)\n```\n\nHmm wait, the `%\n</think>%` inside the LIKE pattern — a LIKE with a multi-character literal: fine (the pattern contains literal characters, including a newline — but in a single-line JSON response, the literal \"\n</think>\" would be the escaped `\n</think>`? No — raw_response is the actual payload string; if the model outputs literal `\n</think>` as text, in the raw_response string it's the actual newline + characters? In the CH column it's the real byte sequence: newline + `<`… So LIKE '%\n</think>%' with an actual newline inside a SQL string literal — I'd have to embed a real newline in the SQL; awkward in a heredoc. Use LIKE '%invoke%' instead? Let me use simpler markers: '%invoke%', '%function_calls%', '%tool_calls%'.\n\nHonestly, the fastest path: pull the contexts and read them. 259 rows is a lot; I'll pull 40 samples across the rows (limit 40, ordered by timestamp) with 2 contexts each, and eyeball-classify. Then refine the pattern based on what I see, then run a strict classification query, and then extract the final set.\n\nLet me write the query:\n\n```sql\nSELECT toString(timestamp) AS ts, id, provider, model, length(raw_response) AS len,\n  arrayStringConcat(arraySlice(regexpExtractAll(raw_response, '[^\\\\n]{0,120}retain[^\\\\n]{0,240}'), 1, 2), '\n~~~\n') AS ctx\nFROM bifrost.logs\nWHERE timestamp >= '2026-11-01' AND raw_response LIKE '%retain%'\nORDER BY timestamp\nLIMIT 40\n```\n\nHmm wait, but if the occurrences of \"retain\" are spread across the huge string, arraySlice(…,1,2) takes the first 2. For classification I'd want to sample across occurrences. Whatever — start here, then iterate.\n\nActually, let me also think about what \"wrapped in tool call tags\" could concretely look like, given the models here (qwen/claude/llama via bifrost). If the agent is a Claude-family model, tool calls in text would look like:\n\n```\n<tool_call>\n<parameter=name>\nretain\n</parameter>\n<parameter=memory>\n...\n</parameter>\n</tool_call>\n<tool_call>\n```\n\nOr Anthropic's extended thinking + tool use where the content block type is \"tool_use\" — but that would be structured JSON inside a message content array: `{\"type\":\"tool_use\",\"id\":\"toolu_...\",\"name\":\"retain\",\"input\":{...}}`. If bifrost failed to parse the structured tool_calls and dumped the whole message JSON as text… but raw_response is raw payload — if the model (via the OpenAI-compatible endpoint) returned a proper `tool_calls` array, bifrost would have parsed it (the 362 stream rows prove it can parse). The \"not working\" case: the model emitted tool calls as **text content** (a known failure mode with some models/proxies: the model writes `\n</think>` blocks in the content instead of emitting a real tool call). The harness then displays that text to the user = \"вызовы попадают в сообщения чата (calls end up appearing in the chat message)\".\n\nSo the markers in raw_response would be: literal `\n</think>`, `\n```\n\nOK, let me look. Run the context pull now (range 1.11→today, as the user scoped). I'll do 2 pages of 35 rows to see diversity. Actually LIMIT 40 in one call with ~360 chars each of context ≈ manageable (~15–30 KB). Let's go.\n\nAlso, I want the count of total occurrences of \"retain\" in raw_response over the full range (not just row count) — via array length:\n```sql\nSELECT sum(arrayLength(extractAll(raw_response, 'retain'))) FROM ...\n```\nAdd as a separate small query in the same file.\n\nLet me also add marker counts (in-range):\n- countIf(raw_response LIKE '%invoke%')\n- countIf(raw_response LIKE '%function_calls%')\n- countIf(raw_response LIKE '%\"tool_use\"%')\n\nCombined into one file:\n1. total_retain_occurrences_in_range\n2. marker counts\n3. 40 rows of context\n\nLet me write it.\n\n<tool_call>\n<function=bash>\n<parameter=command>\ncat > /tmp/probe-ctx.sql << 'EOF'\nSELECT '1_total_retain_occurrences_in_range' AS tag, sum(arrayLength(extractAll(raw_response, 'retain'))) AS v FROM bifrost.logs WHERE timestamp >= '2026-11-01' AND raw_response LIKE '%retain%';\nSELECT '2_marker_counts_in_range' AS tag, count() AS rows_with_retain,\n  countIf(raw_response LIKE '%invoke%') AS has_invoke,\n  countIf(raw_response LIKE '%function_calls%') AS has_function_calls,\n  countIf(raw_response LIKE '%\"tool_use\"%') AS has_tool_use,\n  countIf(raw_response LIKE '%tool_calls%') AS has_tool_calls_str\nFROM bifrost.logs WHERE timestamp >= '2026-11-01' AND raw_response LIKE '%retain%';\nSELECT toString(timestamp) AS ts, id, provider, model, length(raw_response) AS len,\n  arrayStringConcat(arraySlice(extractAll(raw_response, '[^\\n]{0,120}retain[^\\n]{0,240}'), 1, 2), '\n=====\n') AS ctx\nFROM bifrost.logs\nWHERE timestamp >= '2026-11-01' AND raw_response LIKE '%retain%'\nORDER BY timestamp\nLIMIT 40;\nEOF\nB64=$(base64 -w0 /tmp/probe-ctx.sql)\nssh -o BatchMode=yes nas \"echo $B64 | base64 -d > /tmp/probe-ctx.sql && docker exec -i clickhouse clickhouse-client --format=TSV < /tmp/probe-ctx.sql; rm -f /tmp/probe-ctx.sql\" 2>&1 | head -c 60000\nrm -f /tmp/probe-ctx.sql\n</parameter>\n<parameter=i>\nExamining retain contexts in raw responses\n</parameter>\n<parameter=timeout>\n180\n</parameter>\n</function>\n</tool_call>"},"finish_reason":null,"index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[{"delta":{},"finish_reason":"stop","index":0,"logprobs":null}],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","usage":null}
+
+data: {"choices":[],"created":1796362012,"id":"chatcmpl-284018874ca3cc42","model":"qwen3.8-27b","object":"chat.completion.chunk","timings":{"cache_n":0,"draft_n":7588,"draft_n_accepted":2351,"predicted_ms":21304.703998,"predicted_n":3435,"predicted_per_second":161.18506036612243,"predicted_per_token_ms":6.204048921956902,"prompt_ms":5173.249366,"prompt_n":23444,"prompt_per_second":4531.774585250101,"prompt_per_token_ms":0.2206641087698345},"usage":{"completion_tokens":3435,"completion_tokens_details":{"reasoning_tokens":190},"prompt_tokens":23444,"prompt_tokens_details":{"cached_tokens":0},"total_tokens":26879}}
+
+data: [DONE]
+

@@ -5,7 +5,8 @@
 #   ./accept.sh [ENDPOINT] [DIR_REPRO] [CONTAINER]
 #     ENDPOINT  — вход шва, по умолчанию http://127.0.0.1:8080
 #                 (проверка тени перед включением: http://127.0.0.1:18080)
-#     DIR_REPRO — каталог с записанными repro-телами (exec/05-live-repro карты)
+#     DIR_REPRO — каталог с записанными repro-телами (по умолчанию —
+#               .scratch/toolcall-fixes/assets/live-repro/ репозитория)
 #     CONTAINER — имя контейнера шва для строк журнала решений (по умолчанию model-hooks)
 #
 # Каждый кейс сравнивает ответ шва с тем, что делал движок без шва
@@ -13,8 +14,9 @@
 # 2 — шва на ENDPOINT нет (404 на /modelhooks/stats).
 set -u
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ENDPOINT="${1:-http://127.0.0.1:8080}"
-REPRO="${2:-/home/dimmy/projects/00 infra/.scratch/qwen38-toolcalls/exec/05-live-repro}"
+REPRO="${2:-$SCRIPT_DIR/../../.scratch/toolcall-fixes/assets/live-repro}"
 CONTAINER="${3:-model-hooks}"   # имя контейнера шва — откуда читать журнал решений
 MODEL="qwen3.8-27b"
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT

@@ -1,7 +1,6 @@
 # ADR-0010: Трансформ-шов `model-hooks` перед llama-swap (tool-calls qwen3.8-27b)
 
-Status: принято 2026-12-04 (владелец, карта `../.scratch/qwen38-toolcalls/map.md`,
-тикет «Вердикт: причины и план исправления»). Реализация, офлайн-проверка и
+Status: принято 2026-12-04 (владелец). Реализация, офлайн-проверка и
 применение к живому роутеру — 2026-12-04 (прод-вход `:8080`, приёмка
 `accept.sh` PASS 7/7; путь через bifrost — 0 принуждающих `400` после подъёма,
 см. `../llm-server/router/model-hooks/README.md`).
@@ -11,11 +10,11 @@ Status: принято 2026-12-04 (владелец, карта `../.scratch/qwe
 С ~2026-11-01 вызовы инструментов между omp и `qwen3.8-27b` не исполняются:
 модель печатает tool-call текстом в ответе, принуждающий `tool_choice` даёт
 `400` от движка, а запросы с малым completion-бюджетом тратят весь бюджет на
-thinking и возвращают пустой `content`. Полный разбор и доказательства —
-`../.scratch/qwen38-toolcalls/research/04-bifrost-toolcall-transparency.md` и
-`../.scratch/qwen38-toolcalls/exec/05-live-repro/` (записанные запросы
-`req_E*.json` и ответы `raw_E*.json`), форензика ClickHouse — тикеты 01–05 той
-же карты. Из плана исправления для этого репозитория остаются два требования:
+thinking и возвращают пустой `content`. Полный разбор —
+`docs/research/0020-bifrost-toolcall-transparency.md`; живые записи запросов
+(`req_E*.json`) и ответов (`raw_E*.json`) —
+`.scratch/toolcall-fixes/assets/live-repro/`. Из плана исправления для этого
+репозитория остаются два требования:
 
 - **F3**: принуждение `tool_choice` (`required`, `any`, именованная функция)
   NInfer не исполняет и отвечает `400` — запрос до модели не доходит;
@@ -98,7 +97,7 @@ ADR-0011): `<1024 → none`, `<4096 → low`, `<16384 → medium`,
 OK. Сборка образа: OK.
 
 Живой A/B (шов контейнером на `:18080`, upstream — живой `llama-swap :8080`;
-записанные тела из `exec/05-live-repro/`):
+записанные тела из `.scratch/toolcall-fixes/assets/live-repro/`):
 
 | Запрос | Напрямую на роутер | Через шов |
 |---|---|---|
@@ -169,9 +168,10 @@ http://127.0.0.1`; реальный клиент остаётся в `X-Forwarde
 `127.0.0.1:8081` по-прежнему получает `403`, а публичный вход снова доступен
 c LAN и из bifrost (проверено: `200` на оба пути).
 
-Опора: `../.scratch/qwen38-toolcalls/` (map.md, issues/06, research/04,
-exec/05-live-repro/ с `req_E1/E3_full/E4/E5.json` и `raw_E*.json`,
-scratch/probe_effort_2048.json, scratch/probe_effort_rambler_2048.json);
+Опора: `docs/research/0020-bifrost-toolcall-transparency.md`;
+`.scratch/toolcall-fixes/assets/live-repro/` (`req_E1/E3_full/E4/E5.json` и
+`raw_E*.json`); `.scratch/toolcall-fixes/assets/effort-probes/`
+(probe_effort_2048.json, probe_effort_rambler_2048.json);
 источники bifrost v2.7.0 (`/tmp/bifrost-src-270`, `docs/guides/plugin-development.md`)
 и `docker inspect` живого bifrost-образа; `llama-swap/internal/config/filters.go`;
 живой `config.db` bifrost (provider `llama` → `http://192.168.17.99:8080`);
