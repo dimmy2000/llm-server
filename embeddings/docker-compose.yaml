@@ -1,0 +1,55 @@
+# Embeddings-сервис для Hindsight (общая память omp+opencode; см.
+# local-infrastructure/hindsight/ и карту .scratch/hindsight-memory/).
+#
+# Решение 1 (вариант B, 2026-12-13): embeddings буквально через bifrost —
+# bifrost-провайдер `embeddings` (keyless, openai-тип) ведёт на этот сервис.
+# CPU-only: GPU заняты прод-стеком llama-swap (~15/16 GiB на карту),
+# эксклюзивная группа Qwen4 и политика `llama`-провайдера bifrost НЕ трогаются
+# (ADR-0009, ADR-0012); в llama-swap сервис не добавляется — в образе роутера
+# нет generic llama-server.
+#
+# Модель: ggml-org/bge-m3-Q8_0-GGUF (1024 dim, мультиязычная incl. RU),
+# /opt/models/bge-m3/bge-m3-q8_0.gguf, sha256
+# aa473d51f451a22f0fcf39ba3330c14bed38a385712b1113440f69df4047a173 (сверено).
+#
+# Порт публикуется на LAN-интерфейсе 192.168.17.99:8100 (НЕ loopback):
+# bifrost на nas (192.168.17.69) ходит сюда по сети; ufw на машине неактивен,
+# endpoint не содержит секретов (только inference). Container-порт 8090.
+services:
+  embeddings:
+    image: ghcr.io/ggml-org/llama.cpp:server
+    container_name: embeddings
+    command:
+      - --host
+      - "0.0.0.0"
+      - --port
+      - "8090"
+      - -m
+      - /models/bge-m3/bge-m3-q8_0.gguf
+      - -a
+      - bge-m3
+      - --embeddings
+      # Размер батча/контекста: дефолтный ubatch 512 отвергает вход >512
+      # токенов (500 «increase the physical batch size» — проверено 2026-12-13
+      # на входе 4802 токена). Hindsight чанкует контент при retain, но чанки
+      # транскриптов доходят до нескольких тысяч токенов; bge-m3 max context
+      # 8192 — ставим -c/-b/-ub 8192.
+      - -c
+      - "8192"
+      - -b
+      - "8192"
+      - -ub
+      - "8192"
+      # --ngl не передаём: образ `server` — CPU-сборка без GPU-бэкенда
+      # (параметр ей не известен); GPU-устройство контейнеру не выдаётся.
+    ports:
+      - "192.168.17.99:8100:8090"
+    volumes:
+      - /opt/models/bge-m3:/models/bge-m3:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:8090/health | grep -q ok"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    restart: unless-stopped
