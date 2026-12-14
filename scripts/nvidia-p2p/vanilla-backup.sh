@@ -46,8 +46,8 @@ done
 # Newer kernels (7.0.0-44+) no longer define `struct cxl_dev_state` (or lack
 # <cxl/cxl.h> altogether); the build then dies with "field 'cxlds' has
 # incomplete type". Drop cxl/cxl.h from the required-header list so the CXL
-# code path compiles out — the same fix as
-# .scratch/capy-p2p-bench/assets/cxl44-header-presence.patch.
+# code path compiles out — the same fix as the cxl44 header-presence patch
+# kept in git history.
 MK="$SRC/kernel-open/header-presence-tests.mk"
 HDRS="/usr/src/linux-headers-$KVER"
 if [[ -f "$MK" ]] \

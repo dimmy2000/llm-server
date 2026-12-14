@@ -1,7 +1,6 @@
 # 0013 — Контракты backend'ов: что делает сервер с параметрами клиента
 
-Дата: 2026-10-17. Исследование по тикету
-`.scratch/llama-swap-orchestrator/issues/03-backend-request-contracts.md`.
+Дата: 2026-10-17. Исследование по тикету 03 efforts (история в git).
 
 Вопрос тикета: что произойдёт с reasoning- и sampling-параметрами, которые
 клиент шлёт в `/v1/chat/completions`, если llama-swap **перестанет** их вырезать
@@ -24,9 +23,7 @@ backend'ов?
 | llama-swap | локальный репозиторий `../llama-swap` | `a2796fb` |
 
 Все исходники, `--help`, `strings`-grep, `serving.md`-фрагменты и шаблоны
-сохранены в
-`.scratch/llama-swap-orchestrator/assets/03-backend-contracts/`
-(структура — `README.md` в этом каталоге).
+сохранены в git-истории efforts.
 
 Исследование статическое (чтение исходников, `--help`, `strings`, `docker
 ps`/`/v1/models`). Ни один контейнер не перезапускался и не переконфигурировался,

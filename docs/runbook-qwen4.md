@@ -1,6 +1,6 @@
 # Runbook: Qwen4-35B-A3B (basalt / Strata 0.2.28)
 
-[Назад](../README.md) · ADR-0012 · карта `.scratch/qwen4-deployment/`
+[Назад](../README.md) · ADR-0012
 
 Три модели на `:8080` (шов `model-hooks` → llama-swap `:8081`):
 
@@ -33,7 +33,7 @@ docker compose down --remove-orphans
 - Strata Q6: `/opt/models/Qwen4-35B-A3B-GGUF/prepared/trunk40-q6.gguf`
   (28.3 ГБ) + `pack-q6/` (782 МБ) + `engram/Qwen4-35B-A3B-engram-Q8_0.gguf_file`
   (21.8 ГБ). Подготовка (идемпотентно):
-  `.scratch/qwen4-deployment/harness/init-qwen4-models.sh`.
+  `scripts/qwen4/init-qwen4-models.sh`.
 - RAM-гейт strata: `MemAvailable ≥ 20 ГиБ`, иначе мгновенный `500`-отказ
   upstream-команды с причиной в логах (fail fast, ретраев нет).
 
@@ -73,5 +73,4 @@ basalt: `docker exec llama-swap sh -lc 'ls ~/.cache/basalt/*/engine.log'`
 4. Вернуть opencode: `cp ~/.config/opencode/opencode.jsonc.bak-20261207-qwen4
    ~/.config/opencode/opencode.jsonc`.
 
-Подробности замеров и решений — `.scratch/qwen4-deployment/` (research 01–03,
-тикеты 06–08, 10, 11, 14) и ADR-0012.
+Подробности замеров — `docs/benchmarks.md`, решения — ADR-0012.

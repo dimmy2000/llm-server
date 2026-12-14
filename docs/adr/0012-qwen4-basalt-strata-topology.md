@@ -1,7 +1,7 @@
 # ADR-0012: Qwen4-35B-A3B — basalt NVFP4 и Strata 0.2.28 GGUF вместо strata-ID
 
-Status: принято 2026-12-07 (владелец, карта
-`../.scratch/qwen4-deployment/map.md`, тикет 11 «Портфель движков»).
+Status: принято 2026-12-07 (владелец, тикеты efforts — история в git, тикет 11
+«Портфель движков»).
 Реализация и приёмка — тикеты 12–14 той же карты.
 
 Дополняет ADR-0009 (безпрофильная топология остаётся) и ADR-0008 (Strata как
@@ -50,7 +50,7 @@ Status: принято 2026-12-07 (владелец, карта
    RAM-гейт strata — 20 ГиБ MemAvailable (fail fast); `strata-launch.sh` без
    изменений. Артефакты Qwen4 — RO-маунт `/opt/models`; подготовленные
    trunk/pack Q6 (`Qwen4-35B-A3B-GGUF/prepared/`) создаются
-   `harness/init-qwen4-models.sh`.
+   `scripts/qwen4/init-qwen4-models.sh`.
 4. **Топология и swap** — как в ADR-0009: все три модели в одной дефолтной
    exclusive-группе llama-swap, переключение автоматически по запросу,
    ровно один резидентный бэкенд; прелоад — `qwen3.8-27b`.
@@ -76,6 +76,6 @@ Status: принято 2026-12-07 (владелец, карта
 
 ## Ссылки
 
-- Карта и тикеты: `../.scratch/qwen4-deployment/` (research 01–03, замеры
-  06–08, матрица 10, решение 11, приёмка 14).
-- Замеры и сырцы: `.scratch/qwen4-deployment/harness/assets/`.
+- Карта и тикеты efforts (research 01–03, замеры 06–08, матрица 10, решение
+  11, приёмка 14) — в git-истории.
+- Замеры — `docs/benchmarks.md`, скрипты подготовки — `scripts/qwen4/`.

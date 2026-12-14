@@ -1,8 +1,6 @@
 # 0014 — Единый endpoint на живом железе: opencode-субагенты, reasoning × tools
 
-Дата: 2026-10-17. Исследование по тикету
-`.scratch/llama-swap-orchestrator/issues/07-verify-opencode.md` (карта
-`.scratch/llama-swap-orchestrator/map.md`).
+Дата: 2026-10-17. Исследование по тикету 07 efforts (история в git).
 
 > Обновление (после тикета 11): пин llama.cpp в `router/Dockerfile` поднят
 > `b10068 → b10438`, матрица пере-снята на b10438 — `docs/research/0015`
@@ -16,7 +14,7 @@
 NInfer; что **клиент** управляет reasoning (thinking off / разные effort) и
 может вызывать инструменты; и что **одна и та же клиентская конфигурация** даёт
 разное поведение при разных клиентских настройках. Доказательства — сырые
-логи/JSON в `.scratch/llama-swap-orchestrator/assets/07-verify/`.
+логи/JSON в git-истории efforts.
 
 ## На чём проверяли (версии и хеши)
 
@@ -242,7 +240,7 @@ content:   'ok'
 
 ## Доказательства
 
-Каталог `.scratch/llama-swap-orchestrator/assets/07-verify/`:
+Состав каталога `07-verify/` (git-история efforts):
 
 | Путь | Что |
 |---|---|

@@ -4,8 +4,7 @@
 
 Дата прогонов: 2026-12-05 (точка «до» 00:16–00:45 UTC, точка «после»
 01:15–01:30 UTC). Решение пользователя — **держать P2P** (2026-12-05).
-Карта — `.scratch/capy-p2p-bench/map.md`, тикеты 01–05. Сырые выходы —
-`.scratch/capy-p2p-bench/assets/{run-off,run-on,ppl}/`.
+Карта и тикеты 01–05 — в git-истории efforts; сырые выходы — там же.
 
 ## Стек и методика
 
@@ -21,15 +20,15 @@
   `captured all-reduces: mailbox` (probe 0.03–0.07 мс). В точке «после»:
   OK/OK, `p2p on`, `captured all-reduces: copies`, `eager all-reduces:
   direct peer copies | prefill overlap: direct peer lanes + slices`.
-- Протокол llm-bench из `.scratch/llm-bench-results/` без правок:
+- Протокол llm-bench из efforts `llm-bench-results` без правок:
   `bench-real-prefill.sh` с `DEPTHS=40000,150000,190000`, `RUNS=3` +
   decode-пробник, и `bench-parallel-decode.py` (solo 2 прогона offset 0,
   c2 3 прогона offset 100, чанки 40k). `MODEL=qwen3.8-27b` задан явно,
   thinking выключен (`chat_template_kwargs.enable_thinking: false`).
   200k заменён на 190k до прогонов: ctx 196608, чанк 200k = 200 434 токена
   (решение пользователя, тикет 01).
-- Обе точки использовали один набор чанков (`prepare FORCE=1` + `make-chunks`,
-  `assets/prepare-190k.log`, `assets/make-chunks-190k.log`), скрипты
+- Обе точки использовали один набор чанков (`prepare FORCE=1` + `make-chunks`;
+  логи подготовки — в git-истории efforts), скрипты
   `run-bench.sh`/`vram-monitor.sh` — byte-копии. Скорости engine-side из
   блока `timings`; `cache 0` во всех 35 замерных запросах каждой точки,
   свапов и 4xx/5xx нет, все запуски `exit=0`.
@@ -147,14 +146,6 @@ NInfer v0.4.6 с другим артефактом и **не являются о
 
 ## Сырые данные
 
-- `.scratch/capy-p2p-bench/assets/run-off/` — `snapshot.txt`,
-  `p2p-snapshot.txt`, `p2p-verify.txt`, `prefill.out`, `parallel-solo.out`,
-  `parallel-c2.out`, `vram.log`, `llama-swap-window.log`, `run-bench.sh`;
-  неудачная попытка 200k — `attempt1-200k/`.
-- `.scratch/capy-p2p-bench/assets/run-on/` — те же файлы, кроме
-  `p2p-snapshot.txt` и `readiness.txt`, плюс `engine-p2p-line.txt`,
-  `bench-exit.txt`; `assets/p2p-verify-after-reboot.txt`,
-  `assets/post-reboot-snapshot.txt`, `assets/install-7.0.0-44.log`.
-- `.scratch/capy-p2p-bench/assets/ppl/` — `ppl-{off,on}.log`,
-  `out-{off,on}/`, `run-ppl.sh`, `corpus/`; подготовка чанков —
-  `assets/prepare-190k.patch`, `prepare-190k.log`, `make-chunks-190k.log`.
+Прогоны и сырые данные efforts `capy-p2p-bench` (каталоги `run-off/`,
+`run-on/`, `ppl/` с подготовкой чанков) удалены из рабочей копии; полная
+история — в git.

@@ -12,8 +12,8 @@ Status: принято 2026-12-04 (владелец). Реализация, оф
 `400` от движка, а запросы с малым completion-бюджетом тратят весь бюджет на
 thinking и возвращают пустой `content`. Полный разбор —
 `docs/research/0020-bifrost-toolcall-transparency.md`; живые записи запросов
-(`req_E*.json`) и ответов (`raw_E*.json`) —
-`.scratch/toolcall-fixes/assets/live-repro/`. Из плана исправления для этого
+(`req_E*.json`) и ответов (`raw_E*.json`) — `router/model-hooks/repro/`
+(перенесены из efforts). Из плана исправления для этого
 репозитория остаются два требования:
 
 - **F3**: принуждение `tool_choice` (`required`, `any`, именованная функция)
@@ -97,7 +97,7 @@ ADR-0011): `<1024 → none`, `<4096 → low`, `<16384 → medium`,
 OK. Сборка образа: OK.
 
 Живой A/B (шов контейнером на `:18080`, upstream — живой `llama-swap :8080`;
-записанные тела из `.scratch/toolcall-fixes/assets/live-repro/`):
+записанные тела из `router/model-hooks/repro/`, перенесены из efforts):
 
 | Запрос | Напрямую на роутер | Через шов |
 |---|---|---|
@@ -169,8 +169,8 @@ http://127.0.0.1`; реальный клиент остаётся в `X-Forwarde
 c LAN и из bifrost (проверено: `200` на оба пути).
 
 Опора: `docs/research/0020-bifrost-toolcall-transparency.md`;
-`.scratch/toolcall-fixes/assets/live-repro/` (`req_E1/E3_full/E4/E5.json` и
-`raw_E*.json`); `.scratch/toolcall-fixes/assets/effort-probes/`
+живые записи запросов — `router/model-hooks/repro/` (`req_E1/E3_full/E4/E5.json`
+и `raw_E*.json`, перенесены из efforts); пробники effort — в git-истории
 (probe_effort_2048.json, probe_effort_rambler_2048.json);
 источники bifrost v2.7.0 (`/tmp/bifrost-src-270`, `docs/guides/plugin-development.md`)
 и `docker inspect` живого bifrost-образа; `llama-swap/internal/config/filters.go`;

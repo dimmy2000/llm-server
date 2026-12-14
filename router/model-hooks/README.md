@@ -6,7 +6,7 @@ Go-шов OpenAI-совместимого входа роутера: заним�
 [ADR-0010](../../docs/adr/0010-model-hooks-shunt-before-llama-swap.md).
 
 Закрывает две причины сбоя tool-calls у `qwen3.8-27b` (диагноз — ADR-0010;
-живые записи — `.scratch/toolcall-fixes/assets/live-repro/`):
+живые записи — `repro/` рядом со скриптом, история — в git):
 
 - **F3** — принуждение `tool_choice` (`required`, `any`, именованная функция)
   NInfer не исполняет: `400`
@@ -150,8 +150,9 @@ localhost:8081/v1/models` (роутер напрямую, слушает `127.0.
 # аргументы: [ENDPOINT] [DIR_REPRO] [CONTAINER]
 ```
 
-Каталог repro-тел по умолчанию — `.scratch/toolcall-fixes/assets/live-repro/`
-(записанные `req_E*.json` / `raw_E*.json` живых прогонов 2026-12-04).
+Каталог repro-тел по умолчанию — `repro/` рядом со скриптом (записанные
+`req_E*.json` / `raw_E*.json` живых прогонов 2026-12-04; исходные записи
+efforts удалены из `.scratch`, полная история — в git).
 
 Результат прогона 2026-12-04 (шов на `:18080`, живой `llama-swap` как upstream) —
 все кейсы PASS:

@@ -195,5 +195,5 @@ systemd `KillMode=control-group` + `TimeoutStopSec=25` — SIGTERM server.py
   mount; `config.d/` смонтирован директорией — там проблема невозможна).
 
 Опора: `docs/research/0016-strata-flash-next-selection.md` (решение о
-размерах, даты, матрица), карта `.scratch/strata-integration/`
-(map.md, issues/01–04, assets) — механика shim, юнит, скрипт, верификация.
+размерах, даты, матрица), материалы карты — в git-истории efforts — механика
+shim, юнит, скрипт, верификация.

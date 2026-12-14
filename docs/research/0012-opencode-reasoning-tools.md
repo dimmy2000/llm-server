@@ -1,7 +1,6 @@
 # 0012 — opencode: управление reasoning и tools через openai-compatible провайдер
 
-Исследование по тикету
-`.scratch/llama-swap-orchestrator/issues/02-opencode-reasoning-control.md`.
+Исследование по тикету 02 efforts (история в git).
 
 Цель: понять, как клиент **opencode** (версия `1.18.35`) прокидывает
 `reasoning_effort` / `chat_template_kwargs` и tool-вызовы в тело запроса
@@ -28,8 +27,8 @@
 сохранил механизм без изменений (см. раздел «Версии»), поэтому рецепт ниже
 устойчив к обновлению.
 
-Сырые артефакты (исходники, grep по бинарнику, `/v1/models`):
-`.scratch/llama-swap-orchestrator/assets/02-opencode/`.
+Сырые артефакты (исходники, grep по бинарнику, `/v1/models`) — в git-истории
+efforts.
 
 ---
 

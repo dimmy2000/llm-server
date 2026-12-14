@@ -1,9 +1,8 @@
 # 0016 — Strata (Qwen3.8-Flash-Next): выбор размера для постоянного использования
 
 Дата: 2026-10-19. Статус: решено (условное — финальная ротация по пилоту на рабочих задачах).
-Карта усилия: `.scratch/strata-model-selection/map.md`; сырые данные —
-`.scratch/strata-model-selection/assets/`; протокол — `issues/06-benchmark-protocol.md`;
-свод матрицы — `assets/summary-matrix.md`.
+Карта effort, тикеты, сырые данные, протокол и свод матрицы — в git-истории
+efforts.
 
 > **Примечание 2026-10-20.** Решение о размерах и все замеры — действующий
 > первоисточник, не переписывалось. Механика эксплуатации (нативный юнит
@@ -189,10 +188,9 @@ Yardstick авторов (teacher-forced top-1 agreement с Q8_0, 4 995 пози
 
 ## 11. Указатели на сырые данные
 
-- Карта/тикеты: `.scratch/strata-model-selection/` (map.md, issues/01–08).
-- Свод матриц: `assets/summary-matrix.md`; статус-борд: `assets/status.md`;
-  паспорта окон: `assets/{IQ3_XXS,IQ3_S,IQ2_XS}/cover.json`.
-- Raw per-model: `assets/<размер>/bench/…`, watch-кривые `assets/<размер>/watch-аннотации.md`.
-- Консоли калибровок: `/opt/strata/cal-{iq3_xxs,iq3_s,iq2_xs}-console.log`.
-- Установка: `issues/05-install-and-download.md`; протокол: `issues/06-benchmark-protocol.md`;
-  feasibility: `issues/02-llamaswap-feasibility.md`; качество: `issues/04-published-quality-data.md`.
+Карта effort, тикеты 01–08 (установка, feasibility, качество, протокол),
+сырые данные (`assets/`), свод матриц, статус-борд, паспорта окон,
+watch-кривые — в git-истории efforts.
+
+Консоли калибровок остаются на хосте:
+`/opt/strata/cal-{iq3_xxs,iq3_s,iq2_xs}-console.log`.

@@ -15,7 +15,8 @@ services:
       # движком в /opt/strata); в образ идут только бинарники и serve/.
       additional_contexts:
         - strata-src=/opt/strata-0.2.28
-        - qwen4-tokenizer=.scratch/qwen4-deployment/buildctx/qwen4-tokenizer
+        # Путь — относительно каталога этого compose-файла (router/).
+        - qwen4-tokenizer=qwen4-tokenizer
       args:
         LLAMA_SWAP_VERSION: v265
         LLAMA_SWAP_ASSET: llama-swap_265_linux_amd64.tar.gz

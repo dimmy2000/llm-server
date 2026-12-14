@@ -174,5 +174,4 @@ loading-state нет. Непустой `reasoning_content` на первом з�
 - Изменение `router/config*.yaml` требует `docker compose restart llama-swap`;
   обновление движков — новые пины в `router/Dockerfile`/build-args + build.
 
-Опора: `docs/research/0011`–`0015`, доказательства
-`.scratch/llama-swap-orchestrator/assets/{04,05,06,07,09,11,12,13,14,15}-*/`.
+Опора: `docs/research/0011`–`0015`, доказательства — в git-истории efforts.

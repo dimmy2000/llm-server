@@ -1,2 +1,0 @@
-chunk /home/dimmy/projects/00 infra/llm-bench/realdata/chunks/200000-a.txt
-{"input_tokens":200434}

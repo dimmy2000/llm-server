@@ -1,7 +1,0 @@
-<|im_start|>user
-Compute 419 multiplied by 137.<|im_end|>
-<|im_start|>assistant
-<think>
-
-</think>
-

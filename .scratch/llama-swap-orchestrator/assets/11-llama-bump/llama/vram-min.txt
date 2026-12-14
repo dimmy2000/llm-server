@@ -1,2 +1,0 @@
-GPU0 min free MiB: 915
-GPU1 min free MiB: 1171

@@ -72,8 +72,8 @@ basalt и Strata 0.2.28 вместо strata-ID), ADR-0009
 (`docs/adr/0006-single-endpoint-llama-swap-orchestrator.md`), ADR-0008
 (`docs/adr/0008-strata-containerized-auto-swap.md`) и ADR-0007 (superseded,
 первоисточник Qwen3.8-контракта); апгрейд NInfer — ADR-0011. Проверка на
-живом железе — `docs/research/0014`–`0019`, Qwen4 — карта
-`.scratch/qwen4-deployment/` (research 01–03, тикеты 06–14).
+живом железе — `docs/research/0014`–`0019`, Qwen4 — замеры и решение:
+ADR-0012, `docs/benchmarks.md`, `docs/research/0017`.
 
 ## Единый контракт
 
@@ -184,7 +184,7 @@ Qwen3.8-ранбук — `docs/runbook-strata.md`.
 - Прод-путь — Unsloth GGUF UD-Q6_K_XL: trunk-view `trunk40-q6.gguf` (28.3 ГБ) +
   `.strata`-пак экспертов `pack-q6` (782 МБ) + engram Q8_0 (21.8 ГБ) в
   `/opt/models/Qwen4-35B-A3B-GGUF/`; подготовка — идемпотентный
-  `.scratch/qwen4-deployment/harness/init-qwen4-models.sh`. Запуск: `strata-q4
+  `scripts/qwen4/init-qwen4-models.sh`. Запуск: `strata-q4
   --pack … --native trunk40-q6.gguf --native-dense-gguf … --ple-gguf engram-Q8_0
   --expert-profile /opt/strata/data/expert-profile-40x256.bin --expert-cache
   auto --prefill 4096 --max-context 262144 --kv int8 --gpu 0,1 --layer-split
@@ -219,7 +219,7 @@ docker kill -s HUP model-hooks          # перечитывание hooks.json 
 # ежедневная проверка — юниты modelhooks-check.{service,timer} (router/model-hooks/)
 
 # Артефакты Qwen4 (trunk/pack Q6) — идемпотентно
-./.scratch/qwen4-deployment/harness/init-qwen4-models.sh
+./scripts/qwen4/init-qwen4-models.sh
 
 # Скачивание артефакта NInfer
 ./router/fetch-model.sh

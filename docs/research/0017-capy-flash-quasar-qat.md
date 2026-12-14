@@ -4,7 +4,7 @@
 
 Даты: 2026-12-04. Железо: 2× RTX 5070 Ti 16 GiB (GPU1 — дисплейная), 59 GiB
 RAM, драйвер `615.71.09-p2p`. Решения — ADR-0011. Сырые выходы —
-`.scratch/toolcall-fixes/assets/capy-v01611-apply/`.
+в git-истории efforts.
 
 ## Что проверялось
 

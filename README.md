@@ -25,8 +25,8 @@ ADR-0007, который остаётся первоисточником раз�
 и ADR-0009 (безпрофильная топология: llama.cpp и vLLM вынесены из роутера,
 три прямые cmd-модели) и ADR-0012 (Qwen4: basalt и Strata 0.2.28 вместо
 strata-ID); публичный вход занимает шов `model-hooks` (ADR-0010,
-`router/model-hooks/`); проверка на живом железе — `docs/research/0014`,
-`0015`, `0016`, `0017` и `.scratch/*/assets/`, Qwen4 — `.scratch/qwen4-deployment/`.
+`router/model-hooks/`); проверка на живом железе — `docs/research/0014`–`0017`;
+Qwen4 — ADR-0012 и `docs/benchmarks.md`.
 
 ## Структура проекта
 
@@ -58,7 +58,6 @@ llm-server/
 │   │   ├── accept.sh                      #   приёмка на живом входе
 │   │   ├── compose.patch                  #   патч роутер-композа: вход :8080 за швом
 │   │   └── modelhooks-check.{sh,service,timer}  # ежедневная проверка + systemd-таймер
-├── .scratch/                        # локальный issue-трекер: карты усилий, тикеты, assets/ с доказательствами
 ├── docs/
 │   ├── adr/                         # ADR-0001…ADR-0012
 │   ├── research/                    # отчёты 0001…0019 с замерами на живом железе
@@ -71,6 +70,7 @@ llm-server/
 │   └── plans/                       # исторические планы прежних усилий
 └── scripts/
     ├── nvidia-p2p/                  # rebuild-modules.sh, vanilla-backup.sh, p2p-verify.sh, p2p-snapshot.sh, soak.sh, bench.py
+    ├── qwen4/                       # скрипты подготовки и замеров Qwen4
     └── port-forwarding-rules.ps1    # устарел, не используется
 ```
 
@@ -123,7 +123,7 @@ Dockerfile, compose-файлы и конфигурации движков.
 | :--- | :--- | :--- |
 | Артефакт NInfer | `Feyd89/Qwen3.8-27B-QUASAR-QAT-nvfp4-NInfer`, 19.18 GB, скачивается `./router/fetch-model.sh` с проверкой SHA-256 | `/opt/models/Qwen3.8-27B-QUASAR-QAT-nvfp4-NInfer/qwen3_8_27b_quasar_nvfp4_dflash2.ninfer` → `/models/…` |
 | Артефакт basalt | `Qwen4-35B-A3B-NVFP4.basalt` (46.2 ГБ, old-form) | `/opt/models/Qwen4-35B-A3B-Basalt/` → `/models/…` |
-| Strata Q6 (Qwen4) | `prepared/trunk40-q6.gguf` (28.3 ГБ) + `prepared/pack-q6/` (782 МБ), engram `Q8_0` (21.8 ГБ); подготовка — `.scratch/qwen4-deployment/harness/init-qwen4-models.sh` | `/opt/models/Qwen4-35B-A3B-GGUF/` → `/models/…` |
+| Strata Q6 (Qwen4) | `prepared/trunk40-q6.gguf` (28.3 ГБ) + `prepared/pack-q6/` (782 МБ), engram `Q8_0` (21.8 ГБ); подготовка — `scripts/qwen4/init-qwen4-models.sh` | `/opt/models/Qwen4-35B-A3B-GGUF/` → `/models/…` |
 | Expert-profile Qwen4 | нейтральный 40×256 STRP-профиль (генерируется в образе) | `/opt/strata/data/expert-profile-40x256.bin` |
 | Конфиги и лаунчер Strata | контейнерная копия конфига Qwen4 и лаунчер с RAM-гейтом | `router/strata/` → `/app/strata/` |
 
@@ -353,8 +353,8 @@ RAM-гейт живёт в лаунчере `router/strata/strata-launch.sh`: Me
 слои 0-22/23-39 по двум картам. Холодный старт 18–29 c.
 
 `.strata`-паки Balanced/Ultra (одна карта, 2.4k prefill, 250K не держит) и
-llama.cpp в прод не идут — замеры и причины в `.scratch/qwen4-deployment/`
-(тикеты 07, 08, 10). Баланс памяти: min free GPU1 1.2–1.5 GiB при 256K
+llama.cpp в прод не идут (замеры — `docs/benchmarks.md`, решение — ADR-0012).
+Баланс памяти: min free GPU1 1.2–1.5 GiB при 256K
 (красная линия 512 MiB), pinned-эксперты + PLE на SSD. Логи — stdout
 контейнера и файл-лог движка внутри него (`docs/runbook-qwen4.md`).
 
@@ -366,7 +366,7 @@ basalt `main` (форк Strata, пин `a942f448` — фикс #1540) — одн
 dense Q6_K, PLE-таблица Q8_0 внутри файла читается с SSD, MTP/DFlash2.
 Каталог `/opt/basalt/{bin,data,serve,tools,.venv}` — бинарник ищет install
 root над собой. Замеры: 9.4–10.5k tok/s prefill, 171–189 decode до 256K,
-GPU1 не задействована (`.scratch/qwen4-deployment/`, тикеты 06, 10).
+GPU1 не задействована (`docs/benchmarks.md`).
 
 ## Диагностика и красные линии
 
@@ -380,8 +380,8 @@ free -m
 ```
 
 - Красная линия VRAM: ≥ 512 MiB свободной VRAM на дисплейной GPU1 под пиковой
-  нагрузкой. Верификационный цикл автомата (тикет 11 карты
-  `.scratch/strata-integration/`) держал минимум 710 MiB; на NInfer-профиле
+  нагрузкой. Верификационный цикл автомата держал минимум 710 MiB; на
+  NInfer-профиле
   под долгими диалогами в device-state слотах + 90k-префиллами зафиксирован
   провал до 19 MiB — нарушение принято как документированный регресс текущего
   профиля (`docs/research/0010`, H10; `docs/adr/0005`). Запас над линией мал —
@@ -395,8 +395,7 @@ free -m
 
 Юнит-тесты есть только у шва (`go test ./…` в `router/model-hooks/`);
 проверка роутера и движков после смены конфига или версии — руками
-(верификационные проходы задокументированы в `.scratch/llama-swap-orchestrator/`
-и `.scratch/strata-integration/`, тик 11).
+(верификационные проходы — `docs/research/0014`, `0015`).
 Минимальный прогон:
 
 ```bash
@@ -420,8 +419,7 @@ admission с нормами `docs/research/0016` и прогонять длин�
 ## Что не проверено (открытое)
 
 - Качество ответов: систематического бенчмарка трёх ID на задачах
-  программирования нет; пилот на рабочих задачах открыт
-  (`.scratch/strata-integration/issues/13-pilot-automation.md`).
+  программирования нет.
 - NInfer: приём DFlash2-драфта и decode на QUASAR-QAT-артефакте, минимум
   свободной VRAM на профиле `27b`, качество QUASAR-QAT против прежнего
   glfenix-артефакта (`docs/research/0017`).

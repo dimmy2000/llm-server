@@ -5,9 +5,9 @@
 ## Qwen4-35B-A3B (2026-12-07)
 
 Прод-портфель — `qwen4-35b-a3b-basalt` (basalt NVFP4, одна карта) и
-`qwen4-35b-a3b-strata` (Strata 0.2.28 GGUF UD-Q6_K_XL, две карты); полные
-замеры и сырцы — `.scratch/qwen4-deployment/` (тикеты 06–08, 10), решения —
-ADR-0012. Кратко (engine-side, 3 прогона/глубину, 256K needle ✓):
+`qwen4-35b-a3b-strata` (Strata 0.2.28 GGUF UD-Q6_K_XL, две карты); замеры
+ниже, решения — ADR-0012; материалы efforts — в git-истории.
+Кратко (engine-side, 3 прогона/глубину, 256K needle ✓):
 
 | Модель | 40k prefill / TTFT | 150k | 250k | decode 40k/150k/250k | min free GPU1 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -32,8 +32,7 @@ ADR-0012. Кратко (engine-side, 3 прогона/глубину, 256K needl
 точки «до»/«после» различаются только патченными модулями ядра `7.0.0-44`
 (P2P выключен → включён). Протокол — как в разделе «Протокол» ниже, но
 глубины 40k/150k/190k (200k не влезает в ctx 196608). Полный отчёт —
-[0019](research/0019-capy-flash-p2p-ab.md), сырцы —
-`.scratch/capy-p2p-bench/assets/{run-off,run-on,ppl}/`.
+[0019](research/0019-capy-flash-p2p-ab.md).
 
 | Глубина | p2p off: TTFT, мс / prefill, tok/s | p2p on: TTFT, мс / prefill, tok/s | Δ prefill |
 | :--- | :--- | :--- | :--- |
@@ -67,8 +66,7 @@ decode-дельта — внутри шума (диапазоны пересек
 **2026-11-17**) для трёх публичных моделей роутера (`http://localhost:8080`):
 `qwen3.8-27b` (NInfer v0.4.6, TP=2), `strata-iq3` (Strata 0.1.45, IQ3_XXS @131k),
 `strata-iq2` (Strata 0.1.45, IQ2_XS @262k). Все замеры — через роутер, единую
-точку входа. Числа взяты из полных stdout прогонов (`.scratch/llm-bench-results/assets/run-*/`),
-сводки тикетов 05/06/07 карты `.scratch/llm-bench-results/` — вторичны.
+точку входа. Числа взяты из полных stdout прогонов efforts (в git-истории).
 
 ## Среда
 
@@ -100,8 +98,7 @@ decode-дельта — внутри шума (диапазоны пересек
   каждой модели (в `/v1/models` алфавитный порядок, дефолт скриптов — первый ID,
   то есть `qwen3.8-27b`).
 - Пин клона llm-bench `bde1a22` + два однострочных sed-патча рабочей копии
-  (обязательны для работы через роутер; полный diff —
-  `.scratch/llm-bench-results/assets/04-clone-patch.diff`):
+  (обязательны для работы через роутер; полный diff — в git-истории efforts):
   `"bench-prepare"` → `"qwen3.8-27b"` в `bench-real-prefill-prepare.sh` и
   `make-chunks.py`; `depth // 12 + 1` → `depth // 15 + 1` в `bench-real-prefill.sh`
   (warmup глубины 120k иначе не влезает в ctx 131072 iq3).
@@ -256,20 +253,13 @@ iq3 0–1, iq2 200–201; канонический c2 у всех трёх — �
 
 ## Сырые данные
 
-- Прогоны (репозиторий llm-server): `.scratch/llm-bench-results/assets/run-qwen3.8-27b/`
-  (`prefill.out`, `parallel-solo.out`, `parallel-c2.out`, `vram.log`,
-  `free-before.txt`, `free-after.txt`), `run-strata-iq3/` (`prefill.out`,
-  `parallel-solo.out`, `parallel-c2.out`, `llama-swap-window.log`, `vram.log`,
-  `run-times.txt`, `free-after.txt`, `prepare-fresh.log`, `build-fresh-chunks.py`,
-  плюс артефакты неканонов в `attempt1-swap-race/` и `interleaved/`),
-  `run-strata-iq2/` (`prefill.out`, `parallel.out` — solo + par + c2 в одном
-  файле, `vram.log`, `monitor-start.txt`, `run-times.txt`,
-  `llama-swap-window.log`, `free-before.txt`, `free-after.txt`).
+Прогоны и сырые данные efforts `llm-bench-results` удалены из рабочей копии;
+полная история — в git (коммиты до уборки).
+
 - Клон llm-bench с чанками: `/home/dimmy/projects/00 infra/llm-bench`
   (пин `bde1a227d022f7a25ac6e673f567aee1c7220ea4`, `realdata/`, рабочая копия
-  dirty — два sed-патча тикета 02; патч-файл — `assets/04-clone-patch.diff`).
-  Логи сборки чанков: `assets/prepare-pass-a.log`, `assets/prepare-pass-b.log`,
-  `assets/make-chunks.log`.
+  dirty — два sed-патча тикета 02; патч-файл и логи сборки чанков — в
+  git-истории efforts `llm-bench-results`).
 
 ### Оговорки метода
 

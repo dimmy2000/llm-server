@@ -79,7 +79,7 @@ DFlash2-драфтер, Vision и MTP. Прежний артефакт glfenix (
 ## Верификация
 
 Живая проверка 2026-12-04 — `docs/research/0017-capy-flash-quasar-qat.md`
-(сырые выходы — `.scratch/toolcall-fixes/assets/capy-v01611-apply/`):
+(сырые выходы — в git-истории):
 
 - старт 7.4 с, KV 196608 int8, host-тиры 8/8 GiB, DFlash2 split, Vision on
   device 0; свободная VRAM GPU1 898–943 MiB (красная линия 512 MiB держится);

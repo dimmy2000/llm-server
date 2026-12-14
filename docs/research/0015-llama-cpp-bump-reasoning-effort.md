@@ -1,10 +1,7 @@
 # 0015 — Бамп llama.cpp `b10068 → b10438`: top-level `reasoning_effort` под единым endpoint'ом
 
-Дата: 2026-10-17. Исследование по тикету
-`.scratch/llama-swap-orchestrator/issues/11-llama-reasoning-effort-skew.md`
-(карта `.scratch/llama-swap-orchestrator/map.md`). Раздел «Доказательная база
-на b10438» добавлен по тикету
-`.scratch/llama-swap-orchestrator/issues/15-verify-b10438.md` — он закрывает
+Дата: 2026-10-17. Исследование по тикету 11 efforts (история в git). Раздел
+«Доказательная база на b10438» добавлен по тикету 15 efforts — он закрывает
 три пункта «Не проверено» исходного отчёта.
 
 Вопрос тикета: запиненный в `router/Dockerfile` llama.cpp **b10068 не
@@ -217,8 +214,8 @@ template_supports_thinking` (`server-context.cpp:1613`) остаётся той 
 
 Все прогоны через единый `:8080`, llama-профиль активен, `system_fingerprint`
 в ответах `b10438-9d57ce456`; после работ система возвращена на ninfer.
-Доказательства — `.scratch/llama-swap-orchestrator/assets/15-verify-b10438/`
-(подкаталоги `matrix/`, `bench/`, `none-mechanism/`).
+Доказательства — в git-истории efforts (подкаталоги `matrix/`, `bench/`,
+`none-mechanism/`).
 
 ### Матрица opencode-субагентов на b10438
 
@@ -387,7 +384,7 @@ top-level `none` и не использует.
 
 ## Доказательства
 
-`.scratch/llama-swap-orchestrator/assets/11-llama-bump/`:
+Состав каталога `11-llama-bump/` (git-история efforts):
 
 | Путь | Что это |
 |---|---|
