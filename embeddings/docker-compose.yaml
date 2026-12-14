@@ -1,5 +1,5 @@
 # Embeddings-сервис для Hindsight (общая память omp+opencode; см.
-# local-infrastructure/hindsight/ и карту .scratch/hindsight-memory/).
+# local-infrastructure/hindsight/ и ADR-0004 local-infrastructure).
 #
 # Решение 1 (вариант B, 2026-12-13): embeddings буквально через bifrost —
 # bifrost-провайдер `embeddings` (keyless, openai-тип) ведёт на этот сервис.
