@@ -2,6 +2,6 @@ name: llm-server
 
 include:
   - ./router/docker-compose.yaml
-  # Embeddings-сервис Hindsight (CPU llama.cpp + bge-m3; параметры и решение —
+  # Embeddings-сервис Hindsight (CPU llama.cpp + Qwen3-Embedding-0.6B; параметры и решение —
   # в комментариях embeddings/docker-compose.yaml и карте .scratch/hindsight-memory/MAP.md).
   - ./embeddings/docker-compose.yaml

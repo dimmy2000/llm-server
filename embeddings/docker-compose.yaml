@@ -8,9 +8,13 @@
 # (ADR-0009, ADR-0012); в llama-swap сервис не добавляется — в образе роутера
 # нет generic llama-server.
 #
-# Модель: ggml-org/bge-m3-Q8_0-GGUF (1024 dim, мультиязычная incl. RU),
-# /opt/models/bge-m3/bge-m3-q8_0.gguf, sha256
-# aa473d51f451a22f0fcf39ba3330c14bed38a385712b1113440f69df4047a173 (сверено).
+# Модель: Qwen/Qwen3-Embedding-0.6B-GGUF Q8_0 (1024 dim нативно, MRL),
+# /opt/models/Qwen3-Embedding-0.6B/Qwen3-Embedding-0.6B-Q8_0.gguf, sha256
+# 06507c7b42688469c4e7298b0a1e16deff06caf291cf0a5b278c308249c3e439 (сверено).
+# Смена bge-m3 → Qwen3-0.6B 2026-12-14 (решение владельца): Qwen3-4B отклонён —
+# его нативные 2560 dim превышают лимит pgvector HNSW (2000), а llama.cpp
+# игнорирует MRL-усечение `dimensions`; 0.6B даёт нативные 1024 dim и на CPU в ~2× быстрее
+# bge-m3 (gate-тест 14.12: 13/252/1270 мс на ~10/500/2000 слов).
 #
 # Порт публикуется на LAN-интерфейсе 192.168.17.99:8100 (НЕ loopback):
 # bifrost на nas (192.168.17.69) ходит сюда по сети; ufw на машине неактивен,
@@ -25,27 +29,35 @@ services:
       - --port
       - "8090"
       - -m
-      - /models/bge-m3/bge-m3-q8_0.gguf
+      - /models/qwen06/Qwen3-Embedding-0.6B-Q8_0.gguf
       - -a
-      - bge-m3
+      - qwen3-embedding-0.6b
       - --embeddings
+      # Qwen3-Embedding обучен с last-token pooling. Значение по умолчанию
+      # llama.cpp для этого GGUF уже == last (проверено 2026-12-14:
+      # cos(default, --pooling last) = 1.0), но фиксируем явно — защита от
+      # смены значения по умолчанию в будущих сборках llama.cpp.
+      - --pooling
+      - last
       # Размер батча/контекста: дефолтный ubatch 512 отвергает вход >512
       # токенов (500 «increase the physical batch size» — проверено 2026-12-13
-      # на входе 4802 токена). Hindsight чанкует контент при retain, но чанки
-      # транскриптов доходят до нескольких тысяч токенов; bge-m3 max context
-      # 8192 — ставим -c/-b/-ub 8192.
+      # на входе 4802 токена). Hindsight урезает вход до 8192 токенов
+      # (o200k_base), а Qwen3 на ту же строку даёт больше токенов: длинные
+      # снапшоты mental_models на re-embed (2026-12-14) превысили 8192 токенов
+      # Qwen3 → 500 «Context size has been exceeded». Запас 2× к лимиту 8192:
+      # -c/-b/-ub 16384 (нативный контекст Qwen3-0.6B — 32k).
       - -c
-      - "8192"
+      - "16384"
       - -b
-      - "8192"
+      - "16384"
       - -ub
-      - "8192"
+      - "16384"
       # --ngl не передаём: образ `server` — CPU-сборка без GPU-бэкенда
       # (параметр ей не известен); GPU-устройство контейнеру не выдаётся.
     ports:
       - "192.168.17.99:8100:8090"
     volumes:
-      - /opt/models/bge-m3:/models/bge-m3:ro
+      - /opt/models/Qwen3-Embedding-0.6B:/models/qwen06:ro
     healthcheck:
       test: ["CMD-SHELL", "curl -sf http://127.0.0.1:8090/health | grep -q ok"]
       interval: 30s
