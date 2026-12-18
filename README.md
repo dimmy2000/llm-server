@@ -8,10 +8,11 @@ Docker-стек локального инференса: точка входа `
 Два контейнера: `model-hooks` (`router/model-hooks/`, Go-шов, ADR-0010) — он
 принимает публичный вход, и `llama-swap` (образ `llm-server/router:v265-capy0.16.11-qwen4`
 из `router/Dockerfile`: llama-swap **v265**, NInfer TP=2 **v0.16.11**
-(capy-flash), **basalt main** `a942f448` и **Strata 0.2.28** `e654c31512`) —
+(capy-flash), **basalt v0.8.0** `bb70ebecd4` и **Strata 0.2.28** `e654c31512`) —
 маршрутизатор за швом; три OpenAI-совместимых model-ID — `qwen3.8-27b`
-(NInfer TP=2), `qwen4-35b-a3b-basalt` (basalt, Qwen4 NVFP4, одна карта) и
-`qwen4-35b-a3b-strata` (Strata 0.2.28 GGUF Q6_K_XL, две карты). Движки —
+(NInfer TP=2), `qwen4-35b-a3b-basalt` (basalt v0.8.0, Qwen4 NVFP4, peer на
+двух картах, ctx 1M) и `qwen4-35b-a3b-strata` (Strata 0.2.28 GGUF Q6_K_XL,
+две карты). Движки —
 дочерние процессы llama-swap, запускаемые через `cmd`;
 они никогда не работают параллельно: резидентен ровно один бэкенд, а порядок
 unload → start даёт дефолтная exclusive-группа v265. **Переключения как
@@ -23,10 +24,11 @@ unload → start даёт дефолтная exclusive-группа v265. **Пе
 ADR-0008 (контейнерная Strata и автоматический swap; supersede механику
 ADR-0007, который остаётся первоисточником размеров и контракта strata-ID)
 и ADR-0009 (безпрофильная топология: llama.cpp и vLLM вынесены из роутера,
-три прямые cmd-модели) и ADR-0012 (Qwen4: basalt и Strata 0.2.28 вместо
-strata-ID); публичный вход занимает шов `model-hooks` (ADR-0010,
+три прямые cmd-модели), ADR-0012 (Qwen4: basalt и Strata 0.2.28 вместо
+strata-ID) и ADR-0013 (basalt v0.8.0: peer, nvfp4, ctx 1M, парковка
+сессий); публичный вход занимает шов `model-hooks` (ADR-0010,
 `router/model-hooks/`); проверка на живом железе — `docs/research/0014`–`0017`;
-Qwen4 — ADR-0012 и `docs/benchmarks.md`.
+Qwen4 — ADR-0012/ADR-0013 и `docs/benchmarks.md`.
 
 ## Структура проекта
 
@@ -59,7 +61,7 @@ llm-server/
 │   │   ├── compose.patch                  #   патч роутер-композа: вход :8080 за швом
 │   │   └── modelhooks-check.{sh,service,timer}  # ежедневная проверка + systemd-таймер
 ├── docs/
-│   ├── adr/                         # ADR-0001…ADR-0012
+│   ├── adr/                         # ADR-0001…ADR-0013
 │   ├── research/                    # отчёты 0001…0019 с замерами на живом железе
 │   ├── benchmarks.md                # замеры движков через :8080 (llm-bench, P2P A/B)
 │   ├── runbook-strata.md            # исторический ранбук Strata 0.1.45
@@ -92,7 +94,8 @@ Dockerfile, compose-файлы и конфигурации движков.
 - [Бенчмарки: три модели через :8080](./docs/benchmarks.md) — замеры
   prefill/decode бенч-набором llm-bench на реальном тексте (thinking off):
   `qwen3.8-27b`, `strata-iq3`, `strata-iq2` (исторический прогон 2026-11-17) и
-  Qwen4 `qwen4-35b-a3b-basalt` / `qwen4-35b-a3b-strata` (2026-12-07).
+  Qwen4 `qwen4-35b-a3b-basalt` / `qwen4-35b-a3b-strata` (2026-12-07);
+  приёмка basalt v0.8.0 (2026-12-18: peer/nvfp4, ctx 1M, два потока).
 
 ## Используемые системы и инструменты
 
@@ -105,8 +108,8 @@ Dockerfile, compose-файлы и конфигурации движков.
   роутер опубликован на `127.0.0.1:8081`.
 - NInfer TP=2 v0.16.11 (форк `ValerioDolci/capy-flash`, бывший `ninfer-tp2`,
   upstream `Neroued/ninfer`) — движок модели `qwen3.8-27b`.
-- basalt `main` (`jesdga95/basalt`, форк Strata) — однокарточный движок
-  Qwen4-35B-A3B (NVFP4-пак).
+- basalt **v0.8.0** (`jesdga95/basalt`, форк Strata) — движок Qwen4-35B-A3B
+  в peer-режиме на двух картах (официальный NVFP4-пак, `nvfp4` KV).
 - Strata 0.2.28 (`Niko1221/Strata`) — движок Qwen4 GGUF-пути (две карты);
   собирается в образ из checkout `/opt/strata-0.2.28`.
 - OpenCode v2 — основной потребитель API (`providers.llama-swap` и
@@ -122,12 +125,15 @@ Dockerfile, compose-файлы и конфигурации движков.
 | Источник | Описание | Путь на хосте (RO-маунт в контейнер) |
 | :--- | :--- | :--- |
 | Артефакт NInfer | `Feyd89/Qwen3.8-27B-QUASAR-QAT-nvfp4-NInfer`, 19.18 GB, скачивается `./router/fetch-model.sh` с проверкой SHA-256 | `/opt/models/Qwen3.8-27B-QUASAR-QAT-nvfp4-NInfer/qwen3_8_27b_quasar_nvfp4_dflash2.ninfer` → `/models/…` |
-| Артефакт basalt | `Qwen4-35B-A3B-NVFP4.basalt` (46.2 ГБ, old-form) | `/opt/models/Qwen4-35B-A3B-Basalt/` → `/models/…` |
+| Артефакт basalt (прод) | `Qwen4-35B-A3B-NVFP4.basalt` (34.4 ГБ, официальный NVFP4, SHA-256 `09bc931b…07c0`) | `/opt/models/Qwen4-35B-A3B-Basalt-20261215/` → `/models/…` |
+| Артефакт basalt (прежний) | `Qwen4-35B-A3B-NVFP4.basalt` (46.2 ГБ, old-form) — сохранён для отката | `/opt/models/Qwen4-35B-A3B-Basalt/` → `/models/…` |
 | Strata Q6 (Qwen4) | `prepared/trunk40-q6.gguf` (28.3 ГБ) + `prepared/pack-q6/` (782 МБ), engram `Q8_0` (21.8 ГБ); подготовка — `scripts/qwen4/init-qwen4-models.sh` | `/opt/models/Qwen4-35B-A3B-GGUF/` → `/models/…` |
 | Expert-profile Qwen4 | нейтральный 40×256 STRP-профиль (генерируется в образе) | `/opt/strata/data/expert-profile-40x256.bin` |
 | Конфиги и лаунчер Strata | контейнерная копия конфига Qwen4 и лаунчер с RAM-гейтом | `router/strata/` → `/app/strata/` |
 
-Модели и артефакты в Git не добавляются; все маунты — read-only.
+Модели и артефакты в Git не добавляются; маунты весов — read-only
+(`/opt/models:/models:ro`); единственный rw-маунт — `/opt/models/cache`
+(дисковый ярус кэша разговоров basalt).
 
 ### Выходы
 
@@ -135,6 +141,7 @@ Dockerfile, compose-файлы и конфигурации движков.
 | :--- | :--- | :--- |
 | Лог роутера и движков | старт/останов движков, decode- и admission-строки Strata, причины отказов RAM-гейта | stdout контейнера: `docker logs llama-swap` |
 | Файл-лог движка Strata Qwen4 | внутренний лог движка (маунта на хост нет) | `docker exec llama-swap cat /opt/strata/strata-qwen4-strata.log` |
+| Дисковый кэш разговоров basalt | парковки сессий `<hex>-<hex>.bcs` (бюджет 64 ГиБ, очередь записи 8 ГиБ) | `/opt/models/cache/` (rw-маунт в контейнер) |
 | Снапшот P2P-настроек | бэкап GRUB и патченных модулей | `scripts/nvidia-p2p/p2p-snapshot.sh` |
 
 ## Работа с автоматизацией
@@ -144,12 +151,14 @@ Dockerfile, compose-файлы и конфигурации движков.
 1. Docker Engine 24+ с Compose, поддерживающим `include`; NVIDIA Container
    Toolkit; драйвер хоста — патченные open-модули `615.71.09-p2p`
    (`docs/NVIDIA_P2P.md`, без них NInfer TP=2 работает на host-staged copies).
-2. Две GPU по 16+ GiB VRAM и ~59 GiB RAM. Qwen4-basalt держит ~6.4 GiB
-   page-locked RAM + 13 GiB VRAM на GPU0; Strata Q6 — pinned RAM/SSD-тир
+2. Две GPU по 16+ GiB VRAM и ~59 GiB RAM. Qwen4-basalt v0.8.0 в peer-режиме
+   занимает обе карты (~13.5 GiB GPU0 + ~12.9 GiB GPU1) и ~6.1 GiB RAM;
+   Strata Q6 — pinned RAM/SSD-тир
    экспертов, RAM-гейт 20 GiB — двух тяжёлых бэкендов одновременно не хватает,
    отсюда последовательный доступ.
 3. Артефакты моделей на хосте (см. «Источники данных»):
-   `./router/fetch-model.sh` для NInfer, `/opt/models/Qwen4-35B-A3B-Basalt/`
+   `./router/fetch-model.sh` для NInfer, `/opt/models/Qwen4-35B-A3B-Basalt-20261215/`
+   (прод-пак; прежний `/opt/models/Qwen4-35B-A3B-Basalt/` — для отката)
    и `Qwen4-35B-A3B-GGUF/prepared/` (скрипт `init-qwen4-models.sh`).
 4. Сборка образа: `docker compose build llama-swap` (образ ~6.3 GB).
    Стадии сборки берут исходники из additional contexts
@@ -217,7 +226,7 @@ curl -s http://localhost:8080/v1/models | tr ',' '\n' | grep '"id"'   # три I
 | ID | Имя в UI | Движок | Артефакт | Контекст | Reasoning-словарь |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `qwen3.8-27b` | Qwen 3.8 27b NVFP4 | NInfer TP=2 v0.16.11 | `.ninfer` (QUASAR-QAT NVFP4 + DFlash2-драфтер) | 196608 | `none\|minimal\|low\|medium\|high\|xhigh\|max\|adaptive` (`high`/`max`/`adaptive`→`xhigh`, `minimal`→`low`) |
-| `qwen4-35b-a3b-basalt` | Qwen4 35B A3B NVFP4 (basalt) | basalt main `a942f448` | `.basalt` NVFP4 (old-form) | 262144 | `none\|low\|medium\|high\|max` (`xhigh`=max, `off`=none) |
+| `qwen4-35b-a3b-basalt` | Qwen4 35B A3B NVFP4 (basalt) | basalt v0.8.0 `bb70ebecd4` | `.basalt` NVFP4 (34.4 ГБ, 20261215) | 1048576 | `none\|low\|medium\|high\|max` (`xhigh`=max, `off`=none) |
 | `qwen4-35b-a3b-strata` | Qwen4 35B A3B Q6_K_XL (strata) | Strata 0.2.28 (0.1.75.0) | UD-Q6_K_XL trunk+pack, engram Q8_0 | 262144 | `off\|low\|high\|xhigh` (`medium`→high) |
 
 Колонка «Имя в UI» — поле `name` в конфиге llama-swap, видно в UI и
@@ -248,14 +257,17 @@ template v22.5 (thinking + `medium` без системной инструкци
 Нюансы Qwen4: поле `model` в ответе — alias из конфига, llama-swap его не
 переписывает; `structured output + tools` у basalt/strata возвращает 200
 (у llama.cpp было бы 400); `reasoning_effort` числом — 400 у basalt/strata;
-`logit_bias` — 400 у basalt. llama.cpp в прод не идёт (эталон, тикет 08).
+`logit_bias` — 400 у basalt. llama.cpp в прод не идёт (эталон — тикет 08
+карты `qwen4-deployment`).
 
 ### Sampling
 
 Серверный дефолт движка, клиентские поля его перекрывают: у NInfer —
 mode-aware пресет движка (thinking `1.0/0.95/20/0/0`, non-thinking
-`0.7/0.80/20/0/1.5`), у Strata — пресет движка. llama-swap правит тело
-запроса только `stripParams: repetition_penalty` (на всех трёх).
+`0.7/0.80/20/0/1.5`), у Strata — пресет движка, у basalt v0.8.0 — гайдовский
+thinking-набор как дефолт движка, non-thinking-набор — на стороне клиента
+(например `compat.extraBody` у omp). llama-swap правит тело запроса только
+`stripParams: repetition_penalty` (на всех трёх).
 
 Безопасное подмножество (работает на NInfer и Strata; полная таблица —
 ADR-0006, сводка — `docs/research/0013`): `temperature` `[0,1]`,
@@ -285,7 +297,7 @@ choice).
 | Бэкенд | Холодный старт (платит первый запрос) |
 | :--- | :--- |
 | NInfer `qwen3.8-27b` | ~6–7 c (прелоадится на старте контейнера) |
-| basalt `qwen4-35b-a3b-basalt` | 8–25 c |
+| basalt `qwen4-35b-a3b-basalt` | ~7–16 c (веса 6.8–9.9 c) |
 | Strata `qwen4-35b-a3b-strata` | 18–29 c |
 
 При отказе (нехватка RAM, сбой движка) strata-ID даёт быстрый `500 upstream
@@ -358,15 +370,29 @@ llama.cpp в прод не идут (замеры — `docs/benchmarks.md`, ре
 (красная линия 512 MiB), pinned-эксперты + PLE на SSD. Логи — stdout
 контейнера и файл-лог движка внутри него (`docs/runbook-qwen4.md`).
 
-## Движок basalt (Qwen4 NVFP4) — `qwen4-35b-a3b-basalt`
+## Движок basalt v0.8.0 (Qwen4 NVFP4) — `qwen4-35b-a3b-basalt`
 
-basalt `main` (форк Strata, пин `a942f448` — фикс #1540) — однокарточный
-движок Qwen4: `--gpu 0 --kv int8 --max-context 262144 --vision dynamic
---max-running 1`. Пак `.basalt` v2 (46.2 ГБ, old-form): эксперты NVFP4,
-dense Q6_K, PLE-таблица Q8_0 внутри файла читается с SSD, MTP/DFlash2.
-Каталог `/opt/basalt/{bin,data,serve,tools,.venv}` — бинарник ищет install
-root над собой. Замеры: 9.4–10.5k tok/s prefill, 171–189 decode до 256K,
-GPU1 не задействована (`docs/benchmarks.md`).
+basalt v0.8.0 (форк Strata, тег `v0.8.0` = `bb70ebecd4`) — движок Qwen4 в
+peer-режиме на двух картах: `--gpu 0,1 --gpu-mode peer --peer-reserve-mib
+1024 --kv nvfp4 --max-context 1048576 --reasoning-budget-tokens 262144
+--vision dynamic --max-running 2 --ple-io direct --ram-reserve-mib
+10240`. Потолок вывода по гайду Qwen4: reasoning 262144 — дефолтный потолок
+движка, final response (≤ 131072) — на стороне клиентов (`max_tokens`;
+ADR-0013, дополнение). Main — недисплейная GPU0, peer —
+дисплейная GPU1. Официальный NVFP4-пак `.basalt` (34.4 ГБ, 20261215):
+DFlash 2 и динамический vision-энкодер (sidecar `basalt-vision`); старый
+old-form пак 46.2 ГБ сохранён на диске для отката. `--gpu-plan` на 1048576
+даёт `fits` (все 10 240 экспертов в VRAM, два слота); запасной `--kv int8`
+— 677888 при двух слотах.
+
+Парковка сессий: RAM-ярус 28 GiB / 14 разговоров, порог свободной RAM
+10 GiB, дисковый ярус 64 GiB в rw-маунте `/opt/models/cache` — сессии
+переживают перезапуск движка без полного prefill. Каталог
+`/opt/basalt/{bin,data,serve,tools,.venv}` — бинарник ищет install root над
+собой. Приёмка 2026-12-18: два потока по 262 485 токенов — prefill
+9.7/10.3 c, TTFT 10.4/20.1 c; 1M-промпт — needle на ~524k, decode
+67.2 tok/s; min free GPU1 721–734 MiB, GPU0 635–657 MiB
+(`docs/benchmarks.md`, ADR-0013).
 
 ## Диагностика и красные линии
 
@@ -380,8 +406,9 @@ free -m
 ```
 
 - Красная линия VRAM: ≥ 512 MiB свободной VRAM на дисплейной GPU1 под пиковой
-  нагрузкой. Верификационный цикл автомата держал минимум 710 MiB; на
-  NInfer-профиле
+  нагрузкой. Приёмка basalt v0.8.0 (2026-12-18, peer, ctx 1M) держала минимум
+  721 MiB на GPU1 и 635 MiB на GPU0; верификационный цикл автомата — минимум
+  710 MiB; на NInfer-профиле
   под долгими диалогами в device-state слотах + 90k-префиллами зафиксирован
   провал до 19 MiB — нарушение принято как документированный регресс текущего
   профиля (`docs/research/0010`, H10; `docs/adr/0005`). Запас над линией мал —

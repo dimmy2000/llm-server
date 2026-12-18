@@ -2,19 +2,20 @@
 
 Docker-стек локального LLM-инференса: публичный вход `http://localhost:8080`
 занимает шов `model-hooks` (ADR-0010), за ним — единый маршрутизатор llama-swap
-(`127.0.0.1:8081`) с двумя взаимоисключающими движками-«детьми» в одном
-контейнере роутера (образ `router:v265-capy0.16.11-strata1`) — NInfer и Strata —
-на двух NVIDIA GPU по 16 ГиБ. Публичный контракт — три model-ID:
-`qwen3.8-27b` (NInfer), `qwen4-35b-a3b-basalt` (basalt, одна карта) и
-`qwen4-35b-a3b-strata` (Strata 0.2.28, две карты). Топология
-безпрофильная (ADR-0009): три прямые `cmd`-модели в одной дефолтной
-exclusive-группе. Переключения как отдельного действия нет: любой запрос к
-любому из трёх ID сам приводит систему в нужное состояние (автоматический
-swap, ADR-0008); доступ строго последовательный — ровно один бэкенд
-резидентен. Решения — ADR-0006 (роутер, контракт reasoning), ADR-0008
-(Strata сейчас) и ADR-0007 (superseded; первоисточник размеров и контракта
-strata-ID), ADR-0009 (безпрофильная топология) и ADR-0010 (трансформ-шов
-`model-hooks` перед маршрутизатором).
+(`127.0.0.1:8081`) с тремя взаимоисключающими движками-«детьми» в одном
+контейнере роутера (образ `llm-server/router:v265-capy0.16.11-qwen4`) —
+NInfer, basalt и Strata — на двух NVIDIA GPU по 16 ГиБ. Публичный контракт —
+три model-ID: `qwen3.8-27b` (NInfer), `qwen4-35b-a3b-basalt` (basalt v0.8.0,
+peer на двух картах) и `qwen4-35b-a3b-strata` (Strata 0.2.28, две карты).
+Топология безпрофильная (ADR-0009): три прямые `cmd`-модели в одной
+дефолтной exclusive-группе. Переключения как отдельного действия нет:
+любой запрос к любому из трёх ID сам приводит систему в нужное состояние
+(автоматический swap, ADR-0008); доступ строго последовательный — ровно
+один бэкенд резидентен. Решения — ADR-0006 (роутер, контракт reasoning),
+ADR-0008 (Strata сейчас) и ADR-0007 (superseded; первоисточник размеров и
+контракта strata-ID), ADR-0009 (безпрофильная топология) и ADR-0010
+(трансформ-шов `model-hooks` перед маршрутизатором); Qwen4-basalt —
+ADR-0013.
 
 ## Language
 
@@ -22,8 +23,8 @@ strata-ID), ADR-0009 (безпрофильная топология) и ADR-0010
 llama-swap: процесс, который принимает запросы от шва на `127.0.0.1:8081`,
 держит конфигурацию
 публичных model-ID и запускает нужный движок как дочерний процесс. Один
-контейнер (`llama-swap`, образ `router:v265-capy0.16.11-strata1` из
-`router/Dockerfile`) с двумя движками внутри (NInfer, Strata).
+контейнер (`llama-swap`, образ `llm-server/router:v265-capy0.16.11-qwen4` из
+`router/Dockerfile`) с тремя движками внутри (NInfer, basalt, Strata).
 _Avoid_: прокси, шлюз, бэкенд
 
 **Шов**:
@@ -37,8 +38,8 @@ _Avoid_: прокси, middleware, firewall
 
 **Движок**:
 Программа, которая держит модель в VRAM и обрабатывает запросы: `ninfer-serve`,
-`engine/strata` — оба запускаются llama-swap как дочерние процессы через
-`cmd` в роутер-контейнере. Strata стартует по запросу к
+`basalt serve`, `engine/strata` — все запускаются llama-swap как дочерние
+процессы через `cmd` в роутер-контейнере. Strata стартует по запросу к
 strata-ID и останавливается вытеснением или PowerOff в UI (ADR-0008).
 Движки никогда не работают параллельно (дефолтная exclusive-группа,
 последовательный доступ).
@@ -57,13 +58,17 @@ Display-имя модели (поле `name` в конфиге llama-swap, ви�
 
 **Qwen4-35B-A3B**:
 MoE-модель (35B/3B актив., 256 экспертов top-8, +engram 20B, MTP, Vision,
-1M-контекст), запускается у нас в двух движках: basalt (одна карта, NVFP4)
-и Strata 0.2.28 (две карты, GGUF Q6_K_XL). Контекст прода — 262144 (256K).
+1M-контекст), запускается у нас в двух движках: basalt v0.8.0 (peer на двух
+картах, NVFP4) и Strata 0.2.28 (две карты, GGUF Q6_K_XL). Контексты прода:
+basalt — 1048576 (1M), Strata — 262144 (256K).
 _Avoid_: Qwen3.8, strata-iq3/iq2
 
 **basalt**:
-однокарточный движок Qwen4 (форк Strata, `jesdga95/basalt`), пак `.basalt`
-v2 с PLE-таблицей внутри файла (чтение с SSD), GPU1 не задействует.
+движок Qwen4 в peer-режиме на двух картах (форк Strata, `jesdga95/basalt`,
+тег `v0.8.0`): main — GPU0, peer — GPU1; пак `.basalt` NVFP4 (34.4 ГБ) с
+PLE-таблицей внутри файла (чтение с SSD), `nvfp4` KV, два слота. Потолок
+вывода по гайду Qwen4: reasoning 262144 (`--reasoning-budget-tokens`),
+final response — на стороне клиентов (ADR-0013, дополнение).
 
 **Strata 0.2.28**:
 движок Qwen4 GGUF-пути (Unsloth trunk-view + pack + engram Q8_0), две карты
@@ -85,7 +90,7 @@ thinking — `chat_template_kwargs: {"enable_thinking": false}`; уровень 
 (top-level или в kwargs; NInfer сводит `high`/`max`/`adaptive` → `xhigh`,
 `minimal` → `low`). Top-level `none` выключает thinking на NInfer.
 Невалидное значение или число → `400` (NInfer, `invalid_template_option`).
-Словарь Strata — своя четверка `none|low|medium|high`.
+Словарь Strata — своя четверка `off|low|high|xhigh` (`medium` → high).
 _Avoid_: уровень reasoning, режим reasoning
 
 **Безопасное подмножество**:
@@ -93,7 +98,7 @@ _Avoid_: уровень reasoning, режим reasoning
 ADR-0006): sampling-поля в переносимых диапазонах (`top_k` не 0),
 `reasoning_effort` из словаря движка (NInfer:
 `none|minimal|low|medium|high|xhigh|max|adaptive`, Strata:
-`none|low|medium|high`; число → `400`),
+`off|low|high|xhigh`; число → `400`),
 `chat_template_kwargs.{enable_thinking, preserve_thinking}` (bool). Вне
 подмножества: `repetition_penalty` (стрипается llama-swap), `top_k: 0`,
 NInfer-несовместимые фичи.
@@ -102,7 +107,10 @@ _Avoid_: общий словарь, контракт sampling
 **Пресет sampling**:
 Серверный дефолт сэмплирования, живущий в `cmd` движка: mode-aware пресет
 NInfer (thinking `1.0/0.95/20/0/0`, non-thinking `0.7/0.80/20/0/1.5`),
-пресет движка Strata. Поля запроса его перекрывают.
+пресет движка Strata, у basalt v0.8.0 дефолт движка — гайдовский
+thinking-набор, non-thinking-набор — на стороне клиента. Поля запроса его
+перекрывают. Серверный потолок reasoning 262144
+(`--reasoning-budget-tokens`, ADR-0013, дополнение).
 _Avoid_: режим сэмплирования, setParamsByID
 
 **RAM-гейт**:
@@ -125,7 +133,8 @@ _Avoid_: веса, чекпоинт, модель
 _Avoid_: утилизация, utilization
 
 **Полоса**:
-Один одновременно активный запрос у движка при `--max-concurrency N`: decode
-у двух полос идёт параллельно, но префиллы сериализуются. Число полос не
-равно числу запросов — лишние встают в очередь движка.
+Один одновременно активный запрос у движка (`--max-concurrency N` у NInfer,
+`--max-running N` у basalt; у basalt v0.8.0 слотов два): decode у двух полос
+идёт параллельно, но префиллы сериализуются. Число полос не равно числу
+запросов — лишние встают в очередь движка.
 _Avoid_: lane, конкурентный запрос

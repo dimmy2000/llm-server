@@ -9,7 +9,7 @@ graph TD
     B --> C{"Какой ID запрошен?"}
 
     C -- "qwen3.8-27b" --> E["NInfer: ninfer-serve TP=2 (две карты)"]
-    C -- "qwen4-35b-a3b-basalt" --> F["basalt serve: Qwen4 NVFP4 (одна карта, GPU0)"]
+    C -- "qwen4-35b-a3b-basalt" --> F["basalt serve: Qwen4 NVFP4 v0.8.0 (peer: main GPU0 + GPU1)"]
     C -- "qwen4-35b-a3b-strata" --> G["strata-launch.sh (cmd без shell)"]
     G --> H{"RAM-гейт: MemAvailable >= 20 GiB?"}
     H -- "нет" --> I["Быстрый отказ 500, причина в логах контейнера"]
