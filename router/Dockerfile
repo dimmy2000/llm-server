@@ -1,5 +1,5 @@
 # Единый образ-оркестратор: llama-swap v265 + движки-дети (NInfer TP=2
-# v0.16.11 из capy-flash, basalt main для Qwen4, Strata 0.2.28). llama.cpp и
+# v0.16.11 из capy-flash, basalt v0.8.0 для Qwen4, Strata 0.2.28). llama.cpp и
 # Strata 0.1.45 из образа убраны (ADR-0012): Qwen3.8 strata-ID удалены,
 # Qwen4 идёт basalt/strata.
 #
@@ -21,22 +21,24 @@
 # Strata 0.2.28 собирается на стадии strata-build из дерева 0.2.28
 # (additional context strata-src = /opt/strata-0.2.28): upstream-раскладка
 # сдвинулась в engine/ + terminal/ (0.2.16). basalt собирается на стадии
-# basalt-build из main (>= 97c1041, фикс #1540). В образ идут только
+# basalt-build из релизного тега v0.8.0. В образ идут только
 # бинарники + serve/tools/venv; веса — маунты compose (RO /opt/models).
 
 # ------------------------------------------------------------------ basalt
-# Стадия basalt: devel-образ с nvcc (та же база, что у Strata). Пин — main
-# a942f448 (v0.7.0+фиксы): на релизе v0.7.0 наш old-form пак (BF16-hc) теряет
-# хвост длинных промптов (issue #1540).
+# Стадия basalt: devel-образ с nvcc (та же база, что у Strata). Пин — тег
+# v0.8.0: поддержка нового NVFP4-пака Qwen4, peer/nvfp4 KV, DFlash 2
+# и vision (динамический энкодер в движке + sidecar basalt-vision).
 FROM nvidia/cuda:13.0.0-devel-ubuntu24.04 AS basalt-build
-ARG BASALT_GIT_REF=a942f4483074
+ARG BASALT_GIT_REF=v0.8.0
 RUN apt-get update && apt-get install -y --no-install-recommends \
         build-essential ca-certificates cmake ninja-build git python3 python3-venv \
     && rm -rf /var/lib/apt/lists/*
-RUN git clone --filter=blob:none https://github.com/jesdga95/basalt /opt/basalt-src \
-    && git -C /opt/basalt-src checkout --detach ${BASALT_GIT_REF} \
+RUN git clone --filter=blob:none --depth 1 --branch ${BASALT_GIT_REF} \
+        https://github.com/jesdga95/basalt /opt/basalt-src \
+    && test "$(git -C /opt/basalt-src describe --tags --exact-match HEAD)" = "${BASALT_GIT_REF}" \
     && cmake -G Ninja -S /opt/basalt-src -B /opt/basalt-src/build \
          -DCMAKE_BUILD_TYPE=Release -DBASALT_MODELS=qwen4exp \
+         -DBASALT_PYTHON_ENV=OFF \
          -DCMAKE_CUDA_ARCHITECTURES=120 \
     && cmake --build /opt/basalt-src/build -j"$(nproc)"
 
@@ -149,15 +151,22 @@ RUN curl -fsSL -o /tmp/ninfer.tar.gz \
 COPY ninfer/qwen38-fixed-v22.5.jinja /opt/ninfer/chat_templates/qwen3_8_fixed_v22.5.jinja
 
 # basalt: дерево целиком (бинарник ищет install root = каталог над собой —
-# data/profiles для экспертного профиля qwen4exp-40x256, .venv для serve).
+# data/profiles для экспертного профиля qwen4exp-40x256, .venv для serve,
+# sidecar basalt-vision рядом в bin/). pyproject.toml и uv.lock нужны
+# serve.doctor (проверка версий пакетов перед стартом); зависимости из
+# pyproject.toml ставятся в venv системного python3 образа.
 COPY --from=basalt-build /opt/basalt-src/bin /opt/basalt/bin
 COPY --from=basalt-build /opt/basalt-src/data /opt/basalt/data
 COPY --from=basalt-build /opt/basalt-src/serve /opt/basalt/serve
 COPY --from=basalt-build /opt/basalt-src/tools /opt/basalt/tools
-COPY --from=basalt-build /opt/basalt-src/requirements.txt /opt/basalt/requirements.txt
+COPY --from=basalt-build /opt/basalt-src/pyproject.toml /opt/basalt/pyproject.toml
+COPY --from=basalt-build /opt/basalt-src/uv.lock /opt/basalt/uv.lock
 RUN python3 -m venv /opt/basalt/.venv \
     && /opt/basalt/.venv/bin/pip install --no-cache-dir --upgrade pip \
-    && /opt/basalt/.venv/bin/pip install --no-cache-dir -r /opt/basalt/requirements.txt
+    && python3 -c "import tomllib; print('\n'.join(tomllib.load(open('/opt/basalt/pyproject.toml','rb'))['project']['dependencies']))" \
+         > /tmp/basalt-requirements.txt \
+    && /opt/basalt/.venv/bin/pip install --no-cache-dir -r /tmp/basalt-requirements.txt \
+    && rm -f /tmp/basalt-requirements.txt
 
 # Strata 0.2.28: движки + serve + control + data + venv. Рядом с basalt;
 # старые strata-ID и Strata 0.1.45 из образа удалены (ADR-0012).

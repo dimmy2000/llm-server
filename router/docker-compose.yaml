@@ -49,6 +49,11 @@ services:
       NVIDIA_DRIVER_CAPABILITIES: compute,utility
     volumes:
       - /opt/models:/models:ro
+      # Дисковый ярус кэша разговоров basalt (--conversation-cache-disk-mib,
+      # тикет 04 карты qwen4-basalt-v080-peer): каталог хоста монтируется rw
+      # отдельным маунтом, чтобы /opt/models оставался ro для весов; движок
+      # пишет сюда парковки сессий и читает их после перезапуска.
+      - /opt/models/cache:/opt/models/cache:rw
       # Веса/артефакты Qwen4-Strata — подготовленные trunk/pack и engram лежат
       # в /opt/models (маунт /models выше); данных /opt/strata/data на хосте
       # больше нет: нейтральный профиль экспертов 40x256 генерируется в образе.
