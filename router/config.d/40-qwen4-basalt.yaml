@@ -1,7 +1,7 @@
-# Qwen4-35B-A3B — basalt v0.8.0 NVFP4, peer на двух картах (GPU0 main +
-# GPU1 peer). Решение владельца 2026-12-07 (карта qwen4-deployment, тикет 11):
-# в прод идут basalt и strata Q6; 2026-12-18 basalt переведён на v0.8.0,
-# новый NVFP4-пак и peer/nvfp4 (карта qwen4-basalt-v080-peer, тикет 03).
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mostlygeek/llama-swap/refs/heads/main/config-schema.json
+#
+# qwen4-35b-a3b-basalt — единственная публичная модель (ADR-0014): basalt
+# v0.8.0 NVFP4, peer на двух картах (GPU0 main + GPU1 peer).
 #
 # basalt — дочерний процесс llama-swap (cmd без shell); serve-cpp exec'ает
 # свой Python-сервер, PID остаётся тем же. main — недисплейная GPU0, peer —
@@ -10,19 +10,20 @@
 #
 # Артефакт — официальный NVFP4-пак Qwen4-35B-A3B-Basalt-20261215
 # (34.4 ГБ, SHA-256 09bc931b…); старый old-form пак 46.2 ГБ остаётся на
-# хосте нетронутым. --kv nvfp4; --max-context 1048576 выбран по --gpu-plan
-# тикета 02 (verdict fits: все 10240 экспертов в VRAM, два слота); при
-# отказе nvfp4 — int8 с пересмотром max-context (запасной план — 677888).
-# --ple-io direct (таблица PLE с SSD); --max-running 2 (два слота).
-# Парковка сессий (тикет 04): RAM-ярус 28 GiB на 14 разговоров, страховочный
-# порог свободной физической RAM 10 GiB, дисковый ярус 64 GiB с очередью
-# записи 8 GiB в /opt/models/cache (rw-маунт, см. docker-compose.yaml).
+# хосте нетронутым как точка отката. --kv nvfp4; --max-context 1048576
+# выбран по --gpu-plan (verdict fits: все 10240 экспертов в VRAM, два
+# слота); при отказе nvfp4 — int8 с пересмотром max-context (запасной
+# план — 677888). --ple-io direct (таблица PLE с SSD); --max-running 2
+# (два слота). Парковка сессий: RAM-ярус 28 GiB на 14 разговоров,
+# страховочный порог свободной физической RAM 10 GiB, дисковый ярус 64 GiB
+# с очередью записи 8 GiB в /opt/models/cache (rw-маунт, см.
+# docker-compose.yaml).
 # Reasoning-словарь: none|low|medium|high|max (xhigh=max, off=none);
 # невалидное/число → 400. Tools: auto/required/named исполняются; structured
 # output работает и вместе с tools. Повторения/лишние поля игнорируются,
 # logit_bias → 400.
 # Потолок вывода по официальному гайду Qwen4 (HF-карточка + Unsloth Usage
-# Guide, сверено 2026-12-18, тикет 08): reasoning ≤ 262144 — дефолтный флаг
+# Guide, сверено 2026-12-18): reasoning ≤ 262144 — дефолтный флаг
 # --reasoning-budget-tokens 262144, применяется к запросам, пропустившим
 # бюджет (явный бюджет запроса его переопределяет; при малом max_tokens
 # движок сам урезает thinking до остатка комнаты). Серверного потолка
@@ -56,6 +57,12 @@ models:
       --conversation-cache-disk-queue-mib 8192
       --conversation-cache-dir /opt/models/cache
       --alias qwen4-35b-a3b-basalt
+      # DNS-rebinding guard basalt по умолчанию отвечает только на loopback
+      # имена; LAN-клиенты по имени хоста (Host: dimmy-server) получают 403.
+      # Разрешаем имя машины явно; IP-Host проходит и так. Значение привязано
+      # к имени этого хоста: при переезде на машину с другим hostname заменить,
+      # иначе LAN-клиенты по имени получат 403.
+      --allowed-host dimmy-server
       --host 127.0.0.1
       --port ${PORT}
     proxy: http://127.0.0.1:${PORT}
@@ -66,4 +73,6 @@ models:
       tools: true
       context: 1048576
     filters:
+      # basalt игнорирует repetition_penalty; стрипаем, чтобы клиентское поле
+      # не влияло на запрос.
       stripParams: "repetition_penalty"

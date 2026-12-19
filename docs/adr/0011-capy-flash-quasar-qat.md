@@ -1,6 +1,7 @@
 # ADR-0011: NInfer capy-flash v0.16.11 и артефакт QUASAR-QAT для qwen3.8-27b
 
-Status: accepted (2026-12-04).
+Status: accepted (2026-12-04); superseded by ADR-0014 (2026-12-19) — движок
+NInfer и модель `qwen3.8-27b` выведены, решение историческое.
 
 Связано: ADR-0003 (профиль NInfer), ADR-0006 (контракт бэкенда),
 ADR-0009 (безпрофильная топология).

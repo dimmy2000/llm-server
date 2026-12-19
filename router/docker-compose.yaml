@@ -1,38 +1,26 @@
 services:
-  # Сервис без ключа `profiles:` — поднимается всегда, в т.ч. при вызове с
-  # любым `--profile`. Движков-детей три (NInfer, basalt Qwen4, Strata 0.2.28
-  # Qwen4): выбор — автоматически по запрошенному ID, профилей llama-swap нет
-  # (ADR-0009, ADR-0012, см. config.yaml).
+  # Сервис без ключа `profiles:` — поднимается всегда. Движок-ребёнок один —
+  # basalt v0.8.0 (Qwen4-35B-A3B NVFP4): публичный ID
+  # `qwen4-35b-a3b-basalt`, профилей llama-swap нет (ADR-0014).
   #
   # Имя контейнера — `llama-swap`: по нему работают `docker logs/exec/restart
   # llama-swap` и UI llama-swap.
   llama-swap:
-    image: llm-server/router:v265-capy0.16.11-qwen4
+    image: llm-server/router:v265-basalt0.8.0
     build:
       context: .
       dockerfile: Dockerfile
-      # Исходники Strata для build-стадии Dockerfile (upstream checkout с
-      # движком в /opt/strata); в образ идут только бинарники и serve/.
-      additional_contexts:
-        - strata-src=/opt/strata-0.2.28
-        # Путь — относительно каталога этого compose-файла (router/).
-        - qwen4-tokenizer=qwen4-tokenizer
       args:
         LLAMA_SWAP_VERSION: v265
         LLAMA_SWAP_ASSET: llama-swap_265_linux_amd64.tar.gz
         LLAMA_SWAP_SHA256: cb1f9a94be05afa129d3c17868f1dd2ca710b919333c7b868239dc31575dcfa1
-        NINFER_VERSION: v0.16.11
-        NINFER_ASSET: capy-flash-v0.16.11-linux-x86_64-sm120a-ubuntu26.04.tar.gz
-        NINFER_SHA256: 966cadf0786cfee4e6c37b3cee0af1f10044804fe14309618e99743483ca6596
-        CUDA_ARCHITECTURES: "120"
     container_name: llama-swap
     ports:
-      # Публичный вход :8080 занимает model-hooks (ADR-0010); роутер остаётся
-      # доступен локально для отладки и UI llama-swap.
-      - "127.0.0.1:8081:8080"
-    # Page-locked память движков (NInfer-веса, Strata-эксперты 47/36 ГиБ):
-    # без ulimit memlock=-1 движок Strata падает на mlock (требование
-    # upstream /opt/strata/Dockerfile).
+      # Публичный вход llama-swap (шов model-hooks удалён, ADR-0014): один ID
+      # доступен по локальной сети, UI и API — на том же порту.
+      - "8080:8080"
+    # Page-locked RAM basalt (парковка разговоров, checkpoint-pool): без
+    # ulimit memlock=-1 mlock упирается в лимит процесса.
     ulimits:
       memlock:
         soft: -1
@@ -49,44 +37,11 @@ services:
       NVIDIA_DRIVER_CAPABILITIES: compute,utility
     volumes:
       - /opt/models:/models:ro
-      # Дисковый ярус кэша разговоров basalt (--conversation-cache-disk-mib,
-      # тикет 04 карты qwen4-basalt-v080-peer): каталог хоста монтируется rw
-      # отдельным маунтом, чтобы /opt/models оставался ro для весов; движок
-      # пишет сюда парковки сессий и читает их после перезапуска.
+      # Дисковый ярус кэша разговоров basalt (--conversation-cache-disk-mib):
+      # каталог хоста монтируется rw отдельным маунтом, чтобы /opt/models
+      # оставался ro для весов; движок пишет сюда парковки сессий и читает их
+      # после перезапуска.
       - /opt/models/cache:/opt/models/cache:rw
-      # Веса/артефакты Qwen4-Strata — подготовленные trunk/pack и engram лежат
-      # в /opt/models (маунт /models выше); данных /opt/strata/data на хосте
-      # больше нет: нейтральный профиль экспертов 40x256 генерируется в образе.
-      # Лаунчер (RAM-гейт) и контейнерные конфиги Strata — с хоста: правка
-      # переживает restart контейнера, пересборка не нужна.
-      - ./strata:/app/strata:ro
       - ./config.yaml:/app/config.yaml:ro
       - ./config.d:/app/config.d:ro
-    restart: unless-stopped
-
-  # model-hooks — трансформ-шов перед роутером (ADR-0010): tool_choice
-  # forced→auto и даунгрейд reasoning_effort под малый max-бюджет для
-  # qwen3.8-27b. Семантика, конфиг и проверка — model-hooks/README.md.
-  model-hooks:
-    image: llm-server/model-hooks:v1
-    build:
-      context: ./model-hooks
-      dockerfile: Dockerfile
-      args:
-        VERSION: v1
-    container_name: model-hooks
-    depends_on:
-      llama-swap:
-        condition: service_healthy
-    ports:
-      - "8080:8080"
-    volumes:
-      # Конфиг с хоста: правка + `docker kill -s HUP model-hooks` без пересборки.
-      - ./model-hooks/hooks.json:/etc/modelhooks/config.json:ro
-    healthcheck:
-      test: ["CMD", "/modelhooks", "--healthcheck"]
-      interval: 10s
-      timeout: 3s
-      retries: 3
-      start_period: 5s
     restart: unless-stopped

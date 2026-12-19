@@ -1,13 +1,10 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mostlygeek/llama-swap/refs/heads/main/config-schema.json
 #
-# Единая точка входа: три прямые cmd-модели — qwen3.8-27b (NInfer TP=2,
-# config.d/20-ninfer.yaml), qwen4-35b-a3b-basalt (basalt, config.d/40-qwen4-basalt.yaml)
-# и qwen4-35b-a3b-strata (Strata 0.2.28 GGUF, config.d/50-qwen4-strata.yaml).
-# Профилей и пинов нет (ADR-0009, ADR-0012): все модели живут в одной дефолтной
-# exclusive-группе v265 и переключаются автоматически по запросам (swap: старт
-# целевого процесса после выхода вытесненных, порядок unload→start
-# гарантирован). Ручных действий нет. /v1/models всегда показывает три рабочих
-# ID — 404-ловушек нет.
+# Единая точка входа: одна прямая cmd-модель — qwen4-35b-a3b-basalt
+# (basalt v0.8.0, config.d/40-qwen4-basalt.yaml). Профилей и пинов нет
+# (ADR-0009, ADR-0014): модель живёт в дефолтной exclusive-группе v265 и
+# поднимается автоматически по запросу. /v1/models всегда показывает
+# единственный рабочий ID — 404-ловушек нет.
 #
 # Sampling и reasoning клиент задаёт сам (ADR-0006).
 #
@@ -21,13 +18,11 @@ logLevel: info
 logToStdout: both
 sendLoadingState: false   # баннер стримится только в reasoning_content, потребителей нет (issues/13, ADR-0006)
 
-# NInfer (qwen3.8-27b) прелоадится на старте: публичный ID есть сразу.
-# Ожидаемо в старте: `[ERROR] failed to preload model qwen3.8-27b: status
-# 404` — у движка нет warmup-эндпоинта, прелоад при этом запускает и
-# прогревает его (issues/12, ADR-0006). globalTTL не задаём (0 — движок не
-# выгружается по простоям); `status: unloaded` в /v1/models — косметика v265,
-# реальное состояние — /health upstream-порта.
+# basalt прелоадится на старте: публичный ID есть сразу, первый запрос не
+# платит загрузку весов (~7–16 c). У basalt есть /health, поэтому
+# косметической 404-строки прелоада (как у прежнего NInfer) нет.
+# globalTTL не задаём (0 — движок не выгружается по простоям).
 hooks:
   on_startup:
     preload:
-      - qwen3.8-27b
+      - qwen4-35b-a3b-basalt
