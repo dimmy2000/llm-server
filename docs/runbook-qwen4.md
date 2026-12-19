@@ -1,39 +1,36 @@
-# Runbook: Qwen4-35B-A3B (basalt v0.8.0 / Strata 0.2.28)
+# Runbook: Qwen4-35B-A3B на basalt v0.8.0
 
-[Назад](../README.md) · ADR-0012 · ADR-0013
+[Назад](../README.md) · ADR-0013 · ADR-0014
 
-Три модели на `:8080` (шов `model-hooks` → llama-swap `:8081`):
+Одна модель на `:8080` (llama-swap → basalt; шва `model-hooks` больше нет):
 
 | ID | Движок | Контекст | Карты | Холодный старт |
 | :--- | :--- | :--- | :--- | :--- |
-| `qwen3.8-27b` | NInfer TP=2 v0.16.11 | 196608 | 2 (P2P) | ~7–9 c |
-| `qwen4-35b-a3b-basalt` | basalt v0.8.0 `bb70ebecd4` | 1048576 | 2 (peer: main GPU0 + peer GPU1) | ~7–16 c |
-| `qwen4-35b-a3b-strata` | Strata 0.2.28 GGUF Q6 | 262144 | 2 (layer split) | ~18–29 c |
+| `qwen4-35b-a3b-basalt` | basalt v0.8.0 `bb70ebecd4` | 1048576 | 2 (peer: main GPU0 + peer GPU1) | ~7–16 c (веса 6.8–9.9 c); прелоад на старте |
 
 ## Обычные операции
 
 ```bash
 docker compose up -d --wait --wait-timeout 1800
 docker compose logs -f llama-swap
-docker compose restart llama-swap      # после правок config.d/*, router/strata/*
+docker compose restart llama-swap      # после правок config.d/*
 docker compose build llama-swap        # после смены пинов в router/Dockerfile
 docker compose down --remove-orphans
 ```
 
-Проверка: `curl -s http://localhost:8080/v1/models | jq -r '.data[].id'` — три ID.
-Правка `router/config.yaml` (одиночный маунт) требует
-`up -d --force-recreate llama-swap`; `config.d/` и `router/strata/` — обычный
-`restart`.
+Проверка: `curl -s http://localhost:8080/v1/models | jq -r '.data[].id'` —
+ровно один ID. Правка `router/config.yaml` (одиночный маунт) требует
+`up -d --force-recreate llama-swap`; `config.d/` — обычный `restart`.
 
 ## Проверка после изменений basalt
 
 ```bash
-# контракт: ctx 1048576, text+image, tools, vision
+# контракт: ctx 1048576, text+image, tools
 curl -s http://localhost:8080/v1/models | jq '.data[] | select(.id=="qwen4-35b-a3b-basalt")
   | {context_length, architecture, capabilities}'
 
 # состояние движка: slots=2, kv=nvfp4, версия и коммит, бюджеты кэша
-curl -s http://127.0.0.1:8081/upstream/qwen4-35b-a3b-basalt/metrics | jq .engine
+curl -s http://127.0.0.1:8080/upstream/qwen4-35b-a3b-basalt/metrics | jq .engine
 
 # smoke через публичный вход (текст; tools/structured/image — как в приёмке)
 curl -s http://localhost:8080/v1/chat/completions -H 'Content-Type: application/json' \
@@ -49,8 +46,8 @@ docker logs llama-swap | grep -E '\[server\] qwen4-35b-a3b-basalt|slots +2 '
 В `/metrics` у движка ожидаются `"version":"0.8.0"`, `"commit":"bb70ebecd4"`,
 `"kv":"nvfp4"`, `"max_context":1048576`, `"batch_slots":2`,
 `"conversation_cache_mib":28672`, `"conversation_cache_slots":14`.
-Порт upstream выдаёт llama-swap; путь `/upstream/<id>/metrics` работает через
-UI-порт `127.0.0.1:8081` (в контейнере движок слушает `127.0.0.1:5801`).
+Путь `/upstream/<id>/metrics` отдаёт llama-swap на публичном `:8080`
+(в контейнере движок слушает свой порт на `127.0.0.1`).
 
 ## Артефакты Qwen4
 
@@ -60,14 +57,11 @@ UI-порт `127.0.0.1:8081` (в контейнере движок слушае�
   в контейнере — `/models/Qwen4-35B-A3B-Basalt-20261215/Qwen4-35B-A3B-NVFP4.basalt`.
   Проверка: `sha256sum -c` по этому пути на хосте.
 - basalt (откат): `/opt/models/Qwen4-35B-A3B-Basalt/Qwen4-35B-A3B-NVFP4.basalt`
-  (46.2 ГБ, old-form, прежний пак) — сохранён, но текущим конфигом не
-  используется; для возврата нужен и прежний пин движка (см. «Откат»).
-- Strata Q6: `/opt/models/Qwen4-35B-A3B-GGUF/prepared/trunk40-q6.gguf`
-  (28.3 ГБ) + `pack-q6/` (782 МБ) + `engram/Qwen4-35B-A3B-engram-Q8_0.gguf_file`
-  (21.8 ГБ). Подготовка (идемпотентно):
-  `scripts/qwen4/init-qwen4-models.sh`.
-- RAM-гейт strata: `MemAvailable ≥ 20 ГиБ`, иначе мгновенный `500`-отказ
-  upstream-команды с причиной в логах (fail fast, ретраев нет).
+  (46.2 ГБ, old-form, прежний пак) — сохранён, текущим конфигом не
+  используется. Совместимость с v0.8.0 не проверялась; прежний пин движка —
+  в git-истории (ADR-0012).
+- Веса выведенных NInfer/Strata остаются на диске (`/opt/models/Qwen3.8-*`,
+  `/opt/models/Qwen4-35B-A3B-GGUF/`) как история/откат; стек их не читает.
 
 ## Парковка сессий basalt
 
@@ -98,25 +92,22 @@ free -m
 - Запас GPU1 меньше, чем у однокарточного профиля: при изменении
   `--max-context`, `--max-running` или `--peer-reserve-mib` сначала снять
   `--gpu-plan`, потом переключать.
-- `qwen3.8-27b` обязан продолжать работать после любых изменений.
 
 ## Типовые отказы
 
 | Симптом | Причина / действие |
 | :--- | :--- |
-| `500 upstream command exited prematurely` на strata-ID | RAM-гейт: `strata: RAM gate: need 20GiB, MemAvailable …` в `docker logs llama-swap`. Освободить память/повторить; NInfer выгружается сам до старта Strata. |
-| basalt: `request exceeds the context window` | prompt+max_tokens > 1048576; приёмка прошла на 1 048 496 prompt-токенов (+8 сгенерированных). Уменьшить промпт/max_tokens. |
-| basalt не стартует с `--kv nvfp4` / `--gpu-plan` даёт `no` | Запасной путь — `--kv int8` и `--max-context 677888` (2 слота, снимок 2026-12-18); в цепочке тикета — 524288. Правка `cmd` + `restart llama-swap`. |
-| `MTP init: cudaMalloc … out of memory` | Запуск `.strata`-пака с `--mtp` при 256K (не наш прод-путь). Убрать MTP или уменьшить ctx. |
-| basalt/strata: `libcudart.so.13` not found | `LD_LIBRARY_PATH=/usr/local/cuda-13.3/lib64` в пер-модельном `env:` (уже задан). |
-| Qwen4 через `:8080` даёт 403 | Host/Origin-нормализация шва; проверить, что запрос идёт через `:8080`, а не напрямую в `:8081`. |
-| Strata vision 400 «started without the vision encoder» | `--vision` + `strata-vision` не включены в прод-конфиге (текст работает). |
-| Запрос к другому ID ждёт сотни секунд | FIFO v265 обслуживает резидентную модель, пока по ней идёт трафик; разгрузить вручную `POST :8081/api/models/unload/<id>` (in-flight получат 502, как при штатном unload) или дождаться паузы. |
-| `qwen3.8-27b` просит `403`/не отвечает | Шов и NInfer-слой не менялись; см. `docs/runbook-strata.md`/README model-hooks. |
+| `500 upstream command exited prematurely` | Движок упал на старте/в работе: смотреть `docker logs llama-swap` и `engine.log` basalt; освободить VRAM/RAM и повторить. |
+| `request exceeds the context window` | prompt+max_tokens > 1048576; приёмка прошла на 1 048 496 prompt-токенов (+8 сгенерированных). Уменьшить промпт/max_tokens. |
+| `--gpu-plan` даёт `no` / старт с `--kv nvfp4` не помещается | Запасной путь — `--kv int8` и `--max-context 677888` (2 слота, снимок 2026-12-18); в цепочке тикета — 524288. Правка `cmd` + `restart llama-swap`. |
+| `MTP init: cudaMalloc … out of memory` | Уменьшить ctx/слоты или отключить MTP; проверить `--gpu-plan`. |
+| `libcudart.so.13` not found | `LD_LIBRARY_PATH=/usr/local/cuda-13.3/lib64` в пер-модельном `env:` (уже задан). |
+| `403 forbidden` на `:8080` | basalt отклоняет запросы с чужим `Origin` (браузерная страница) без API-ключа/`--allowed-host`; OpenAI-клиенты `Origin` не шлют. Проверить заголовок; при необходимости добавить `--allowed-host` в `cmd`. В репозиторном `cmd` стоит `--allowed-host dimmy-server` — имя привязано к этому хосту, при переезде на машину с другим hostname заменить. |
+| Запрос к `qwen3.8-27b`/`qwen4-35b-a3b-strata` | ID удалены (ADR-0014): llama-swap отвечает ошибкой неизвестной модели; внешние конфиги чистятся отдельным шагом. |
+| Порт `8080` занят при `up` | Старый контейнер `model-hooks` не снят: `docker rm -f model-hooks`, затем повторить `docker compose up -d --remove-orphans`. |
 
-Логи: `docker logs llama-swap` (stdout движков), файл-лог Strata —
-`docker exec llama-swap cat /opt/strata/strata-qwen4-strata.log`.
-basalt: `docker exec llama-swap sh -lc 'ls ~/.cache/basalt/*/engine.log'`
+Логи: `docker logs llama-swap` (stdout движка); basalt:
+`docker exec llama-swap sh -lc 'ls ~/.cache/basalt/*/engine.log'`
 (в контейнере HOME=/root), читать `…/engine.log`.
 
 ## Откат
@@ -130,20 +121,14 @@ basalt: `docker exec llama-swap sh -lc 'ls ~/.cache/basalt/*/engine.log'`
    повторить проверку из «Проверка после изменений basalt» (`kv=int8`,
    `batch_slots=2`) и smoke.
 2. **Пак → старый.** Вернуть в `cmd` путь
-   `/models/Qwen4-35B-A3B-Basalt/Qwen4-35B-A3B-NVFP4.basalt`; старый пак
-   old-form требует движок с пином main ≥ `97c1041` — без возврата пина
-   (шаг 3) не заработает.
-3. **Движок → прежний пин.** В `router/Dockerfile` вернуть
-   `BASALT_GIT_REF=a942f4483074` и прежнюю установку зависимостей
-   (`requirements.txt`); `docker compose build llama-swap`, затем
-   `docker compose up -d --wait --wait-timeout 1800` (или
-   `up -d --force-recreate llama-swap`).
-4. Проверить `/v1/models` — три прежних ID, затем smoke `qwen3.8-27b` и
-   `qwen4-35b-a3b-basalt`.
+   `/models/Qwen4-35B-A3B-Basalt/Qwen4-35B-A3B-NVFP4.basalt`. Old-form пак
+   требует движок с поддержкой старого формата; если v0.8.0 его не читает,
+   вернуть прежний пин из git-истории (ADR-0012) и пересобрать образ.
+3. **Полный откат уборки.** `git revert`/`git checkout` на состояние до
+   ADR-0014, затем `docker compose up -d --remove-orphans`: старый образ
+   `v265-capy0.16.11-qwen4` остаётся в локальном кэше Docker, образ
+   `model-hooks:v1` — тоже; веса на диске не тронуты. Если кэш образа
+   вычищен — `docker compose build llama-swap` из старого Dockerfile.
+4. Проверить `/v1/models` (в откате — три прежних ID) и smoke.
 
-Полный возврат к топологии ADR-0012 (одна карта, ctx 262144, old-form пак)
-— это шаги 2 и 3 плюс `--gpu 0 --kv int8 --max-context 262144 --max-running 1`
-и снятие флагов парковки/peer и `--reasoning-budget-tokens`.
-
-Подробности замеров — `docs/benchmarks.md`, решения — ADR-0013 (и ADR-0012
-для Strata/ID).
+Подробности замеров — `docs/benchmarks.md`, решения — ADR-0013/ADR-0014.

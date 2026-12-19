@@ -59,7 +59,8 @@ nvidia-smi topo -p2p r
 В текущей машине GPU соединены через PCIe Host Bridge (`PHB`), а P2P
 помечен `CNS`. Исторически это проверялось на профиле vLLM (tensor
 parallelism 2 через NCCL с `NCCL_P2P_DISABLE=1`; профиль удалён, ADR-0009);
-текущий потребитель P2P — NInfer TP=2.
+P2P-патч ставился ради NInfer TP=2 (выведен ADR-0014). Текущий движок —
+basalt peer; документированного требования P2P к нему нет.
 
 ## Установка nvidia-container-toolkit
 
@@ -135,15 +136,14 @@ docker run --rm --gpus all ubuntu nvidia-smi
 
 ## Требования роутера
 
-Роутер (`router/`, NInfer TP=2 + Strata, образ
-`llm-server/router:v265-capy0.16.11-strata1`) рассчитан на NVIDIA GPU с
-16+ ГиБ VRAM и требует обе RTX 5070 Ti: NInfer идёт `--tp 2` (размер
-checkpoint больше памяти одной карты), Strata держит в RAM page-locked
-эксперты 47/36 ГиБ.
+Роутер (`router/`, llama-swap + basalt v0.8.0, образ
+`llm-server/router:v265-basalt0.8.0`) рассчитан на NVIDIA GPU с 16+ ГиБ VRAM
+и использует обе RTX 5070 Ti: basalt идёт в peer-режиме — main на GPU0,
+peer на GPU1 (main ~13.5 ГиБ, peer ~13 ГиБ VRAM и ~6.1 ГиБ RAM).
 
 Одна из GPU обслуживает графическую сессию и может занимать около 1 ГиБ
 VRAM. Под пиковой нагрузкой на GPU1 должно оставаться не менее 512 MiB
-физически свободной памяти (красная линия, `docs/runbook-strata.md`).
+физически свободной памяти (красная линия, `docs/runbook-qwen4.md`).
 
 Роутер поднимается всегда (без compose-профилей):
 
