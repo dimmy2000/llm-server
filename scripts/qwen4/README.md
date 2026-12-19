@@ -1,8 +1,10 @@
-# Харнесс замеров Qwen4-35B-A3B (усилие qwen4-deployment закрыто 2026-12-07; скрипты перенесены из .scratch)
+# Харнесс замеров Qwen4-35B-A3B (basalt v0.8.0)
 
 Замеры идут **напрямую** в движок (standalone-процесс на `127.0.0.1:<port>`),
 без llama-swap. Протокол — `docs/benchmarks.md` (llm-bench); корпус и обёртки
-ниже от движка не зависят.
+ниже от движка не зависят. Скрипты перенесены из закрытого усилия
+`qwen4-deployment`; история — в git. Прод-параметры basalt — в
+`router/config.d/40-qwen4-basalt.yaml`, решение — ADR-0013.
 
 ## Корпус
 
@@ -25,10 +27,11 @@
 протокол не влияют (не запускаются в тех же прогонах); при возврате к ним их
 надо пересобрать. Токены считаны
 **токенизатором Qwen4** (`/opt/models/Qwen4-35B-A3B-Strata/tokenizer/tokenizer.json`,
-HF `tokenizers`), не `bench-prepare` и не Qwen3.8: отклонение ≤ 0.5 % на всех
-глубинах (максимум 0.5 % — 250k-d3: 250 170 при таргете 250 000). Прежние
-40k/150k/200k/190k/120k чанки пересчитаны тем же токенизатором — все в пределах
-±0.5 % от manifest (счётчик тогда был Qwen3.8-движка; расхождения нет).
+HF `tokenizers`; каталог — исторический артефакт Qwen4, остаётся на диске), не
+`bench-prepare` и не Qwen3.8: отклонение ≤ 0.5 % на всех глубинах (максимум
+0.5 % — 250k-d3: 250 170 при таргете 250 000). Прежние 40k/150k/200k/190k/120k
+чанки пересчитаны тем же токенизатором — все в пределах ±0.5 % от manifest
+(счётчик тогда был Qwen3.8-движка; расхождения нет).
 
 Виртуальное окружение с `tokenizers` нужно только для сборки/проверки чанков,
 движкам не требуется; создать: `python3 -m venv .venv && .venv/bin/pip install
@@ -37,8 +40,8 @@ tokenizers` (`.venv` в git не попадает).
 ### Патчи llm-bench (рабочая копия, не коммитятся в llm-bench)
 
 1. `bench-real-prefill-prepare.sh`, `bench-real-prefill.sh`, `make-chunks.py`:
-   `"model": "bench-prepare"` → `"qwen3.8-27b"` (прежняя карта; при замерах
-   Qwen4 счётчик не используется — см. п. 2/3).
+   `"model": "bench-prepare"` → `"qwen4-35b-a3b-basalt"` (счётчик в замерах
+   Qwen4 не используется — см. п. 2/3).
 2. `bench-real-prefill.sh`: warmup `depth // 12 + 1` → `depth // 15 + 1`
    (иначе warmup 250k не влезает в контекст).
 3. `make-chunks.py`: `TOKENIZER=<tokenizer.json>` — офлайн-счёт Qwen4-токенизатором
@@ -68,8 +71,7 @@ tokenizers` (`.venv` в git не попадает).
   несколько ID или дефолт не тот.
 
 `outdir` по умолчанию — `assets/bench-<tag>` рядом со скриптом; каталог
-`assets/` игнорируется git (сырьё прогонов остаётся локальным). Подготовка
-прод-артефактов `/opt/models` — `init-qwen4-models.sh` (см. AGENTS.md).
+`assets/` игнорируется git (сырьё прогонов остаётся локальным).
 
 ## Красные линии и как их мерить
 
@@ -79,14 +81,15 @@ tokenizers` (`.venv` в git не попадает).
   транзиентные всплески на старте.
 - 59 GiB RAM: пиковый `MemAvailable` (`1 - min/1024` GiB занято) и page-locked
   (RSS движка + hugepages).
-- `qwen3.8-27b` (прод) не должен быть сломан после всех изменений.
+- `qwen4-35b-a3b-basalt` (прод) не должен быть сломан после всех изменений.
 
 ## Запуск прод-замеров
 
-1. Из корня репозитория: `docker compose stop llama-swap model-hooks`
-   (вернуть после прогона).
-2. Поднять выбранный движок standalone (скрипты запуска efforts — в git-истории).
+1. Из корня репозитория: `docker compose stop llama-swap` (вернуть после
+   прогона).
+2. Поднять basalt standalone (флаги — `router/config.d/40-qwen4-basalt.yaml`;
+   примеры запуска прошлых усилий — в git-истории).
 3. Из каталога `scripts/qwen4/`: `./monitor.sh assets/run-<tag>/monitor.tsv 2 &`
-4. `./bench-prefill.sh <tag> http://127.0.0.1:<port> <model> assets/run-<tag>`
-5. `./bench-parallel.sh <tag> http://127.0.0.1:<port> <model> assets/run-<tag>`
+4. `./bench-prefill.sh <tag> http://127.0.0.1:<port> qwen4-35b-a3b-basalt assets/run-<tag>`
+5. `./bench-parallel.sh <tag> http://127.0.0.1:<port> qwen4-35b-a3b-basalt assets/run-<tag>`
 6. Остановить движок, `kill %1`, вернуть прод-стек.

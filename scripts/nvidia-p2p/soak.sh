@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 24h P2P soak: sustained inference load + VRAM / error monitoring.
 #
-# Drives the OpenAI endpoint on :8080 (the resident engine — NInfer or Strata), samples free
+# Drives the OpenAI endpoint on :8080 (the resident engine — basalt), samples free
 # VRAM on both GPUs every second, watches dmesg for Xid / NVRM / CUDA errors,
 # and reports the minimum free VRAM on the display GPU (red line: >= 512 MiB).
 #
@@ -16,7 +16,7 @@
 #   --hours N         duration in hours, fractional ok (default 24)
 #   --outdir DIR      artifact dir (default soak-<timestamp>)
 #   --host H --port P endpoint (default 127.0.0.1:8080)
-#   --model ID        model id (default qwen3.8-27b)
+#   --model ID        model id (default qwen4-35b-a3b-basalt)
 #   --decode-tokens N tokens per decode request (default 256)
 #   --long-prompt F   prompt file for periodic long prefill (optional)
 #   --long-every N    seconds between long prefills (default 3600)
@@ -30,7 +30,7 @@ HOURS=24
 OUTDIR=""
 HOST=127.0.0.1
 PORT=8080
-MODEL=qwen3.8-27b
+MODEL=qwen4-35b-a3b-basalt
 DECODE_TOKENS=256
 LONG_PROMPT=""
 LONG_EVERY=3600
