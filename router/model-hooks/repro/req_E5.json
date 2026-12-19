@@ -1,1 +1,0 @@
-{"model": "qwen3.8-27b", "messages": [{"role": "user", "content": "Рассуждай максимально подробно о том, почему небо голубое, а затем вызови bash с командой echo done"}], "reasoning_effort": "xhigh", "max_completion_tokens": 128, "stream": false, "_note": "F4 репро: max_completion_tokens=128 при xhigh thinking"}
