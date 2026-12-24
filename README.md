@@ -35,7 +35,7 @@ llm-server/
 │       └── 40-qwen4-basalt.yaml     # models.qwen4-35b-a3b-basalt (basalt NVFP4)
 ├── docs/
 │   ├── adr/                         # ADR-0001…ADR-0014 (история + действующие)
-│   ├── research/                    # отчёты 0001…0021 с замерами на живом железе
+│   ├── research/                    # исследовательские отчёты и замеры на живом железе
 │   ├── benchmarks.md                # замеры basalt v0.8.0 (актуальная приёмка)
 │   ├── runbook-qwen4.md             # ранбук basalt: операции, ресурсы, откат
 │   ├── NVIDIA_SETUP.md, NVIDIA_P2P.md   # драйвер, P2P, откаты и soak
